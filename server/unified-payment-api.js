@@ -19,8 +19,9 @@ const corsOptions = {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
 
-    // Default allowed origins for development
+    // Default allowed origins for development and production
     const defaultOrigins = [
+      // Development origins
       'http://localhost:8080',
       'http://127.0.0.1:8080',
       'http://localhost:8081',
@@ -32,7 +33,15 @@ const corsOptions = {
       'http://localhost:3000',
       'http://127.0.0.1:3000',
       'http://localhost:5173', // Vite dev server
-      'http://127.0.0.1:5173'
+      'http://127.0.0.1:5173',
+      'http://localhost:5174',
+      'http://127.0.0.1:5174',
+      'http://localhost:8888',
+      'http://127.0.0.1:8888',
+      // Production origins
+      'https://choptym.com',
+      'https://www.choptym.com',
+      'https://choptym.netlify.app'
     ];
 
     // Parse CORS_ORIGIN environment variable (comma-separated)
@@ -110,6 +119,19 @@ app.get('/api/ping', (req, res) => {
   res.json({
     status: 'pong',
     timestamp: new Date().toISOString()
+  });
+});
+
+// Config endpoint for frontend configuration
+app.get('/api/config', (req, res) => {
+  res.json({
+    apiBaseUrl: process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : req.get('origin'),
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString(),
+    cors: {
+      allowedOrigins: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : [],
+      currentOrigin: req.get('origin')
+    }
   });
 });
 

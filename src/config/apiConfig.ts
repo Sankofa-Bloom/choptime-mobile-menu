@@ -24,17 +24,26 @@ const detectApiConfig = (): ApiConfig => {
      window.location.hostname === '127.0.0.1' ||
      window.location.hostname.includes('localhost'));
 
+  // Check if we're in production (choptym.com or netlify.app)
+  const isProductionDomain = typeof window !== 'undefined' && 
+    (window.location.hostname === 'choptym.com' || 
+     window.location.hostname === 'www.choptym.com' ||
+     window.location.hostname.includes('netlify.app'));
+
   // Determine base URL
   let baseUrl: string;
   
   if (isLocal && isLocalhost) {
     // Local development with local server
     baseUrl = 'http://localhost:3001';
+  } else if (isProductionDomain) {
+    // Production: use current origin (Netlify functions)
+    baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
   } else if (import.meta.env.VITE_API_BASE_URL) {
     // Custom API base URL from environment
     baseUrl = import.meta.env.VITE_API_BASE_URL;
   } else {
-    // Production: use current origin (Netlify functions)
+    // Fallback: use current origin
     baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
   }
 
