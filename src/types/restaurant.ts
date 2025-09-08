@@ -1,4 +1,3 @@
-
 export interface Restaurant {
   id: string;
   name: string;
@@ -83,7 +82,14 @@ export interface Order {
   total_amount: number;
   delivery_fee?: number;
   order_reference?: string;
-  status?: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  status?:
+    | 'pending'
+    | 'confirmed'
+    | 'preparing'
+    | 'ready'
+    | 'out_for_delivery'
+    | 'delivered'
+    | 'cancelled';
   // Payment tracking
   payment_status?: 'pending' | 'processing' | 'completed' | 'failed' | 'refunded';
   payment_method?: 'momo' | 'cash' | 'card' | 'bank_transfer';

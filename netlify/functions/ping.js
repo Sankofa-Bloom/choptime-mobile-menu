@@ -24,7 +24,7 @@ exports.handler = async (event, context) => {
       // Test Supabase connection
       const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
       const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-      
+
       let supabaseStatus = 'not_configured';
       if (supabaseUrl && supabaseKey) {
         try {
@@ -42,7 +42,7 @@ exports.handler = async (event, context) => {
         environment: process.env.NODE_ENV || 'development',
         supabase: supabaseStatus,
         message: 'ChopTym API is running',
-        version: '1.0.0'
+        version: '1.0.0',
       };
 
       return {
@@ -58,7 +58,7 @@ exports.handler = async (event, context) => {
         body: JSON.stringify({
           status: 'error',
           message: 'Internal server error',
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         }),
       };
     }

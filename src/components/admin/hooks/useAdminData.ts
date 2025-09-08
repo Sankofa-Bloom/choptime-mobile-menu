@@ -4,13 +4,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import {
-  Restaurant,
-  Dish,
-  RestaurantFormData,
-  DishFormData,
-  RestaurantMenuItem
-} from '../types';
+import { Restaurant, Dish, RestaurantFormData, DishFormData, RestaurantMenuItem } from '../types';
 
 interface UseAdminDataProps {
   onDataChange?: () => void; // Callback to notify when data changes
@@ -38,7 +32,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
         toast({
           title: 'Error',
           description: 'Failed to load restaurants',
-          variant: 'destructive'
+          variant: 'destructive',
         });
       } else {
         setRestaurants(restaurantsData || []);
@@ -55,7 +49,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
         toast({
           title: 'Error',
           description: 'Failed to load dishes',
-          variant: 'destructive'
+          variant: 'destructive',
         });
       } else {
         setDishes(dishesData || []);
@@ -70,15 +64,13 @@ export const useAdminData = (props?: UseAdminDataProps) => {
   // Restaurant operations
   const createRestaurant = async (data: RestaurantFormData) => {
     try {
-      const { error } = await supabase
-        .from('restaurants')
-        .insert([data]);
+      const { error } = await supabase.from('restaurants').insert([data]);
 
       if (error) throw error;
 
       toast({
         title: 'Success',
-        description: 'Restaurant created successfully'
+        description: 'Restaurant created successfully',
       });
 
       loadData();
@@ -89,7 +81,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Failed to create restaurant',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
@@ -97,16 +89,13 @@ export const useAdminData = (props?: UseAdminDataProps) => {
 
   const updateRestaurant = async (id: string, data: RestaurantFormData) => {
     try {
-      const { error } = await supabase
-        .from('restaurants')
-        .update(data)
-        .eq('id', id);
+      const { error } = await supabase.from('restaurants').update(data).eq('id', id);
 
       if (error) throw error;
 
       toast({
         title: 'Success',
-        description: 'Restaurant updated successfully'
+        description: 'Restaurant updated successfully',
       });
 
       loadData();
@@ -117,7 +106,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Failed to update restaurant',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
@@ -127,16 +116,13 @@ export const useAdminData = (props?: UseAdminDataProps) => {
     if (!confirm('Are you sure you want to delete this restaurant?')) return false;
 
     try {
-      const { error } = await supabase
-        .from('restaurants')
-        .delete()
-        .eq('id', id);
+      const { error } = await supabase.from('restaurants').delete().eq('id', id);
 
       if (error) throw error;
 
       toast({
         title: 'Success',
-        description: 'Restaurant deleted successfully'
+        description: 'Restaurant deleted successfully',
       });
 
       loadData();
@@ -147,7 +133,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Failed to delete restaurant',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
@@ -159,18 +145,18 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Please add at least one restaurant that serves this dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
 
     // Validate prices
-    const invalidItems = menuItems.filter(item => item.price <= 0);
+    const invalidItems = menuItems.filter((item) => item.price <= 0);
     if (invalidItems.length > 0) {
       toast({
         title: 'Error',
         description: 'All restaurants must have a valid price (greater than 0)',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
@@ -186,22 +172,20 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       if (dishError) throw dishError;
 
       // Create menu items
-      const menuData = menuItems.map(item => ({
+      const menuData = menuItems.map((item) => ({
         restaurant_id: item.restaurant_id,
         dish_id: newDish.id,
         price: item.price,
-        availability: item.availability
+        availability: item.availability,
       }));
 
-      const { error: menuError } = await supabase
-        .from('restaurant_menus')
-        .insert(menuData);
+      const { error: menuError } = await supabase.from('restaurant_menus').insert(menuData);
 
       if (menuError) throw menuError;
 
       toast({
         title: 'Success',
-        description: 'Dish created successfully'
+        description: 'Dish created successfully',
       });
 
       loadData();
@@ -212,7 +196,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Failed to create dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
@@ -223,28 +207,25 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Please add at least one restaurant that serves this dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
 
     // Validate prices
-    const invalidItems = menuItems.filter(item => item.price <= 0);
+    const invalidItems = menuItems.filter((item) => item.price <= 0);
     if (invalidItems.length > 0) {
       toast({
         title: 'Error',
         description: 'All restaurants must have a valid price (greater than 0)',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
 
     try {
       // Update dish
-      const { error: dishError } = await supabase
-        .from('dishes')
-        .update(data)
-        .eq('id', id);
+      const { error: dishError } = await supabase.from('dishes').update(data).eq('id', id);
 
       if (dishError) throw dishError;
 
@@ -256,29 +237,37 @@ export const useAdminData = (props?: UseAdminDataProps) => {
 
       if (fetchError) throw fetchError;
 
-      const existingRestaurantIds = new Set(existingMenuItems?.map(item => item.restaurant_id) || []);
-      const newRestaurantIds = new Set(menuItems.map(item => item.restaurant_id));
+      const existingRestaurantIds = new Set(
+        existingMenuItems?.map((item) => item.restaurant_id) || [],
+      );
+      const newRestaurantIds = new Set(menuItems.map((item) => item.restaurant_id));
 
       // Delete removed menu items
-      const toDelete = existingMenuItems?.filter(item => !newRestaurantIds.has(item.restaurant_id)) || [];
+      const toDelete =
+        existingMenuItems?.filter((item) => !newRestaurantIds.has(item.restaurant_id)) || [];
       if (toDelete.length > 0) {
         const { error: deleteError } = await supabase
           .from('restaurant_menus')
           .delete()
-          .in('id', toDelete.map(item => item.id));
+          .in(
+            'id',
+            toDelete.map((item) => item.id),
+          );
 
         if (deleteError) throw deleteError;
       }
 
       // Update existing and create new menu items
       for (const menuItem of menuItems) {
-        const existingItem = existingMenuItems?.find(item => item.restaurant_id === menuItem.restaurant_id);
+        const existingItem = existingMenuItems?.find(
+          (item) => item.restaurant_id === menuItem.restaurant_id,
+        );
 
         const menuData = {
           restaurant_id: menuItem.restaurant_id,
           dish_id: id,
           price: menuItem.price,
-          availability: menuItem.availability
+          availability: menuItem.availability,
         };
 
         if (existingItem) {
@@ -289,9 +278,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
 
           if (updateError) throw updateError;
         } else {
-          const { error: insertError } = await supabase
-            .from('restaurant_menus')
-            .insert([menuData]);
+          const { error: insertError } = await supabase.from('restaurant_menus').insert([menuData]);
 
           if (insertError) throw insertError;
         }
@@ -299,7 +286,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
 
       toast({
         title: 'Success',
-        description: 'Dish updated successfully'
+        description: 'Dish updated successfully',
       });
 
       loadData();
@@ -310,7 +297,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Failed to update dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
@@ -320,16 +307,13 @@ export const useAdminData = (props?: UseAdminDataProps) => {
     if (!confirm('Are you sure you want to delete this dish?')) return false;
 
     try {
-      const { error } = await supabase
-        .from('dishes')
-        .delete()
-        .eq('id', id);
+      const { error } = await supabase.from('dishes').delete().eq('id', id);
 
       if (error) throw error;
 
       toast({
         title: 'Success',
-        description: 'Dish deleted successfully'
+        description: 'Dish deleted successfully',
       });
 
       loadData();
@@ -340,7 +324,7 @@ export const useAdminData = (props?: UseAdminDataProps) => {
       toast({
         title: 'Error',
         description: 'Failed to delete dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     }
@@ -360,6 +344,6 @@ export const useAdminData = (props?: UseAdminDataProps) => {
     deleteRestaurant,
     createDish,
     updateDish,
-    deleteDish
+    deleteDish,
   };
 };

@@ -16,16 +16,16 @@ const createRateLimiter = (windowMs, max, message = 'Too many requests from this
     max: max || parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
     message: {
       error: message,
-      retryAfter: Math.ceil((windowMs || 15 * 60 * 1000) / 1000)
+      retryAfter: Math.ceil((windowMs || 15 * 60 * 1000) / 1000),
     },
     standardHeaders: true,
     legacyHeaders: false,
     handler: (req, res) => {
       res.status(429).json({
         error: message,
-        retryAfter: Math.ceil((windowMs || 15 * 60 * 1000) / 1000)
+        retryAfter: Math.ceil((windowMs || 15 * 60 * 1000) / 1000),
       });
-    }
+    },
   });
 };
 
@@ -33,9 +33,9 @@ const createRateLimiter = (windowMs, max, message = 'Too many requests from this
 const corsOptions = {
   origin: function (origin, callback) {
     const allowedOrigins = process.env.CORS_ORIGIN?.split(',') || ['http://localhost:3000'];
-    
+
     if (!origin) return callback(null, true);
-    
+
     if (allowedOrigins.indexOf(origin) !== -1) {
       callback(null, true);
     } else {
@@ -43,7 +43,7 @@ const corsOptions = {
     }
   },
   credentials: process.env.CORS_CREDENTIALS === 'true',
-  optionsSuccessStatus: 200
+  optionsSuccessStatus: 200,
 };
 
 // Helmet security headers
@@ -51,24 +51,30 @@ const helmetConfig = {
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      imgSrc: ["'self'", "data:", "https:", "http:"], // Allow HTTP for development Supabase
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'https:', 'http:'], // Allow HTTP for development Supabase
       scriptSrc: ["'self'"],
-      connectSrc: ["'self'", "https://*.supabase.co", "https://api.fapshi.com", "https://api.campay.net", "https://api.mapbox.com"],
+      connectSrc: [
+        "'self'",
+        'https://*.supabase.co',
+        'https://api.fapshi.com',
+        'https://api.campay.net',
+        'https://api.mapbox.com',
+      ],
       frameSrc: ["'none'"],
       objectSrc: ["'none'"],
-      upgradeInsecureRequests: []
-    }
+      upgradeInsecureRequests: [],
+    },
   },
   crossOriginEmbedderPolicy: false,
-  crossOriginResourcePolicy: { policy: "cross-origin" }
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
 };
 
 // Input sanitization
 const sanitizeInput = (input) => {
   if (typeof input !== 'string') return input;
-  
+
   return input
     .replace(/[<>]/g, '')
     .replace(/javascript:/gi, '')
@@ -91,7 +97,7 @@ const verifyWebhookSignature = (payload, signature, secret) => {
 
     return crypto.timingSafeEqual(
       Buffer.from(signature, 'hex'),
-      Buffer.from(expectedSignature, 'hex')
+      Buffer.from(expectedSignature, 'hex'),
     );
   } catch (error) {
     console.error('Error verifying webhook signature:', error);
@@ -102,10 +108,10 @@ const verifyWebhookSignature = (payload, signature, secret) => {
 // JWT utilities
 const generateJWT = (payload, secret = process.env.JWT_SECRET) => {
   const jwt = require('jsonwebtoken');
-  return jwt.sign(payload, secret, { 
+  return jwt.sign(payload, secret, {
     expiresIn: '24h',
     issuer: 'choptym-backend',
-    audience: 'choptym-client'
+    audience: 'choptym-client',
   });
 };
 
@@ -114,7 +120,7 @@ const verifyJWT = (token, secret = process.env.JWT_SECRET) => {
   try {
     return jwt.verify(token, secret, {
       issuer: 'choptym-backend',
-      audience: 'choptym-client'
+      audience: 'choptym-client',
     });
   } catch (error) {
     console.error('JWT verification failed:', error.message);
@@ -131,42 +137,51 @@ const validatePaymentWebhook = [
   (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        error: 'Validation failed', 
-        details: errors.array() 
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: errors.array(),
       });
     }
     next();
-  }
+  },
 ];
 
 const validateOrder = [
-  body('customerName').trim().isLength({ min: 2, max: 100 }).withMessage('Customer name must be 2-100 characters'),
-  body('customerPhone').matches(/^\+?[1-9]\d{1,14}$/).withMessage('Invalid phone number format'),
+  body('customerName')
+    .trim()
+    .isLength({ min: 2, max: 100 })
+    .withMessage('Customer name must be 2-100 characters'),
+  body('customerPhone')
+    .matches(/^\+?[1-9]\d{1,14}$/)
+    .withMessage('Invalid phone number format'),
   body('customerEmail').isEmail().withMessage('Invalid email format'),
-  body('deliveryAddress').trim().isLength({ min: 10, max: 500 }).withMessage('Delivery address must be 10-500 characters'),
+  body('deliveryAddress')
+    .trim()
+    .isLength({ min: 10, max: 500 })
+    .withMessage('Delivery address must be 10-500 characters'),
   body('items').isArray({ min: 1 }).withMessage('At least one item is required'),
   (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        error: 'Validation failed', 
-        details: errors.array() 
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: errors.array(),
       });
     }
     next();
-  }
+  },
 ];
 
 // Logging configuration
-const logFormat = process.env.NODE_ENV === 'production' 
-  ? 'combined'
-  : ':method :url :status :res[content-length] - :response-time ms';
+const logFormat =
+  process.env.NODE_ENV === 'production'
+    ? 'combined'
+    : ':method :url :status :res[content-length] - :response-time ms';
 
 const requestLogger = morgan(logFormat, {
   skip: (req, res) => {
     return req.url === '/health' || req.url.startsWith('/static');
-  }
+  },
 });
 
 const errorLogger = (err, req, res, next) => {
@@ -177,7 +192,7 @@ const errorLogger = (err, req, res, next) => {
     method: req.method,
     ip: req.ip,
     userAgent: req.get('User-Agent'),
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
   next(err);
 };
@@ -186,31 +201,35 @@ const errorLogger = (err, req, res, next) => {
 const setupSecurityMiddleware = (app) => {
   // Security headers
   app.use(helmet(helmetConfig));
-  
+
   // Compression
   app.use(compression());
-  
+
   // Request logging
   if (process.env.ENABLE_REQUEST_LOGGING === 'true') {
     app.use(requestLogger);
   }
-  
+
   // Body parsing with limits
-  app.use(express.json({ 
-    limit: process.env.MAX_REQUEST_SIZE || '10mb',
-    verify: (req, res, buf) => {
-      req.rawBody = buf;
-    }
-  }));
-  app.use(express.urlencoded({ 
-    extended: true, 
-    limit: process.env.MAX_REQUEST_SIZE || '10mb' 
-  }));
-  
+  app.use(
+    express.json({
+      limit: process.env.MAX_REQUEST_SIZE || '10mb',
+      verify: (req, res, buf) => {
+        req.rawBody = buf;
+      },
+    }),
+  );
+  app.use(
+    express.urlencoded({
+      extended: true,
+      limit: process.env.MAX_REQUEST_SIZE || '10mb',
+    }),
+  );
+
   // Rate limiting
   app.use(createRateLimiter());
   app.use('/api/payment', createRateLimiter(5 * 60 * 1000, 20, 'Too many payment requests'));
-  
+
   // Error logging
   app.use(errorLogger);
 };
@@ -227,5 +246,5 @@ module.exports = {
   sanitizeInput,
   setupSecurityMiddleware,
   requestLogger,
-  errorLogger
-}; 
+  errorLogger,
+};

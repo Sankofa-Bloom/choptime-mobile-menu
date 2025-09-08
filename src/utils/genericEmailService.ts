@@ -1,7 +1,7 @@
 import { sendEmailViaEmailJS } from './emailService';
 
 // Email types supported by the generic template
-export type EmailType = 
+export type EmailType =
   | 'contact'
   | 'order_confirmation'
   | 'admin_notification'
@@ -82,7 +82,7 @@ interface CustomEmailParams extends BaseEmailParams {
 }
 
 // Union type for all email parameters
-export type EmailParams = 
+export type EmailParams =
   | ContactEmailParams
   | OrderConfirmationParams
   | AdminNotificationParams
@@ -109,10 +109,10 @@ export class GenericEmailService {
     const emailParams: ContactEmailParams = {
       ...params,
       email_type: 'contact',
-              email_title: 'New Contact Message - ChopTym',
+      email_title: 'New Contact Message - ChopTym',
       email_subtitle: 'Contact Form Submission',
       sent_date: new Date().toLocaleString(),
-      email_id: `contact_${Date.now()}`
+      email_id: `contact_${Date.now()}`,
     };
 
     // Map contact form parameters to EmailJS template variables
@@ -131,7 +131,7 @@ export class GenericEmailService {
       from_email: params.from_email,
       from_phone: params.from_phone || '',
       // Admin email for replies
-      reply_to: 'support@choptym.com'
+      reply_to: 'support@choptym.com',
     };
 
     return this.sendEmail(mappedParams);
@@ -140,14 +140,16 @@ export class GenericEmailService {
   /**
    * Send order confirmation email to customer
    */
-  static async sendOrderConfirmation(params: Omit<OrderConfirmationParams, 'email_type'>): Promise<boolean> {
+  static async sendOrderConfirmation(
+    params: Omit<OrderConfirmationParams, 'email_type'>,
+  ): Promise<boolean> {
     const emailParams: OrderConfirmationParams = {
       ...params,
       email_type: 'order_confirmation',
-              email_title: 'Order Confirmed - ChopTym',
+      email_title: 'Order Confirmed - ChopTym',
       email_subtitle: 'Your order is being prepared',
       sent_date: new Date().toLocaleString(),
-      email_id: `order_${params.order_reference}`
+      email_id: `order_${params.order_reference}`,
     };
 
     return this.sendEmail(emailParams);
@@ -156,14 +158,16 @@ export class GenericEmailService {
   /**
    * Send admin notification for new order
    */
-  static async sendAdminNotification(params: Omit<AdminNotificationParams, 'email_type'>): Promise<boolean> {
+  static async sendAdminNotification(
+    params: Omit<AdminNotificationParams, 'email_type'>,
+  ): Promise<boolean> {
     const emailParams: AdminNotificationParams = {
       ...params,
       email_type: 'admin_notification',
-              email_title: 'New Order Notification - ChopTym',
+      email_title: 'New Order Notification - ChopTym',
       email_subtitle: 'Action Required',
       sent_date: new Date().toLocaleString(),
-      email_id: `admin_${params.order_reference}`
+      email_id: `admin_${params.order_reference}`,
     };
 
     return this.sendEmail(emailParams);
@@ -172,14 +176,16 @@ export class GenericEmailService {
   /**
    * Send payment confirmation email
    */
-  static async sendPaymentConfirmation(params: Omit<PaymentConfirmationParams, 'email_type'>): Promise<boolean> {
+  static async sendPaymentConfirmation(
+    params: Omit<PaymentConfirmationParams, 'email_type'>,
+  ): Promise<boolean> {
     const emailParams: PaymentConfirmationParams = {
       ...params,
       email_type: 'payment_confirmation',
-              email_title: 'Payment Confirmed - ChopTym',
+      email_title: 'Payment Confirmed - ChopTym',
       email_subtitle: 'Your payment was successful',
       sent_date: new Date().toLocaleString(),
-      email_id: `payment_${params.payment_reference}`
+      email_id: `payment_${params.payment_reference}`,
     };
 
     return this.sendEmail(emailParams);
@@ -192,10 +198,10 @@ export class GenericEmailService {
     const emailParams: CustomEmailParams = {
       ...params,
       email_type: 'custom',
-              email_title: params.custom_title || 'ChopTym Notification',
+      email_title: params.custom_title || 'ChopTym Notification',
       email_subtitle: 'Custom Message',
       sent_date: new Date().toLocaleString(),
-      email_id: `custom_${Date.now()}`
+      email_id: `custom_${Date.now()}`,
     };
 
     return this.sendEmail(emailParams);
@@ -208,11 +214,11 @@ export class GenericEmailService {
     try {
       // Add default values for missing fields
       const completeParams = {
-              company_name: 'ChopTym',
-      company_address: 'Busumbu Junction, Limbe - Cameroon',
-      admin_email: 'support@choptym.com',
-      admin_phone: '+237670416449',
-        ...params
+        company_name: 'ChopTym',
+        company_address: 'Busumbu Junction, Limbe - Cameroon',
+        admin_email: 'support@choptym.com',
+        admin_phone: '+237670416449',
+        ...params,
       };
 
       // Map parameters to common EmailJS template variables
@@ -220,19 +226,24 @@ export class GenericEmailService {
         ...completeParams,
         // Common mappings for all email types
         to_name: completeParams.customer_name || completeParams.from_name || 'Customer',
-        to_email: completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
+        to_email:
+          completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
         reply_to: completeParams.admin_email || 'support@choptym.com',
         // Ensure all required fields are present
         customer_name: completeParams.customer_name || completeParams.from_name || 'Customer',
-        customer_email: completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
+        customer_email:
+          completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
         customer_phone: completeParams.customer_phone || completeParams.from_phone || '',
         // Additional compatibility mappings
         user_name: completeParams.customer_name || completeParams.from_name || 'Customer',
-        user_email: completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
+        user_email:
+          completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
         recipient_name: completeParams.customer_name || completeParams.from_name || 'Customer',
-        recipient_email: completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
+        recipient_email:
+          completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
         contact_name: completeParams.customer_name || completeParams.from_name || 'Customer',
-        contact_email: completeParams.customer_email || completeParams.from_email || completeParams.admin_email
+        contact_email:
+          completeParams.customer_email || completeParams.from_email || completeParams.admin_email,
       };
 
       console.log('Sending generic email:', {
@@ -240,7 +251,7 @@ export class GenericEmailService {
         templateId: this.TEMPLATE_ID ? 'configured' : 'missing',
         serviceId: this.SERVICE_ID ? 'configured' : 'missing',
         userId: this.USER_ID ? 'configured' : 'missing',
-        params: mappedParams
+        params: mappedParams,
       });
 
       // Validate EmailJS configuration
@@ -265,7 +276,7 @@ export class GenericEmailService {
       const success = await sendEmailViaEmailJS(mappedParams, {
         serviceId: this.SERVICE_ID,
         templateId: this.TEMPLATE_ID,
-        userId: this.USER_ID
+        userId: this.USER_ID,
       });
 
       if (success) {
@@ -285,17 +296,16 @@ export class GenericEmailService {
    * Send email with action buttons
    */
   static async sendEmailWithActions(
-    params: EmailParams, 
-    actionButtons: ActionButton[]
+    params: EmailParams,
+    actionButtons: ActionButton[],
   ): Promise<boolean> {
     const paramsWithActions = {
       ...params,
-      action_buttons: actionButtons
+      action_buttons: actionButtons,
     };
 
     return this.sendEmail(paramsWithActions);
   }
-
 }
 
 // Export convenience functions
@@ -304,4 +314,4 @@ export const sendOrderConfirmation = GenericEmailService.sendOrderConfirmation;
 export const sendAdminNotification = GenericEmailService.sendAdminNotification;
 export const sendPaymentConfirmation = GenericEmailService.sendPaymentConfirmation;
 export const sendCustomEmail = GenericEmailService.sendCustomEmail;
-export const sendEmailWithActions = GenericEmailService.sendEmailWithActions; 
+export const sendEmailWithActions = GenericEmailService.sendEmailWithActions;

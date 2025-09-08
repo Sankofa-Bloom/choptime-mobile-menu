@@ -51,7 +51,7 @@ export const useDeliveryFeeSettings = () => {
         {
           event: '*',
           schema: 'public',
-          table: 'delivery_fee_settings'
+          table: 'delivery_fee_settings',
         },
         (payload) => {
           console.log('Delivery fee settings changed:', payload);
@@ -61,7 +61,7 @@ export const useDeliveryFeeSettings = () => {
             // Reload settings if we can't get the new value from the payload
             loadDeliveryFeeSettings();
           }
-        }
+        },
       )
       .subscribe();
 
@@ -74,6 +74,6 @@ export const useDeliveryFeeSettings = () => {
     isDeliveryFeeEnabled,
     loading,
     error,
-    refreshSettings: loadDeliveryFeeSettings
+    refreshSettings: loadDeliveryFeeSettings,
   };
 };

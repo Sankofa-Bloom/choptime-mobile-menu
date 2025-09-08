@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,7 +13,12 @@ interface TownSelectorProps {
 // Updated to only include Buea and Limbe
 const TOWNS = ['Buea', 'Limbe'];
 
-const TownSelector: React.FC<TownSelectorProps> = ({ onTownSelect, selectedTown, show, onClose }) => {
+const TownSelector: React.FC<TownSelectorProps> = ({
+  onTownSelect,
+  selectedTown,
+  show,
+  onClose,
+}) => {
   if (!show) return null;
 
   return (
@@ -26,10 +30,9 @@ const TownSelector: React.FC<TownSelectorProps> = ({ onTownSelect, selectedTown,
             {selectedTown ? 'Change Your Town' : 'Select Your Town'}
           </CardTitle>
           <p className="text-sm text-choptym-brown/70">
-            {selectedTown 
+            {selectedTown
               ? 'Choose a different location to see available restaurants'
-              : 'Choose your location to see available restaurants'
-            }
+              : 'Choose your location to see available restaurants'}
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -47,13 +50,9 @@ const TownSelector: React.FC<TownSelectorProps> = ({ onTownSelect, selectedTown,
               {selectedTown === town && <span className="ml-auto">✓</span>}
             </Button>
           ))}
-          
+
           {selectedTown && (
-            <Button
-              onClick={onClose}
-              variant="outline"
-              className="w-full mt-4"
-            >
+            <Button onClick={onClose} variant="outline" className="w-full mt-4">
               Cancel
             </Button>
           )}

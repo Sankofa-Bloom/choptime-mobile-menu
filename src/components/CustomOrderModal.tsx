@@ -19,7 +19,7 @@ const CustomOrderModal: React.FC<CustomOrderModalProps> = ({
   isOpen,
   onClose,
   restaurants,
-  onAddToCart
+  onAddToCart,
 }) => {
   const [customDishName, setCustomDishName] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -39,17 +39,17 @@ const CustomOrderModal: React.FC<CustomOrderModalProps> = ({
         name: restaurantName.trim(),
         town: 'Custom',
         contact_number: restaurantPhone.trim(),
-        active: true
+        active: true,
       },
       quantity,
       estimatedPrice,
       specialInstructions: specialInstructions.trim() || undefined,
       restaurantAddress: restaurantAddress.trim(),
-      restaurantPhone: restaurantPhone.trim()
+      restaurantPhone: restaurantPhone.trim(),
     };
 
     onAddToCart(customOrderItem);
-    
+
     // Reset form
     setCustomDishName('');
     setQuantity(1);
@@ -69,7 +69,7 @@ const CustomOrderModal: React.FC<CustomOrderModalProps> = ({
             📦 Custom Food Order
           </DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-4">
           <div>
             <Label htmlFor="customDish">What would you like to order? *</Label>
@@ -146,14 +146,12 @@ const CustomOrderModal: React.FC<CustomOrderModalProps> = ({
             <Label htmlFor="restaurantPhone">Restaurant Phone Number *</Label>
             <Input
               id="restaurantPhone"
-                                  placeholder="e.g., +1234567890"
+              placeholder="e.g., +1234567890"
               value={restaurantPhone}
               onChange={(e) => setRestaurantPhone(e.target.value)}
               className="border-choptym-orange/30"
             />
           </div>
-
-
 
           <div>
             <Label htmlFor="instructions">Special Instructions (Optional)</Label>
@@ -168,16 +166,17 @@ const CustomOrderModal: React.FC<CustomOrderModalProps> = ({
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button
-              variant="outline"
-              onClick={onClose}
-              className="flex-1 border-choptym-orange/30"
-            >
+            <Button variant="outline" onClick={onClose} className="flex-1 border-choptym-orange/30">
               Cancel
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={!customDishName.trim() || !restaurantName.trim() || !restaurantAddress.trim() || !restaurantPhone.trim()}
+              disabled={
+                !customDishName.trim() ||
+                !restaurantName.trim() ||
+                !restaurantAddress.trim() ||
+                !restaurantPhone.trim()
+              }
               className="flex-1 choptym-gradient hover:opacity-90 text-white"
             >
               Add to Cart

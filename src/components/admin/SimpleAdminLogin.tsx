@@ -24,20 +24,20 @@ const SimpleAdminLogin: React.FC = () => {
       if (result.success) {
         toast({
           title: 'Success',
-          description: result.message
+          description: result.message,
         });
       } else {
         toast({
           title: 'Error',
           description: result.message,
-          variant: 'destructive'
+          variant: 'destructive',
         });
       }
     } catch (error) {
       toast({
         title: 'Error',
         description: 'An error occurred during login',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -53,20 +53,20 @@ const SimpleAdminLogin: React.FC = () => {
       if (result.success) {
         toast({
           title: 'Success',
-          description: result.message
+          description: result.message,
         });
       } else {
         toast({
           title: 'Error',
           description: result.message,
-          variant: 'destructive'
+          variant: 'destructive',
         });
       }
     } catch (error) {
       toast({
         title: 'Error',
         description: 'An error occurred during login',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -80,12 +80,8 @@ const SimpleAdminLogin: React.FC = () => {
           <div className="mx-auto mb-4 w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
             <Lock className="w-6 h-6 text-orange-600" />
           </div>
-          <CardTitle className="text-2xl font-bold text-gray-900">
-            ChopTym Admin
-          </CardTitle>
-          <p className="text-gray-600">
-            Sign in to access the admin dashboard
-          </p>
+          <CardTitle className="text-2xl font-bold text-gray-900">ChopTym Admin</CardTitle>
+          <p className="text-gray-600">Sign in to access the admin dashboard</p>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="pin" className="w-full">
@@ -98,9 +94,7 @@ const SimpleAdminLogin: React.FC = () => {
             <TabsContent value="pin">
               <form onSubmit={handlePinLogin} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Admin PIN
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Admin PIN</label>
                   <Input
                     type="password"
                     placeholder="Enter admin PIN"
@@ -109,15 +103,9 @@ const SimpleAdminLogin: React.FC = () => {
                     required
                     className="w-full"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Default PIN: 1035
-                  </p>
+                  <p className="text-xs text-gray-500 mt-1">Default PIN: 1035</p>
                 </div>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={loading}
-                >
+                <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? 'Signing in...' : 'Sign In'}
                 </Button>
               </form>
@@ -143,9 +131,7 @@ const SimpleAdminLogin: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Password
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
                   <div className="relative">
                     <Key className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
                     <Input
@@ -158,11 +144,7 @@ const SimpleAdminLogin: React.FC = () => {
                     />
                   </div>
                 </div>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={loading}
-                >
+                <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? 'Signing in...' : 'Sign In'}
                 </Button>
               </form>

@@ -19,7 +19,7 @@ const AdminSetup = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email.trim()) {
       setError('Email is required');
       return;
@@ -45,7 +45,7 @@ const AdminSetup = () => {
 
     try {
       const result = await createAdmin(email.trim(), password);
-      
+
       if (result?.success) {
         setSuccess(true);
         setEmail('');
@@ -81,8 +81,8 @@ const AdminSetup = () => {
             <p className="text-gray-600 mb-6">
               Please check your email to confirm your account before signing in.
             </p>
-            <Button 
-              onClick={() => window.location.href = '/dash/login'}
+            <Button
+              onClick={() => (window.location.href = '/dash/login')}
               className="w-full bg-gradient-to-r from-choptym-orange to-orange-600 hover:from-choptym-orange/90 hover:to-orange-600/90 text-white"
             >
               Go to Login
@@ -115,7 +115,7 @@ const AdminSetup = () => {
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
-            
+
             <div className="space-y-2">
               <Label htmlFor="email" className="text-choptym-brown font-medium">
                 Email Address
@@ -131,7 +131,7 @@ const AdminSetup = () => {
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="password" className="text-choptym-brown font-medium">
                 Password
@@ -148,7 +148,7 @@ const AdminSetup = () => {
               />
               <p className="text-xs text-gray-500">Must be at least 8 characters long</p>
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="confirmPassword" className="text-choptym-brown font-medium">
                 Confirm Password
@@ -164,10 +164,16 @@ const AdminSetup = () => {
                 required
               />
             </div>
-            
-            <Button 
-              type="submit" 
-              disabled={loading || !email.trim() || !password.trim() || !confirmPassword.trim() || password !== confirmPassword}
+
+            <Button
+              type="submit"
+              disabled={
+                loading ||
+                !email.trim() ||
+                !password.trim() ||
+                !confirmPassword.trim() ||
+                password !== confirmPassword
+              }
               className="w-full bg-gradient-to-r from-choptym-orange to-orange-600 hover:from-choptym-orange/90 hover:to-orange-600/90 text-white font-medium py-3 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
@@ -181,9 +187,7 @@ const AdminSetup = () => {
             </Button>
 
             <div className="text-center pt-2">
-              <p className="text-xs text-gray-500">
-                This will create your first admin account
-              </p>
+              <p className="text-xs text-gray-500">This will create your first admin account</p>
             </div>
           </form>
         </CardContent>
@@ -192,4 +196,4 @@ const AdminSetup = () => {
   );
 };
 
-export default AdminSetup; 
+export default AdminSetup;

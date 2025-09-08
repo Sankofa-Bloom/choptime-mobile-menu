@@ -18,7 +18,7 @@ import {
   Home,
   TrendingUp,
   Clock,
-  Star
+  Star,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -52,7 +52,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
   activeSection,
   onSectionChange,
   stats,
-  className
+  className,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -65,9 +65,9 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'dashboard',
           label: 'Dashboard',
           icon: LayoutDashboard,
-          description: 'Overview and statistics'
-        }
-      ]
+          description: 'Overview and statistics',
+        },
+      ],
     },
     {
       id: 'management',
@@ -78,23 +78,23 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
           label: 'Orders',
           icon: ShoppingBag,
           badge: stats?.total_orders,
-          description: 'Manage customer orders'
+          description: 'Manage customer orders',
         },
         {
           id: 'restaurants',
           label: 'Restaurants',
           icon: Users,
           badge: stats?.total_restaurants,
-          description: 'Manage restaurant partners'
+          description: 'Manage restaurant partners',
         },
         {
           id: 'menus',
           label: 'Daily Menus',
           icon: Calendar,
           badge: stats?.active_menus,
-          description: 'Manage daily menus'
-        }
-      ]
+          description: 'Manage daily menus',
+        },
+      ],
     },
     {
       id: 'system',
@@ -104,28 +104,28 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'settings',
           label: 'Settings',
           icon: Settings,
-          description: 'System configuration'
+          description: 'System configuration',
         },
         {
           id: 'analytics',
           label: 'Analytics',
           icon: BarChart3,
-          description: 'View reports and insights'
+          description: 'View reports and insights',
         },
         {
           id: 'data',
           label: 'Data Management',
           icon: FileText,
-          description: 'Import/export operations'
+          description: 'Import/export operations',
         },
         {
           id: 'notifications',
           label: 'Notifications',
           icon: Bell,
-          description: 'Configure alerts'
-        }
-      ]
-    }
+          description: 'Configure alerts',
+        },
+      ],
+    },
   ];
 
   const getStatsForSection = (sectionId: string) => {
@@ -134,19 +134,19 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
         return {
           value: stats?.pending_orders || 0,
           label: 'Pending',
-          color: stats?.pending_orders && stats.pending_orders > 5 ? 'destructive' : 'secondary'
+          color: stats?.pending_orders && stats.pending_orders > 5 ? 'destructive' : 'secondary',
         };
       case 'restaurants':
         return {
           value: stats?.total_restaurants || 0,
           label: 'Total',
-          color: 'default' as const
+          color: 'default' as const,
         };
       case 'menus':
         return {
           value: stats?.active_menus || 0,
           label: 'Active',
-          color: 'default' as const
+          color: 'default' as const,
         };
       default:
         return null;
@@ -154,11 +154,13 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
   };
 
   return (
-    <div className={cn(
-      "bg-white border-r border-gray-200 flex flex-col transition-all duration-300",
-      isCollapsed ? "w-16" : "w-64",
-      className
-    )}>
+    <div
+      className={cn(
+        'bg-white border-r border-gray-200 flex flex-col transition-all duration-300',
+        isCollapsed ? 'w-16' : 'w-64',
+        className,
+      )}
+    >
       {/* Sidebar Header */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between">
@@ -202,26 +204,23 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 return (
                   <Button
                     key={item.id}
-                    variant={isActive ? "secondary" : "ghost"}
+                    variant={isActive ? 'secondary' : 'ghost'}
                     className={cn(
-                      "w-full justify-start h-10 px-3 transition-all duration-200",
-                      isActive && "bg-orange-50 border-orange-200 text-orange-700",
-                      isCollapsed && "justify-center px-2"
+                      'w-full justify-start h-10 px-3 transition-all duration-200',
+                      isActive && 'bg-orange-50 border-orange-200 text-orange-700',
+                      isCollapsed && 'justify-center px-2',
                     )}
                     onClick={() => onSectionChange(item.id)}
                     title={isCollapsed ? item.label : undefined}
                   >
-                    <Icon className={cn(
-                      "flex-shrink-0",
-                      isCollapsed ? "h-5 w-5" : "h-4 w-4 mr-3"
-                    )} />
+                    <Icon
+                      className={cn('flex-shrink-0', isCollapsed ? 'h-5 w-5' : 'h-4 w-4 mr-3')}
+                    />
 
                     {!isCollapsed && (
                       <div className="flex-1 flex items-center justify-between min-w-0">
                         <div className="flex flex-col items-start">
-                          <span className="text-sm font-medium truncate">
-                            {item.label}
-                          </span>
+                          <span className="text-sm font-medium truncate">{item.label}</span>
                           {item.description && (
                             <span className="text-xs text-gray-500 truncate">
                               {item.description}
@@ -231,10 +230,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
                         <div className="flex items-center gap-2 ml-2">
                           {statsInfo && statsInfo.value > 0 && (
-                            <Badge
-                              variant={statsInfo.color}
-                              className="text-xs h-5 px-1.5"
-                            >
+                            <Badge variant={statsInfo.color} className="text-xs h-5 px-1.5">
                               {statsInfo.value}
                             </Badge>
                           )}
@@ -258,9 +254,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
       <div className="p-4 border-t border-gray-200">
         {!isCollapsed && stats && (
           <div className="space-y-2">
-            <div className="text-xs text-gray-500 uppercase tracking-wider">
-              Quick Stats
-            </div>
+            <div className="text-xs text-gray-500 uppercase tracking-wider">Quick Stats</div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="flex items-center gap-1">
                 <Clock className="h-3 w-3 text-orange-500" />

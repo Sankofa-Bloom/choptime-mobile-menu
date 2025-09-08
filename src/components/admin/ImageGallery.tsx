@@ -12,7 +12,7 @@ import {
   Grid,
   List,
   Loader2,
-  Image as ImageIcon
+  Image as ImageIcon,
 } from 'lucide-react';
 import { useChopTymData } from '@/hooks/useChopTymData';
 import { useToast } from '@/hooks/use-toast';
@@ -46,7 +46,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
   onImageSelect,
   selectable = false,
   showControls = true,
-  className = ''
+  className = '',
 }) => {
   const [images, setImages] = useState<ImageFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +67,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
       toast({
         title: 'Error',
         description: 'Failed to load images',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -87,7 +87,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
 
       toast({
         title: 'Success',
-        description: 'Image deleted successfully'
+        description: 'Image deleted successfully',
       });
 
       // Reload images
@@ -97,7 +97,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
       toast({
         title: 'Error',
         description: 'Failed to delete image',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     }
   };
@@ -106,7 +106,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
     navigator.clipboard.writeText(url);
     toast({
       title: 'Copied',
-      description: 'Image URL copied to clipboard'
+      description: 'Image URL copied to clipboard',
     });
   };
 
@@ -114,13 +114,13 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
     if (selectable) {
       onImageSelect?.(image);
       if (selectedImages.has(image.id)) {
-        setSelectedImages(prev => {
+        setSelectedImages((prev) => {
           const newSet = new Set(prev);
           newSet.delete(image.id);
           return newSet;
         });
       } else {
-        setSelectedImages(prev => new Set(prev).add(image.id));
+        setSelectedImages((prev) => new Set(prev).add(image.id));
       }
     }
   };
@@ -139,12 +139,12 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
-  const filteredImages = images.filter(image =>
-    image.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredImages = images.filter((image) =>
+    image.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   if (loading) {
@@ -205,19 +205,19 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
           </p>
         </div>
       ) : (
-        <div className={
-          viewMode === 'grid'
-            ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
-            : 'space-y-2'
-        }>
+        <div
+          className={
+            viewMode === 'grid'
+              ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
+              : 'space-y-2'
+          }
+        >
           {filteredImages.map((image) => (
             <Card
               key={image.id}
               className={`overflow-hidden transition-all duration-200 ${
                 selectable ? 'cursor-pointer hover:shadow-lg' : ''
-              } ${
-                selectedImages.has(image.id) ? 'ring-2 ring-primary' : ''
-              }`}
+              } ${selectedImages.has(image.id) ? 'ring-2 ring-primary' : ''}`}
               onClick={() => handleSelectImage(image)}
             >
               <div className="relative">
@@ -229,9 +229,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
                 />
                 {selectedImages.has(image.id) && (
                   <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                    <Badge className="bg-primary text-primary-foreground">
-                      Selected
-                    </Badge>
+                    <Badge className="bg-primary text-primary-foreground">Selected</Badge>
                   </div>
                 )}
               </div>
@@ -245,9 +243,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({
                     <p className="text-xs text-muted-foreground">
                       {formatFileSize(image.metadata.size)}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDate(image.created_at)}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{formatDate(image.created_at)}</p>
                   </div>
 
                   {showControls && (

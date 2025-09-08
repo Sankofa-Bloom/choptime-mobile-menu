@@ -28,21 +28,24 @@ export const useKeyboardShortcuts = ({ shortcuts, enabled = true }: KeyboardShor
   // SHORTCUT HANDLER
   // =============================================================================
 
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    // Don't handle shortcuts if disabled or if user is typing in an input
-    if (!enabled || isTypingInInput(event)) {
-      return;
-    }
-
-    // Check each shortcut
-    for (const shortcut of shortcuts) {
-      if (matchesShortcut(event, shortcut)) {
-        event.preventDefault();
-        shortcut.action();
-        break;
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      // Don't handle shortcuts if disabled or if user is typing in an input
+      if (!enabled || isTypingInInput(event)) {
+        return;
       }
-    }
-  }, [shortcuts, enabled]);
+
+      // Check each shortcut
+      for (const shortcut of shortcuts) {
+        if (matchesShortcut(event, shortcut)) {
+          event.preventDefault();
+          shortcut.action();
+          break;
+        }
+      }
+    },
+    [shortcuts, enabled],
+  );
 
   // =============================================================================
   // HELPER FUNCTIONS
@@ -53,9 +56,11 @@ export const useKeyboardShortcuts = ({ shortcuts, enabled = true }: KeyboardShor
    */
   const isTypingInInput = (event: KeyboardEvent): boolean => {
     const target = event.target as HTMLElement;
-    return target.tagName === 'INPUT' || 
-           target.tagName === 'TEXTAREA' || 
-           target.contentEditable === 'true';
+    return (
+      target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.contentEditable === 'true'
+    );
   };
 
   /**
@@ -93,14 +98,14 @@ export const useKeyboardShortcuts = ({ shortcuts, enabled = true }: KeyboardShor
    */
   const getShortcutDisplay = (shortcut: KeyboardShortcut): string => {
     const parts: string[] = [];
-    
+
     if (shortcut.ctrl) parts.push('Ctrl');
     if (shortcut.shift) parts.push('Shift');
     if (shortcut.alt) parts.push('Alt');
     if (shortcut.meta) parts.push('⌘');
-    
+
     parts.push(shortcut.key.toUpperCase());
-    
+
     return parts.join(' + ');
   };
 
@@ -112,7 +117,7 @@ export const useKeyboardShortcuts = ({ shortcuts, enabled = true }: KeyboardShor
     if (!enabled) return;
 
     document.addEventListener('keydown', handleKeyDown);
-    
+
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
@@ -124,7 +129,7 @@ export const useKeyboardShortcuts = ({ shortcuts, enabled = true }: KeyboardShor
 
   return {
     getShortcutDisplay,
-    isEnabled: enabled
+    isEnabled: enabled,
   };
 };
 
@@ -140,7 +145,7 @@ export const DEFAULT_ADMIN_SHORTCUTS: KeyboardShortcut[] = [
     action: () => {
       // This will be overridden by the component using the hook
       console.log('Ctrl+N: Create new item');
-    }
+    },
   },
   {
     key: 's',
@@ -148,19 +153,21 @@ export const DEFAULT_ADMIN_SHORTCUTS: KeyboardShortcut[] = [
     description: 'Save changes',
     action: () => {
       console.log('Ctrl+S: Save changes');
-    }
+    },
   },
   {
     key: 'f',
     ctrl: true,
     description: 'Focus search',
     action: () => {
-      const searchInput = document.querySelector('input[placeholder*="Search"], input[type="search"]') as HTMLInputElement;
+      const searchInput = document.querySelector(
+        'input[placeholder*="Search"], input[type="search"]',
+      ) as HTMLInputElement;
       if (searchInput) {
         searchInput.focus();
         searchInput.select();
       }
-    }
+    },
   },
   {
     key: 'Escape',
@@ -171,40 +178,46 @@ export const DEFAULT_ADMIN_SHORTCUTS: KeyboardShortcut[] = [
       if (modals.length > 0) {
         // Find the topmost modal and close it
         const topModal = modals[modals.length - 1];
-        const closeButton = topModal.querySelector('button[aria-label="Close"], button:contains("Close")');
+        const closeButton = topModal.querySelector(
+          'button[aria-label="Close"], button:contains("Close")',
+        );
         if (closeButton) {
           (closeButton as HTMLButtonElement).click();
         }
       }
-    }
+    },
   },
   {
     key: 'Delete',
     description: 'Delete selected items',
     action: () => {
       console.log('Delete: Delete selected items');
-    }
+    },
   },
   {
     key: 'a',
     ctrl: true,
     description: 'Select all items',
     action: () => {
-      const selectAllCheckbox = document.querySelector('input[id="select-all"]') as HTMLInputElement;
+      const selectAllCheckbox = document.querySelector(
+        'input[id="select-all"]',
+      ) as HTMLInputElement;
       if (selectAllCheckbox) {
         selectAllCheckbox.click();
       }
-    }
+    },
   },
   {
     key: 'r',
     description: 'Refresh data',
     action: () => {
-      const refreshButton = document.querySelector('button:contains("Refresh"), button[aria-label*="refresh"]') as HTMLButtonElement;
+      const refreshButton = document.querySelector(
+        'button:contains("Refresh"), button[aria-label*="refresh"]',
+      ) as HTMLButtonElement;
       if (refreshButton) {
         refreshButton.click();
       }
-    }
+    },
   },
   {
     key: 'h',
@@ -213,8 +226,8 @@ export const DEFAULT_ADMIN_SHORTCUTS: KeyboardShortcut[] = [
       if (window.location.pathname !== '/dash/chp-ctrl') {
         window.location.href = '/dash/chp-ctrl';
       }
-    }
-  }
+    },
+  },
 ];
 
-export default useKeyboardShortcuts; 
+export default useKeyboardShortcuts;

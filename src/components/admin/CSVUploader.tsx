@@ -17,7 +17,7 @@ const CSVUploader = () => {
     const csvContent = `restaurant_name,town,contact_number,dish_name,dish_description,dish_category,price,cook_time,serves,is_popular,is_spicy,is_vegetarian
 ChopTym Delights,Douala,673289043,Jollof Rice,Delicious spiced rice with vegetables,Rice,2500,30-45 min,2-3 people,true,false,false
 ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,25-30 min,1-2 people,false,true,false`;
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -25,10 +25,10 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
     a.download = 'restaurant_menu_template.csv';
     a.click();
     window.URL.revokeObjectURL(url);
-    
+
     toast({
-      title: "Template Downloaded",
-      description: "CSV template has been downloaded successfully",
+      title: 'Template Downloaded',
+      description: 'CSV template has been downloaded successfully',
     });
   };
 
@@ -38,29 +38,36 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
 
     if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
       toast({
-        title: "Invalid File",
-        description: "Please upload a CSV file",
-        variant: "destructive"
+        title: 'Invalid File',
+        description: 'Please upload a CSV file',
+        variant: 'destructive',
       });
       return;
     }
 
     setUploading(true);
-    
+
     try {
       const text = await file.text();
-      const lines = text.split('\n').filter(line => line.trim());
-      const headers = lines[0].split(',').map(h => h.trim());
-      
+      const lines = text.split('\n').filter((line) => line.trim());
+      const headers = lines[0].split(',').map((h) => h.trim());
+
       // Validate headers
-      const requiredHeaders = ['restaurant_name', 'town', 'contact_number', 'dish_name', 'dish_category', 'price'];
-      const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
-      
+      const requiredHeaders = [
+        'restaurant_name',
+        'town',
+        'contact_number',
+        'dish_name',
+        'dish_category',
+        'price',
+      ];
+      const missingHeaders = requiredHeaders.filter((h) => !headers.includes(h));
+
       if (missingHeaders.length > 0) {
         toast({
-          title: "Invalid CSV Format",
+          title: 'Invalid CSV Format',
           description: `Missing required columns: ${missingHeaders.join(', ')}`,
-          variant: "destructive"
+          variant: 'destructive',
         });
         return;
       }
@@ -71,7 +78,7 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
 
       // Process each row
       for (let i = 1; i < lines.length; i++) {
-        const values = lines[i].split(',').map(v => v.trim().replace(/"/g, ''));
+        const values = lines[i].split(',').map((v) => v.trim().replace(/"/g, ''));
         const row: Record<string, string> = {};
         headers.forEach((header, index) => {
           row[header] = values[index] || '';
@@ -86,7 +93,7 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
             contact_number: row.contact_number,
             active: true,
             delivery_time_min: 15,
-            delivery_time_max: 45
+            delivery_time_max: 45,
           };
           restaurants.set(restaurantKey, restaurantData);
         }
@@ -104,7 +111,7 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
             is_spicy: row.is_spicy === 'true',
             is_vegetarian: row.is_vegetarian === 'true',
             active: true,
-            admin_created: true
+            admin_created: true,
           };
           dishes.set(dishKey, dishData);
         }
@@ -113,7 +120,7 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
         menuItems.push({
           restaurant_key: restaurantKey,
           dish_name: row.dish_name,
-          price: parseInt(row.price) || 0
+          price: parseInt(row.price) || 0,
         });
       }
 
@@ -126,62 +133,59 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
             .select()
             .single();
           return { data, error, name: restaurant.name, town: restaurant.town };
-        })
+        }),
       );
 
       // Insert dishes
       const dishResults = await Promise.all(
         Array.from(dishes.values()).map(async (dish) => {
-          const { data, error } = await supabase
-            .from('dishes')
-            .insert([dish])
-            .select()
-            .single();
+          const { data, error } = await supabase.from('dishes').insert([dish]).select().single();
           return { data, error, name: dish.name };
-        })
+        }),
       );
 
       // Create restaurant and dish maps for menu items
       const restaurantMap = new Map();
       const dishMap = new Map();
-      
-      restaurantResults.forEach(result => {
+
+      restaurantResults.forEach((result) => {
         if (result.data) {
           restaurantMap.set(`${result.name}-${result.town}`, result.data.id);
         }
       });
-      
-      dishResults.forEach(result => {
+
+      dishResults.forEach((result) => {
         if (result.data) {
           dishMap.set(result.name, result.data.id);
         }
       });
 
       // Insert menu items
-      const menuInserts = menuItems.map(item => ({
-        restaurant_id: restaurantMap.get(item.restaurant_key),
-        dish_id: dishMap.get(item.dish_name),
-        price: item.price,
-        availability: true
-      })).filter(item => item.restaurant_id && item.dish_id);
+      const menuInserts = menuItems
+        .map((item) => ({
+          restaurant_id: restaurantMap.get(item.restaurant_key),
+          dish_id: dishMap.get(item.dish_name),
+          price: item.price,
+          availability: true,
+        }))
+        .filter((item) => item.restaurant_id && item.dish_id);
 
       if (menuInserts.length > 0) {
         await supabase.from('restaurant_menus').insert(menuInserts);
       }
 
       await refetch();
-      
+
       toast({
-        title: "Upload Successful",
+        title: 'Upload Successful',
         description: `Processed ${restaurants.size} restaurants, ${dishes.size} dishes, and ${menuInserts.length} menu items`,
       });
-
     } catch (error) {
       console.error('Upload error:', error);
       toast({
-        title: "Upload Failed",
-        description: "Failed to process CSV file. Please check the format.",
-        variant: "destructive"
+        title: 'Upload Failed',
+        description: 'Failed to process CSV file. Please check the format.',
+        variant: 'destructive',
       });
     } finally {
       setUploading(false);
@@ -199,15 +203,11 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
-          <Button
-            onClick={downloadTemplate}
-            variant="outline"
-            className="flex items-center gap-2"
-          >
+          <Button onClick={downloadTemplate} variant="outline" className="flex items-center gap-2">
             <Download className="w-4 h-4" />
             Download Template
           </Button>
-          
+
           <div className="flex items-center gap-2">
             <Label htmlFor="csv-upload" className="cursor-pointer">
               <Button
@@ -230,12 +230,20 @@ ChopTym Delights,Douala,673289043,Pepper Soup,Spicy traditional soup,Soup,1800,2
             />
           </div>
         </div>
-        
+
         <div className="text-sm text-gray-600 space-y-2">
-          <p><strong>CSV Format Instructions:</strong></p>
+          <p>
+            <strong>CSV Format Instructions:</strong>
+          </p>
           <ul className="list-disc list-inside space-y-1">
-            <li>Required columns: restaurant_name, town, contact_number, dish_name, dish_category, price</li>
-            <li>Optional columns: dish_description, cook_time, serves, is_popular, is_spicy, is_vegetarian</li>
+            <li>
+              Required columns: restaurant_name, town, contact_number, dish_name, dish_category,
+              price
+            </li>
+            <li>
+              Optional columns: dish_description, cook_time, serves, is_popular, is_spicy,
+              is_vegetarian
+            </li>
             <li>Categories: Traditional, Soup, Rice, Grilled, Snacks, Drinks</li>
             <li>Boolean values: true/false for is_popular, is_spicy, is_vegetarian</li>
             <li>Prices should be in whole numbers (e.g., 2500 for 2500 FCFA)</li>

@@ -4,7 +4,7 @@ import emailjs from '@emailjs/browser';
 const EMAILJS_CONFIG = {
   serviceId: 'service_4beuwe5',
   templateId: 'generic_template',
-  userId: 'lTTBvyuuFE8XG5fZl'
+  userId: 'lTTBvyuuFE8XG5fZl',
 };
 
 // Initialize EmailJS safely
@@ -13,16 +13,16 @@ let emailjsInitialized = false;
 const initializeEmailJS = () => {
   if (typeof window !== 'undefined') {
     try {
-        const userId = 'lTTBvyuuFE8XG5fZl';
-  const serviceId = 'service_4beuwe5';
-  const templateId = 'generic_template';
-      
+      const userId = 'lTTBvyuuFE8XG5fZl';
+      const serviceId = 'service_4beuwe5';
+      const templateId = 'generic_template';
+
       console.log('EmailJS Configuration Check:', {
         userId: userId ? 'configured' : 'missing',
         serviceId: serviceId ? 'configured' : 'missing',
-        templateId: templateId ? 'configured' : 'missing'
+        templateId: templateId ? 'configured' : 'missing',
       });
-      
+
       if (userId && userId !== 'default_user' && userId !== '') {
         emailjs.init(userId);
         emailjsInitialized = true;
@@ -54,7 +54,7 @@ export interface EmailConfig {
 
 export const sendEmailViaEmailJS = async (
   templateParams: Record<string, unknown>,
-  config: EmailConfig = EMAILJS_CONFIG
+  config: EmailConfig = EMAILJS_CONFIG,
 ): Promise<boolean> => {
   try {
     // Check if emailjs is available and initialized
@@ -63,59 +63,59 @@ export const sendEmailViaEmailJS = async (
       console.log('EmailJS status:', {
         initialized: emailjsInitialized,
         emailjs: !!emailjs,
-        sendFunction: typeof emailjs?.send
+        sendFunction: typeof emailjs?.send,
       });
-      
+
       // Try to reinitialize if not initialized
       if (!emailjsInitialized) {
         console.log('Attempting to reinitialize EmailJS...');
         reinitializeEmailJS();
-        
+
         // Check again after reinitialization
         if (!emailjsInitialized) {
           console.error('EmailJS reinitialization failed');
           return false;
         }
       }
-      
+
       return false;
     }
 
     console.log('EmailJS Configuration:', {
       serviceId: config.serviceId ? 'configured' : 'missing',
       templateId: config.templateId ? 'configured' : 'missing',
-      userId: config.userId ? 'configured' : 'missing'
+      userId: config.userId ? 'configured' : 'missing',
     });
     console.log('Sending email via EmailJS with params:', templateParams);
-    
+
     // Validate configuration
     if (!config.serviceId || config.serviceId === 'default_service') {
       console.error('EmailJS Service ID not configured');
       return false;
     }
-    
+
     if (!config.templateId || config.templateId === 'default_template') {
       console.error('EmailJS Template ID not configured');
       return false;
     }
-    
+
     if (!config.userId || config.userId === 'default_user') {
       console.error('EmailJS User ID not configured');
       return false;
     }
-    
+
     const response = await emailjs.send(
       config.serviceId,
       config.templateId,
       templateParams,
-      config.userId
+      config.userId,
     );
-    
+
     console.log('Email sent successfully:', response);
     return true;
   } catch (error: unknown) {
     console.error('Error sending email via EmailJS:', error);
-    
+
     // Provide specific error messages
     if (error.status === 400) {
       console.error('EmailJS 400 Error - Check your Service ID, Template ID, and User ID');
@@ -124,11 +124,15 @@ export const sendEmailViaEmailJS = async (
     } else if (error.status === 404) {
       console.error('EmailJS 404 Error - Service or Template not found');
     } else if (error.status === 422) {
-      console.error('EmailJS 422 Error - Template parameters are invalid or missing required fields');
+      console.error(
+        'EmailJS 422 Error - Template parameters are invalid or missing required fields',
+      );
       console.error('Error details:', error.text);
-      console.error('Check your EmailJS template variables and make sure all required fields are provided');
+      console.error(
+        'Check your EmailJS template variables and make sure all required fields are provided',
+      );
     }
-    
+
     return false;
   }
 };
@@ -138,8 +142,8 @@ export const sendEmailViaHTTP = async (
   recipientEmail: string,
   subject: string,
   htmlContent: string,
-      fromEmail: string = 'support@choptym.com',
-  apiKey?: string
+  fromEmail: string = 'support@choptym.com',
+  apiKey?: string,
 ): Promise<boolean> => {
   try {
     // This would be a call to a service like SendGrid, Mailgun, etc.
@@ -148,10 +152,10 @@ export const sendEmailViaHTTP = async (
     console.log('Email would be sent to:', recipientEmail);
     console.log('Subject:', subject);
     console.log('Content length:', htmlContent.length);
-    
+
     // Make actual API call
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
     return true;
   } catch (error) {
     console.error('Error sending email via HTTP:', error);
@@ -170,6 +174,4 @@ export const createEmailTemplate = (template: string, data: Record<string, unkno
   return template.replace(/\{\{(\w+)\}\}/g, (match, key) => {
     return data[key] || match;
   });
-}; 
-
- 
+};

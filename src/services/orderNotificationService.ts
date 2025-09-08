@@ -68,15 +68,17 @@ class OrderNotificationService {
 
       ready: `Hi ${customerName}! ✅ Your ${dishName} from ${restaurantName} is ready! You can pick it up now or expect delivery soon.`,
 
-      'out_for_delivery': `Hi ${customerName}! 🚚 Your ${dishName} from ${restaurantName} is out for delivery. Our driver will contact you soon.`,
+      out_for_delivery: `Hi ${customerName}! 🚚 Your ${dishName} from ${restaurantName} is out for delivery. Our driver will contact you soon.`,
 
       delivered: `Hi ${customerName}! 🎊 Your ${dishName} from ${restaurantName} has been delivered successfully. Enjoy your meal!`,
 
-      cancelled: `Hi ${customerName}, we're sorry but your order for ${dishName} from ${restaurantName} has been cancelled. Please contact us for assistance.`
+      cancelled: `Hi ${customerName}, we're sorry but your order for ${dishName} from ${restaurantName} has been cancelled. Please contact us for assistance.`,
     };
 
-    return messages[status as keyof typeof messages] ||
-           `Hi ${customerName}! Your order status has been updated to: ${status}`;
+    return (
+      messages[status as keyof typeof messages] ||
+      `Hi ${customerName}! Your order status has been updated to: ${status}`
+    );
   }
 
   // Send notification when order status changes
@@ -121,7 +123,7 @@ class OrderNotificationService {
       customerEmail: data.customerEmail,
       newStatus: data.newStatus,
       message: message,
-      notificationType: 'order_status_update'
+      notificationType: 'order_status_update',
     };
 
     console.log('📝 Notification logged:', logEntry);
@@ -139,7 +141,7 @@ class OrderNotificationService {
       await this.notifyOrderStatusChange(order);
 
       // Small delay to avoid overwhelming notification services
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     console.log(`✅ All ${orders.length} notifications processed`);

@@ -65,6 +65,7 @@ choptym-mobile-menu/
    - Connect your GitHub repository
 
 2. **Configure Build Settings**
+
    ```bash
    # Build command
    npm run build
@@ -80,6 +81,7 @@ choptym-mobile-menu/
    Copy ALL variables from `.env.netlify` to Netlify dashboard:
 
    **Site Settings > Environment Variables**
+
    ```
    # Frontend Variables (VITE_* prefix)
    VITE_SUPABASE_URL=https://your-project.supabase.co
@@ -128,17 +130,20 @@ choptym-mobile-menu/
 ### Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone https://github.com/Sankofa-Bloom/choptym-mobile-menu.git
    cd choptym-mobile-menu
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 3. **Environment setup**
+
    ```bash
    # For development
    cp .env.development .env.local
@@ -149,6 +154,7 @@ choptym-mobile-menu/
 
 4. **Configure environment variables**
    Edit `.env.local` with your values:
+
    ```bash
    # Frontend variables
    VITE_SUPABASE_URL=https://your-project.supabase.co
@@ -250,11 +256,13 @@ server/src/
 ### Production Deployment
 
 1. **Automated Deployment**
+
    ```bash
    ./scripts/deploy-production.sh
    ```
 
 2. **Manual Deployment**
+
    ```bash
    # Build for production
    npm run build:prod
@@ -302,11 +310,21 @@ Security settings are configured in `config/security.js`:
 ```javascript
 // Example security configuration
 const securityConfig = {
-  csp: { /* Content Security Policy */ },
-  headers: { /* Security headers */ },
-  rateLimit: { /* Rate limiting */ },
-  validation: { /* Input validation */ },
-  auth: { /* Authentication settings */ }
+  csp: {
+    /* Content Security Policy */
+  },
+  headers: {
+    /* Security headers */
+  },
+  rateLimit: {
+    /* Rate limiting */
+  },
+  validation: {
+    /* Input validation */
+  },
+  auth: {
+    /* Authentication settings */
+  },
 };
 ```
 
@@ -331,12 +349,15 @@ const securityConfig = {
 ## 🔧 API Documentation
 
 ### Base URL
+
 ```
 https://api.choptym.com
 ```
 
 ### Authentication
+
 Most endpoints require authentication via Bearer token:
+
 ```
 Authorization: Bearer <token>
 ```
@@ -344,22 +365,26 @@ Authorization: Bearer <token>
 ### Key Endpoints
 
 #### Dishes
+
 - `GET /api/dishes` - Get all dishes
 - `GET /api/dishes/:id` - Get dish by ID
 - `POST /api/dishes` - Create dish (Admin)
 - `PUT /api/dishes/:id` - Update dish (Admin)
 
 #### Restaurants
+
 - `GET /api/restaurants` - Get all restaurants
 - `GET /api/restaurant-menus` - Get restaurant menus
 - `POST /api/restaurants` - Create restaurant (Admin)
 
 #### Orders
+
 - `POST /api/orders` - Create order
 - `GET /api/orders/:id` - Get order by ID
 - `PUT /api/orders/:id/status` - Update order status
 
 #### Payments
+
 - `POST /api/payments/create-link` - Create payment link
 - `GET /api/payments/status/:id` - Check payment status
 

@@ -23,7 +23,9 @@ export const useSimpleAuth = () => {
   const checkAuthStatus = async () => {
     try {
       // Check if user is logged in via Supabase
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
       if (session?.user) {
         // Try to get admin data
@@ -53,7 +55,7 @@ export const useSimpleAuth = () => {
         id: 'simple-admin',
         email: 'admin@choptym.com',
         role: 'admin',
-        active: true
+        active: true,
       };
 
       setAdmin(simpleAdmin);
@@ -68,13 +70,16 @@ export const useSimpleAuth = () => {
     return { success: false, message: 'Invalid PIN' };
   };
 
-  const loginWithEmail = async (email: string, password: string): Promise<{ success: boolean; message: string }> => {
+  const loginWithEmail = async (
+    email: string,
+    password: string,
+  ): Promise<{ success: boolean; message: string }> => {
     try {
       setLoading(true);
 
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
-        password
+        password,
       });
 
       if (error) {
@@ -139,6 +144,6 @@ export const useSimpleAuth = () => {
     loginWithPin,
     loginWithEmail,
     logout,
-    initializeFromStorage
+    initializeFromStorage,
   };
 };

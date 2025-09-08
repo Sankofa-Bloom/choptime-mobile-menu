@@ -33,7 +33,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   entityId,
   maxSize = 5,
   allowedTypes = ['image/jpeg', 'image/png', 'image/webp'],
-  className = ''
+  className = '',
 }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -53,7 +53,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       toast({
         title: 'Invalid file type',
         description: `Please select a file with one of these types: ${allowedTypes.join(', ')}`,
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return;
     }
@@ -64,7 +64,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       toast({
         title: 'File too large',
         description: `Please select a file smaller than ${maxSize}MB`,
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return;
     }
@@ -89,7 +89,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       const metadata = {
         category,
         entity_type: entityType,
-        entity_id: entityId
+        entity_id: entityId,
       };
 
       const result = await uploadImage(selectedFile, metadata);
@@ -107,13 +107,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
-
     } catch (error) {
       console.error('Upload error:', error);
       toast({
         title: 'Upload failed',
         description: error instanceof Error ? error.message : 'Failed to upload image',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setIsUploading(false);
@@ -193,11 +192,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
         {/* Upload Button */}
         {selectedFile && (
-          <Button
-            onClick={handleUpload}
-            disabled={isUploading}
-            className="w-full"
-          >
+          <Button onClick={handleUpload} disabled={isUploading} className="w-full">
             {isUploading ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -221,7 +216,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           <p>
             Images will be uploaded to Supabase Storage with organized folder structure:
             <code className="bg-background px-1 py-0.5 rounded text-xs ml-1">
-              {category}/{entityType || 'general'}{entityId ? `/${entityId}` : ''}
+              {category}/{entityType || 'general'}
+              {entityId ? `/${entityId}` : ''}
             </code>
           </p>
         </div>

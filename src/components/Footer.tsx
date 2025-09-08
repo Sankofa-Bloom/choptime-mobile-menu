@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Separator } from '@/components/ui/separator';
@@ -6,7 +5,7 @@ import { Phone, MessageCircle, MapPin } from 'lucide-react';
 
 const Footer: React.FC = () => {
   const navigate = useNavigate();
-  
+
   return (
     <footer className="bg-choptym-brown text-white py-8">
       <div className="container mx-auto px-4">
@@ -14,11 +13,11 @@ const Footer: React.FC = () => {
           <div>
             <h5 className="font-bold text-lg mb-4">ChopTym</h5>
             <p className="text-white/80 text-sm">
-              Bringing authentic Cameroonian flavors to your doorstep. 
-              Experience the taste of home with every bite.
+              Bringing authentic Cameroonian flavors to your doorstep. Experience the taste of home
+              with every bite.
             </p>
           </div>
-          
+
           <div>
             <h5 className="font-bold text-lg mb-4">Contact Us</h5>
             <div className="space-y-2 text-sm">
@@ -42,7 +41,7 @@ const Footer: React.FC = () => {
               </button>
             </div>
           </div>
-          
+
           <div>
             <h5 className="font-bold text-lg mb-4">Delivery Info</h5>
             <div className="text-sm text-white/80 space-y-1">
@@ -53,12 +52,12 @@ const Footer: React.FC = () => {
             </div>
           </div>
         </div>
-        
+
         <Separator className="my-6 bg-white/20" />
-        
-                  <div className="text-center text-sm text-white/60">
-            <p>&copy; 2024 ChopTym. Made with ❤️ for Cameroon.</p>
-                          <p className="mt-1">Support: support@choptym.com</p>
+
+        <div className="text-center text-sm text-white/60">
+          <p>&copy; 2024 ChopTym. Made with ❤️ for Cameroon.</p>
+          <p className="mt-1">Support: support@choptym.com</p>
         </div>
       </div>
     </footer>

@@ -46,7 +46,7 @@ export const useDeliveryFeeSettings = () => {
             toast({
               title: 'Error',
               description: 'Failed to create delivery fee settings',
-              variant: 'destructive'
+              variant: 'destructive',
             });
             return;
           }
@@ -58,7 +58,7 @@ export const useDeliveryFeeSettings = () => {
         toast({
           title: 'Error',
           description: 'Failed to load delivery fee settings',
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return;
       }
@@ -69,7 +69,7 @@ export const useDeliveryFeeSettings = () => {
       toast({
         title: 'Error',
         description: 'Failed to load delivery fee settings',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -97,7 +97,7 @@ export const useDeliveryFeeSettings = () => {
         toast({
           title: 'Error',
           description: 'Failed to update delivery fee settings',
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return false;
       }
@@ -106,7 +106,7 @@ export const useDeliveryFeeSettings = () => {
 
       toast({
         title: 'Success',
-        description: `Delivery fee ${newStatus ? 'enabled' : 'disabled'} successfully`
+        description: `Delivery fee ${newStatus ? 'enabled' : 'disabled'} successfully`,
       });
 
       return true;
@@ -115,7 +115,7 @@ export const useDeliveryFeeSettings = () => {
       toast({
         title: 'Error',
         description: 'Failed to update delivery fee settings',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     } finally {
@@ -142,7 +142,7 @@ export const useDeliveryFeeSettings = () => {
         toast({
           title: 'Error',
           description: 'Failed to update delivery fee settings',
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return false;
       }
@@ -151,7 +151,7 @@ export const useDeliveryFeeSettings = () => {
 
       toast({
         title: 'Success',
-        description: `Delivery fee ${enabled ? 'enabled' : 'disabled'} successfully`
+        description: `Delivery fee ${enabled ? 'enabled' : 'disabled'} successfully`,
       });
 
       return true;
@@ -160,7 +160,7 @@ export const useDeliveryFeeSettings = () => {
       toast({
         title: 'Error',
         description: 'Failed to update delivery fee settings',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return false;
     } finally {
@@ -179,6 +179,6 @@ export const useDeliveryFeeSettings = () => {
     isDeliveryFeeEnabled: settings?.is_delivery_fee_enabled ?? true,
     toggleDeliveryFee,
     updateDeliveryFeeStatus,
-    refreshSettings: loadSettings
+    refreshSettings: loadSettings,
   };
 };

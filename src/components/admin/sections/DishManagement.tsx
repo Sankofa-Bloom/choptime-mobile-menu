@@ -16,7 +16,9 @@ interface DishManagementProps {
 }
 
 const DishManagement: React.FC<DishManagementProps> = ({ onDataChange }) => {
-  const { restaurants, dishes, loading, createDish, updateDish, deleteDish } = useAdminData({ onDataChange });
+  const { restaurants, dishes, loading, createDish, updateDish, deleteDish } = useAdminData({
+    onDataChange,
+  });
   const {
     menuItems,
     loadingMenuData,
@@ -26,7 +28,7 @@ const DishManagement: React.FC<DishManagementProps> = ({ onDataChange }) => {
     updateMenuItemAvailability,
     loadMenuItemsForDish,
     resetMenuItems,
-    validateMenuItems
+    validateMenuItems,
   } = useDishManagement(restaurants);
 
   const [showForm, setShowForm] = useState(false);
@@ -54,7 +56,9 @@ const DishManagement: React.FC<DishManagementProps> = ({ onDataChange }) => {
   };
 
   const handleSubmit = async (data: DishFormData, menuItems: RestaurantMenuItem[]) => {
-    const success = editingDish ? await handleUpdate(data, menuItems) : await handleCreate(data, menuItems);
+    const success = editingDish
+      ? await handleUpdate(data, menuItems)
+      : await handleCreate(data, menuItems);
     if (success) {
       handleCancel();
     }

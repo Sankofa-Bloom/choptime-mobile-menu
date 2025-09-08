@@ -6,7 +6,7 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 exports.handler = async (event, context) => {
   console.log('🔧 Netlify Restaurants API called - status filter removed');
-  
+
   // Set CORS headers
   const headers = {
     'Access-Control-Allow-Origin': '*', // More permissive for production
@@ -29,12 +29,9 @@ exports.handler = async (event, context) => {
     try {
       const queryParams = event.queryStringParameters || {};
       const { town } = queryParams;
-      
+
       console.log('🔧 Building query for restaurants table...');
-      let query = supabase
-        .from('restaurants')
-        .select('*')
-        .order('name');
+      let query = supabase.from('restaurants').select('*').order('name');
 
       // Filter by town if provided
       if (town && town !== 'all') {
@@ -52,7 +49,7 @@ exports.handler = async (event, context) => {
           headers,
           body: JSON.stringify({
             error: 'Failed to fetch restaurants',
-            details: error.message
+            details: error.message,
           }),
         };
       }
@@ -69,7 +66,7 @@ exports.handler = async (event, context) => {
         headers,
         body: JSON.stringify({
           error: 'Internal server error',
-          details: error.message
+          details: error.message,
         }),
       };
     }

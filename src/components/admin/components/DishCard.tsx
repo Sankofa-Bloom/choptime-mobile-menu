@@ -35,7 +35,7 @@ const DishCard: React.FC<DishCardProps> = ({ dish, restaurants, onEdit, onDelete
   }, [dish.id]);
 
   const getCategoryEmoji = (category: string) => {
-    const categoryData = DISH_CATEGORIES.find(cat => cat.value === category);
+    const categoryData = DISH_CATEGORIES.find((cat) => cat.value === category);
     return categoryData?.emoji || '🍽️';
   };
 
@@ -57,7 +57,12 @@ const DishCard: React.FC<DishCardProps> = ({ dish, restaurants, onEdit, onDelete
             </div>
             <p className="text-gray-600 mb-2">{dish.description}</p>
             <div className="text-sm text-gray-500 space-y-1">
-              <p>🏪 Served at: {loadingCount ? '...' : `${restaurantCount} restaurant${restaurantCount !== 1 ? 's' : ''}`}</p>
+              <p>
+                🏪 Served at:{' '}
+                {loadingCount
+                  ? '...'
+                  : `${restaurantCount} restaurant${restaurantCount !== 1 ? 's' : ''}`}
+              </p>
               {dish.admin_created && <p>👨‍💼 Admin Created</p>}
               <p className="text-xs text-gray-400">
                 Created: {new Date(dish.created_at).toLocaleDateString()}

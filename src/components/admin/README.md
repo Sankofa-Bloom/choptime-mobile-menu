@@ -25,6 +25,7 @@ src/components/admin/
 ## 🏗️ Architecture Overview
 
 ### **Separation of Concerns**
+
 - **Types**: All interfaces and constants in `types/index.ts`
 - **Data Logic**: Custom hooks handle business logic and API calls
 - **UI Components**: Reusable components for forms, cards, modals
@@ -32,6 +33,7 @@ src/components/admin/
 - **Main Layout**: Clean dashboard layout with navigation
 
 ### **Custom Hooks Pattern**
+
 ```typescript
 // Data management hook
 const useAdminData = () => {
@@ -39,13 +41,18 @@ const useAdminData = () => {
   const { createRestaurant, updateRestaurant, deleteRestaurant } = useMutations();
 
   return {
-    restaurants, dishes, loading,
-    createRestaurant, updateRestaurant, deleteRestaurant
+    restaurants,
+    dishes,
+    loading,
+    createRestaurant,
+    updateRestaurant,
+    deleteRestaurant,
   };
 };
 ```
 
 ### **Component Composition**
+
 ```typescript
 // Main dashboard uses sections
 <SimpleAdminDashboard>
@@ -58,24 +65,28 @@ const useAdminData = () => {
 ## 📋 Component Responsibilities
 
 ### **SimpleAdminDashboardClean**
+
 - Main layout and navigation
 - Authentication state management
 - Statistics overview
 - Tab-based navigation
 
 ### **RestaurantManagement**
+
 - Restaurant CRUD operations
 - Form handling for create/edit
 - List display with actions
 - Integration with data hooks
 
 ### **DishManagement**
+
 - Dish CRUD operations
 - Multi-restaurant menu management
 - Restaurant assignment/removal
 - Price and availability management
 
 ### **OrdersManagement**
+
 - Order status updates
 - Customer notifications
 - Search and filtering
@@ -85,21 +96,25 @@ const useAdminData = () => {
 ## 🔧 Key Features
 
 ### **Type Safety**
+
 - Centralized TypeScript interfaces
 - Consistent data structures
 - Type-safe API calls
 
 ### **Reusability**
+
 - Shared components for common UI patterns
 - Custom hooks for business logic
 - Modular architecture
 
 ### **Maintainability**
+
 - Single responsibility principle
 - Clear separation of concerns
 - Easy to extend and modify
 
 ### **Performance**
+
 - Efficient data loading
 - Optimized re-renders
 - Lazy loading where applicable
@@ -107,6 +122,7 @@ const useAdminData = () => {
 ## 🚀 Usage Examples
 
 ### **Adding a New Restaurant**
+
 ```typescript
 import { useAdminData } from '@/components/admin';
 
@@ -121,6 +137,7 @@ const handleCreate = async (data: RestaurantFormData) => {
 ```
 
 ### **Managing Dish Menu Items**
+
 ```typescript
 import { useDishManagement } from '@/components/admin';
 
@@ -134,6 +151,7 @@ updateMenuItemPrice(restaurantId, 1500); // $15.00
 ```
 
 ### **Order Status Updates**
+
 ```typescript
 import { OrdersManagement } from '@/components/admin';
 
@@ -144,6 +162,7 @@ import { OrdersManagement } from '@/components/admin';
 ## 📚 API Integration
 
 ### **Data Fetching**
+
 ```typescript
 const { data, error } = await supabase
   .from('restaurants')
@@ -152,6 +171,7 @@ const { data, error } = await supabase
 ```
 
 ### **Real-time Updates**
+
 ```typescript
 useEffect(() => {
   const subscription = supabase
@@ -166,11 +186,13 @@ useEffect(() => {
 ## 🔄 Migration Notes
 
 ### **From Old Architecture**
+
 - ❌ 1728-line monolithic component
 - ❌ Mixed concerns (UI + business logic + data)
 - ❌ Hard to maintain and extend
 
 ### **To New Architecture**
+
 - ✅ Modular, focused components
 - ✅ Separation of concerns
 - ✅ Type-safe and maintainable
@@ -179,6 +201,7 @@ useEffect(() => {
 ## 🧪 Testing
 
 ### **Component Testing**
+
 ```typescript
 // Test individual components
 import { DishCard } from '@/components/admin';
@@ -188,6 +211,7 @@ render(<DishCard dish={mockDish} restaurants={[]} onEdit={() => {}} onDelete={()
 ```
 
 ### **Hook Testing**
+
 ```typescript
 // Test custom hooks
 import { renderHook } from '@testing-library/react';
@@ -200,21 +224,25 @@ expect(result.current.loading).toBe(true);
 ## 🎯 Best Practices
 
 ### **1. Component Design**
+
 - Keep components small and focused
 - Use custom hooks for complex logic
 - Prefer functional components with hooks
 
 ### **2. Type Safety**
+
 - Define interfaces for all data structures
 - Use generics for reusable components
 - Validate props with TypeScript
 
 ### **3. Performance**
+
 - Use React.memo for expensive components
 - Implement proper dependency arrays
 - Avoid unnecessary re-renders
 
 ### **4. Error Handling**
+
 - Implement proper error boundaries
 - Use toast notifications for user feedback
 - Handle loading states appropriately
@@ -222,6 +250,7 @@ expect(result.current.loading).toBe(true);
 ## 📈 Future Enhancements
 
 ### **Planned Features**
+
 - [ ] Real-time order updates with WebSocket
 - [ ] Advanced analytics dashboard
 - [ ] Bulk operations for multiple items
@@ -229,6 +258,7 @@ expect(result.current.loading).toBe(true);
 - [ ] Advanced filtering and sorting
 
 ### **Scalability Improvements**
+
 - [ ] Pagination for large datasets
 - [ ] Virtual scrolling for performance
 - [ ] Caching layer for better UX

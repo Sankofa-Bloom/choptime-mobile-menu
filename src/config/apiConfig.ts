@@ -17,22 +17,24 @@ export interface ApiConfig {
 const detectApiConfig = (): ApiConfig => {
   const isLocal = import.meta.env.DEV;
   const isProduction = import.meta.env.PROD;
-  
+
   // Check if we're running locally (localhost or 127.0.0.1)
-  const isLocalhost = typeof window !== 'undefined' && 
-    (window.location.hostname === 'localhost' || 
-     window.location.hostname === '127.0.0.1' ||
-     window.location.hostname.includes('localhost'));
+  const isLocalhost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname.includes('localhost'));
 
   // Check if we're in production (choptym.com or netlify.app)
-  const isProductionDomain = typeof window !== 'undefined' && 
-    (window.location.hostname === 'choptym.com' || 
-     window.location.hostname === 'www.choptym.com' ||
-     window.location.hostname.includes('netlify.app'));
+  const isProductionDomain =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'choptym.com' ||
+      window.location.hostname === 'www.choptym.com' ||
+      window.location.hostname.includes('netlify.app'));
 
   // Determine base URL
   let baseUrl: string;
-  
+
   if (isLocal && isLocalhost) {
     // Local development with local server
     baseUrl = 'http://localhost:3001';
@@ -66,7 +68,7 @@ const detectApiConfig = (): ApiConfig => {
     baseUrl,
     isLocal: isLocal && isLocalhost,
     isProduction,
-    endpoints
+    endpoints,
   };
 };
 
@@ -79,7 +81,7 @@ console.log('🔧 API Configuration Detected:', {
   isLocal: apiConfig.isLocal,
   isProduction: apiConfig.isProduction,
   baseUrl: apiConfig.baseUrl,
-  endpoints: apiConfig.endpoints
+  endpoints: apiConfig.endpoints,
 });
 
 // Helper function to get endpoint URL

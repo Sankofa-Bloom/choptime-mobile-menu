@@ -34,7 +34,7 @@ const DishForm: React.FC<DishFormProps> = ({
   onRemoveRestaurant,
   onUpdatePrice,
   onUpdateAvailability,
-  isEditing = false
+  isEditing = false,
 }) => {
   const [formData, setFormData] = React.useState<DishFormData>({
     name: dish?.name || '',
@@ -42,7 +42,7 @@ const DishForm: React.FC<DishFormProps> = ({
     category: dish?.category || 'Traditional',
     image_url: dish?.image_url || '',
     active: dish?.active ?? true,
-    admin_created: dish?.admin_created ?? true
+    admin_created: dish?.admin_created ?? true,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,23 +54,21 @@ const DishForm: React.FC<DishFormProps> = ({
   };
 
   const handleInputChange = (field: keyof DishFormData, value: any) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
   // Get available restaurants (not already added)
-  const availableRestaurants = restaurants.filter(restaurant =>
-    !menuItems.some(item => item.restaurant_id === restaurant.id)
+  const availableRestaurants = restaurants.filter(
+    (restaurant) => !menuItems.some((item) => item.restaurant_id === restaurant.id),
   );
 
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>
-          {isEditing ? 'Edit Dish' : 'Add New Dish'}
-        </CardTitle>
+        <CardTitle>{isEditing ? 'Edit Dish' : 'Add New Dish'}</CardTitle>
       </CardHeader>
       <CardContent>
         {loadingMenuData && isEditing && (
@@ -88,9 +86,7 @@ const DishForm: React.FC<DishFormProps> = ({
             <h4 className="text-sm font-medium text-gray-700">Basic Information</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Dish Name *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Dish Name *</label>
                 <Input
                   placeholder="Enter dish name"
                   value={formData.name}
@@ -99,9 +95,7 @@ const DishForm: React.FC<DishFormProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Category *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Category *</label>
                 <select
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                   value={formData.category}
@@ -118,9 +112,7 @@ const DishForm: React.FC<DishFormProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Description *
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Description *</label>
               <Input
                 placeholder="Describe the dish"
                 value={formData.description}
@@ -159,7 +151,8 @@ const DishForm: React.FC<DishFormProps> = ({
             <div className="flex justify-between items-center">
               <h4 className="text-sm font-medium text-gray-700">Restaurant & Pricing</h4>
               <div className="text-sm text-gray-600">
-                {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''} serve{isEditing ? 's' : ''} this dish
+                {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''} serve
+                {isEditing ? 's' : ''} this dish
               </div>
             </div>
 
@@ -189,7 +182,9 @@ const DishForm: React.FC<DishFormProps> = ({
               {menuItems.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
                   <p>🏪 No restaurants selected</p>
-                  <p className="text-sm">Use the dropdown above to add restaurants that serve this dish</p>
+                  <p className="text-sm">
+                    Use the dropdown above to add restaurants that serve this dish
+                  </p>
                 </div>
               ) : (
                 menuItems.map((menuItem, index) => (
@@ -207,32 +202,29 @@ const DishForm: React.FC<DishFormProps> = ({
                           </div>
                           <div className="flex items-center gap-2">
                             <div className="w-24">
-                              <label className="block text-xs text-gray-600 mb-1">
-                                Price (¢)
-                              </label>
+                              <label className="block text-xs text-gray-600 mb-1">Price (¢)</label>
                               <Input
                                 type="number"
                                 placeholder="500"
                                 value={menuItem.price || ''}
-                                onChange={(e) => onUpdatePrice(
-                                  menuItem.restaurant_id,
-                                  e.target.value ? parseInt(e.target.value) : 0
-                                )}
+                                onChange={(e) =>
+                                  onUpdatePrice(
+                                    menuItem.restaurant_id,
+                                    e.target.value ? parseInt(e.target.value) : 0,
+                                  )
+                                }
                                 className="h-8 text-sm"
                                 min="0"
                               />
                             </div>
                             <div className="w-20">
-                              <label className="block text-xs text-gray-600 mb-1">
-                                Available
-                              </label>
+                              <label className="block text-xs text-gray-600 mb-1">Available</label>
                               <input
                                 type="checkbox"
                                 checked={menuItem.availability}
-                                onChange={(e) => onUpdateAvailability(
-                                  menuItem.restaurant_id,
-                                  e.target.checked
-                                )}
+                                onChange={(e) =>
+                                  onUpdateAvailability(menuItem.restaurant_id, e.target.checked)
+                                }
                                 className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
                               />
                             </div>
@@ -262,8 +254,9 @@ const DishForm: React.FC<DishFormProps> = ({
             {isEditing && menuItems.length > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
                 <p className="text-sm text-blue-700">
-                  💡 <strong>Multi-Restaurant Management:</strong> This dish is served by {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''}.
-                  You can set different prices and availability for each restaurant.
+                  💡 <strong>Multi-Restaurant Management:</strong> This dish is served by{' '}
+                  {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''}. You can set
+                  different prices and availability for each restaurant.
                 </p>
               </div>
             )}

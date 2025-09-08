@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Restaurant, Dish, OrderItem, CustomOrderItem, Order, CustomOrder } from '@/types/restaurant';
+import {
+  Restaurant,
+  Dish,
+  OrderItem,
+  CustomOrderItem,
+  Order,
+  CustomOrder,
+} from '@/types/restaurant';
 import { useChopTymData } from '@/hooks/useChopTymData';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { debugPWAInstallPrompt } from '@/utils/pwaDebug';
@@ -16,10 +23,7 @@ import RestaurantSelectionModal from '@/components/RestaurantSelectionModal';
 import CustomOrderModal from '@/components/CustomOrderModal';
 import ChopTymLoader from '@/components/ui/ChopTymLoader';
 
-
 import { useNavigate, useLocation } from 'react-router-dom';
-
-
 
 interface OrderDetails {
   customerName: string;
@@ -41,10 +45,8 @@ const Index = () => {
     additionalMessage: '',
     paymentMethod: 'swychr',
     total: 0,
-    deliveryFee: 0
+    deliveryFee: 0,
   });
-
-
 
   // PWA installation hook
   const { showInstallPrompt, installPWA, dismissPrompt } = usePWAInstall();
@@ -67,7 +69,6 @@ const Index = () => {
   const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const [showCart, setShowCart] = useState(false);
 
-
   const {
     dishes,
     restaurants,
@@ -80,7 +81,7 @@ const Index = () => {
     saveCustomOrder,
     saveUserTown,
     getUserTown,
-    refetchForTown
+    refetchForTown,
   } = useChopTymData(selectedTown);
 
   const { toast } = useToast();
@@ -90,13 +91,16 @@ const Index = () => {
   // Calculate subtotal function
   const calculateSubtotal = useCallback(() => {
     return cart.reduce((sum, item) => {
-      return sum + (('dish' in item ? item.price : item.estimatedPrice) * item.quantity);
+      return sum + ('dish' in item ? item.price : item.estimatedPrice) * item.quantity;
     }, 0);
   }, [cart]);
 
   // Memoized calculations for better performance
   const subtotal = useMemo(() => calculateSubtotal(), [calculateSubtotal]);
-  const total = useMemo(() => subtotal + (isDeliveryFeeEnabled ? orderDetails.deliveryFee : 0), [subtotal, orderDetails.deliveryFee, isDeliveryFeeEnabled]);
+  const total = useMemo(
+    () => subtotal + (isDeliveryFeeEnabled ? orderDetails.deliveryFee : 0),
+    [subtotal, orderDetails.deliveryFee, isDeliveryFeeEnabled],
+  );
   const cartItemCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
 
   // Load user's town preference on mount
@@ -123,14 +127,14 @@ const Index = () => {
   useEffect(() => {
     if (location.state?.paymentSuccess) {
       const { orderReference, paymentReference } = location.state;
-      
+
       // Show success toast
       toast({
-        title: "Payment Successful! 🎉",
+        title: 'Payment Successful! 🎉',
         description: `Your order (${orderReference}) has been confirmed. We'll notify you when it's ready for delivery.`,
-        variant: "default",
+        variant: 'default',
       });
-      
+
       // Clear cart
       setCart([]);
       setOrderDetails({
@@ -140,9 +144,9 @@ const Index = () => {
         additionalMessage: '',
         paymentMethod: 'swychr',
         total: 0,
-        deliveryFee: 0
+        deliveryFee: 0,
       });
-      
+
       // Clear location state to prevent showing again on refresh
       navigate('/', { replace: true });
     } else if (location.state?.preserveCart && location.state?.cart) {
@@ -165,15 +169,13 @@ const Index = () => {
     if (selectedTown) {
       if (isDeliveryFeeEnabled) {
         const fee = getDeliveryFeeForTown(selectedTown);
-        setOrderDetails(prev => ({ ...prev, deliveryFee: fee }));
+        setOrderDetails((prev) => ({ ...prev, deliveryFee: fee }));
       } else {
         // Set delivery fee to 0 when disabled
-        setOrderDetails(prev => ({ ...prev, deliveryFee: 0 }));
+        setOrderDetails((prev) => ({ ...prev, deliveryFee: 0 }));
       }
     }
   }, [selectedTown, getDeliveryFeeForTown, isDeliveryFeeEnabled]);
-
-
 
   const scrollToCart = () => {
     const cartSection = document.getElementById('cart-section');
@@ -182,108 +184,124 @@ const Index = () => {
     }
   };
 
-  const handleTownChange = useCallback((town: string) => {
-    console.log('🏙️ Town selected:', town);
-    setSelectedTown(town);
-    localStorage.setItem('choptym-town', town);
-    setCart([]); // Clear cart when changing towns
-    setShowTownSelector(false);
-    console.log('🏙️ Town selector hidden, refetching data for:', town);
-    // React Query handles caching and deduping automatically
-    refetchForTown(town);
-  }, [refetchForTown]);
-
-
+  const handleTownChange = useCallback(
+    (town: string) => {
+      console.log('🏙️ Town selected:', town);
+      setSelectedTown(town);
+      localStorage.setItem('choptym-town', town);
+      setCart([]); // Clear cart when changing towns
+      setShowTownSelector(false);
+      console.log('🏙️ Town selector hidden, refetching data for:', town);
+      // React Query handles caching and deduping automatically
+      refetchForTown(town);
+    },
+    [refetchForTown],
+  );
 
   const handleDishSelect = useCallback((dish: Dish) => {
     setSelectedDish(dish);
     setShowRestaurantModal(true);
   }, []);
 
-  const addToCart = useCallback((dish: Dish, restaurant: Restaurant, price: number) => {
-    setCart(prevCart => {
-      const existingItem = prevCart.find(item => 
-        'dish' in item && 
-        item.dish.id === dish.id && 
-        item.restaurant.id === restaurant.id
-      );
-    
-      if (existingItem && 'dish' in existingItem) {
-        return prevCart.map(item => {
-          if ('dish' in item && item.dish.id === dish.id && item.restaurant.id === restaurant.id) {
-            return { ...item, quantity: item.quantity + 1 };
-          }
-          return item;
-        });
-      } else {
-        const newItem: OrderItem = {
-          dish: dish,
-          restaurant: restaurant,
-          quantity: 1,
-          price: price
-        };
-        return [...prevCart, newItem];
+  const addToCart = useCallback(
+    (dish: Dish, restaurant: Restaurant, price: number) => {
+      setCart((prevCart) => {
+        const existingItem = prevCart.find(
+          (item) =>
+            'dish' in item && item.dish.id === dish.id && item.restaurant.id === restaurant.id,
+        );
+
+        if (existingItem && 'dish' in existingItem) {
+          return prevCart.map((item) => {
+            if (
+              'dish' in item &&
+              item.dish.id === dish.id &&
+              item.restaurant.id === restaurant.id
+            ) {
+              return { ...item, quantity: item.quantity + 1 };
+            }
+            return item;
+          });
+        } else {
+          const newItem: OrderItem = {
+            dish: dish,
+            restaurant: restaurant,
+            quantity: 1,
+            price: price,
+          };
+          return [...prevCart, newItem];
+        }
+      });
+
+      toast({
+        title: 'Added to cart',
+        description: `${dish.name} from ${restaurant.name} added to your order.`,
+      });
+
+      // Scroll to cart section after adding item
+      setTimeout(() => {
+        scrollToCart();
+      }, 100);
+    },
+    [toast],
+  );
+
+  const handleRestaurantSelect = useCallback(
+    (restaurant: Restaurant, price: number) => {
+      if (selectedDish) {
+        addToCart(selectedDish, restaurant, price);
       }
-    });
-  
-    toast({
-      title: "Added to cart",
-      description: `${dish.name} from ${restaurant.name} added to your order.`,
-    });
+      setShowRestaurantModal(false);
+      setSelectedDish(null);
+    },
+    [selectedDish, addToCart],
+  );
 
-    // Scroll to cart section after adding item
-    setTimeout(() => {
-      scrollToCart();
-    }, 100);
-  }, [toast]);
+  const addCustomToCart = useCallback(
+    (customOrderItem: CustomOrderItem) => {
+      setCart((prevCart) => {
+        const existingItem = prevCart.find(
+          (item) =>
+            'customDishName' in item &&
+            item.customDishName === customOrderItem.customDishName &&
+            item.restaurant.id === customOrderItem.restaurant.id &&
+            item.specialInstructions === customOrderItem.specialInstructions,
+        );
 
-  const handleRestaurantSelect = useCallback((restaurant: Restaurant, price: number) => {
-    if (selectedDish) {
-      addToCart(selectedDish, restaurant, price);
-    }
-    setShowRestaurantModal(false);
-    setSelectedDish(null);
-  }, [selectedDish, addToCart]);
+        if (existingItem && 'customDishName' in existingItem) {
+          return prevCart.map((item) => {
+            if (
+              'customDishName' in item &&
+              item.customDishName === customOrderItem.customDishName &&
+              item.restaurant.id === customOrderItem.restaurant.id &&
+              item.specialInstructions === customOrderItem.specialInstructions
+            ) {
+              return { ...item, quantity: item.quantity + customOrderItem.quantity };
+            }
+            return item;
+          });
+        } else {
+          return [...prevCart, customOrderItem];
+        }
+      });
 
-  const addCustomToCart = useCallback((customOrderItem: CustomOrderItem) => {
-    setCart(prevCart => {
-      const existingItem = prevCart.find(item => 
-        'customDishName' in item && 
-        item.customDishName === customOrderItem.customDishName && 
-        item.restaurant.id === customOrderItem.restaurant.id && 
-        item.specialInstructions === customOrderItem.specialInstructions
-      );
-    
-      if (existingItem && 'customDishName' in existingItem) {
-        return prevCart.map(item => {
-          if ('customDishName' in item && 
-              item.customDishName === customOrderItem.customDishName && 
-              item.restaurant.id === customOrderItem.restaurant.id && 
-              item.specialInstructions === customOrderItem.specialInstructions) {
-            return { ...item, quantity: item.quantity + customOrderItem.quantity };
-          }
-          return item;
-        });
-      } else {
-        return [...prevCart, customOrderItem];
-      }
-    });
-  
-    toast({
-      title: "Added to cart",
-      description: `${customOrderItem.customDishName} from ${customOrderItem.restaurant.name} added to your order.`,
-    });
-    
-    setShowCustomOrderModal(false);
+      toast({
+        title: 'Added to cart',
+        description: `${customOrderItem.customDishName} from ${customOrderItem.restaurant.name} added to your order.`,
+      });
 
-    // Scroll to cart section after adding custom item
-    setTimeout(() => {
-      scrollToCart();
-    }, 100);
-  }, [toast]);
+      setShowCustomOrderModal(false);
+
+      // Scroll to cart section after adding custom item
+      setTimeout(() => {
+        scrollToCart();
+      }, 100);
+    },
+    [toast],
+  );
 
   const handleQuantityUpdate = useCallback((index: number, newQuantity: number) => {
-    setCart(prevCart => {
+    setCart((prevCart) => {
       if (newQuantity <= 0) {
         return prevCart.filter((_, i) => i !== index);
       } else {
@@ -298,18 +316,26 @@ const Index = () => {
     return calculateSubtotal() + (isDeliveryFeeEnabled ? orderDetails.deliveryFee : 0);
   }, [calculateSubtotal, orderDetails.deliveryFee, isDeliveryFeeEnabled]);
 
-  const getAvailableRestaurantsForDish = useCallback((dishId: string): Restaurant[] => {
-    return restaurants.filter(restaurant => 
-      restaurantMenus.some(menu => menu.dish_id === dishId && menu.restaurant_id === restaurant.id)
-    );
-  }, [restaurants, restaurantMenus]);
+  const getAvailableRestaurantsForDish = useCallback(
+    (dishId: string): Restaurant[] => {
+      return restaurants.filter((restaurant) =>
+        restaurantMenus.some(
+          (menu) => menu.dish_id === dishId && menu.restaurant_id === restaurant.id,
+        ),
+      );
+    },
+    [restaurants, restaurantMenus],
+  );
 
-  const getDishPrice = useCallback((dishId: string, restaurantId: string): number => {
-    const menu = restaurantMenus.find(m => m.dish_id === dishId && m.restaurant_id === restaurantId);
-    return menu?.price || 0;
-  }, [restaurantMenus]);
-
-
+  const getDishPrice = useCallback(
+    (dishId: string, restaurantId: string): number => {
+      const menu = restaurantMenus.find(
+        (m) => m.dish_id === dishId && m.restaurant_id === restaurantId,
+      );
+      return menu?.price || 0;
+    },
+    [restaurantMenus],
+  );
 
   const handleOrderComplete = () => {
     // Clear cart and order data
@@ -321,9 +347,9 @@ const Index = () => {
       additionalMessage: '',
       paymentMethod: 'swychr',
       total: 0,
-      deliveryFee: 0
+      deliveryFee: 0,
     });
-    
+
     // Navigate to thank you page
     navigate('/thank-you');
   };
@@ -332,8 +358,6 @@ const Index = () => {
     return `${price.toLocaleString()} FCFA`;
   };
 
-  
-
   // Debug current state
   console.log('🏠 Index component state:', {
     selectedTown,
@@ -341,7 +365,7 @@ const Index = () => {
     showTownSelector,
     error: error ? 'Yes' : 'No',
     dishesCount: dishes?.length || 0,
-    restaurantsCount: restaurants?.length || 0
+    restaurantsCount: restaurants?.length || 0,
   });
 
   // Show loading only for initial data load, not for every API call
@@ -362,14 +386,28 @@ const Index = () => {
       <div className="min-h-screen flex items-center justify-center bg-choptym-beige">
         <div className="text-center max-w-md mx-auto p-6">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            <svg
+              className="w-8 h-8 text-red-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+              />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold text-choptym-brown mb-2">Oops! Something went wrong</h2>
-          <p className="text-choptym-brown/70 mb-4">We're having trouble loading the menu. Please try again.</p>
-          <button 
-            onClick={() => window.location.reload()} 
+          <h2 className="text-xl font-semibold text-choptym-brown mb-2">
+            Oops! Something went wrong
+          </h2>
+          <p className="text-choptym-brown/70 mb-4">
+            We're having trouble loading the menu. Please try again.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
             className="bg-choptym-orange text-white px-6 py-2 rounded-lg hover:bg-choptym-orange/90 transition-colors"
           >
             Try Again
@@ -385,8 +423,8 @@ const Index = () => {
       <div className="fixed inset-0 opacity-5 pointer-events-none">
         <div className="absolute inset-0 african-pattern"></div>
       </div>
-      
-      <Header 
+
+      <Header
         selectedTown={selectedTown}
         cart={cart}
         cartItemCount={cartItemCount}
@@ -396,13 +434,15 @@ const Index = () => {
         onInstallPWA={installPWA}
         onDismissPWA={dismissPrompt}
       />
-      
-      <main className="relative z-10">
-        <HeroSection selectedTown={selectedTown} deliveryFee={orderDetails.deliveryFee} isDeliveryFeeEnabled={isDeliveryFeeEnabled} />
-        
 
-        
-        <MenuSection 
+      <main className="relative z-10">
+        <HeroSection
+          selectedTown={selectedTown}
+          deliveryFee={orderDetails.deliveryFee}
+          isDeliveryFeeEnabled={isDeliveryFeeEnabled}
+        />
+
+        <MenuSection
           dishes={dishes}
           restaurants={restaurants}
           selectedTown={selectedTown}
@@ -411,10 +451,10 @@ const Index = () => {
           onAddToCart={handleDishSelect}
           onCustomOrder={() => setShowCustomOrderModal(true)}
         />
-        
+
         {cart.length > 0 && (
           <div id="cart-section">
-            <CartSection 
+            <CartSection
               cart={cart}
               orderDetails={orderDetails}
               selectedTown={selectedTown}
@@ -427,13 +467,11 @@ const Index = () => {
           </div>
         )}
       </main>
-      
+
       <Footer />
 
-
-
       {/* Modals */}
-      <TownSelector 
+      <TownSelector
         selectedTown={selectedTown}
         onTownSelect={handleTownChange}
         show={showTownSelector}
@@ -448,7 +486,9 @@ const Index = () => {
         }}
         dish={selectedDish}
         restaurants={selectedDish ? getAvailableRestaurantsForDish(selectedDish.id) : []}
-        getDishPrice={(restaurantId: string) => selectedDish ? getDishPrice(selectedDish.id, restaurantId) : 0}
+        getDishPrice={(restaurantId: string) =>
+          selectedDish ? getDishPrice(selectedDish.id, restaurantId) : 0
+        }
         onSelectRestaurant={handleRestaurantSelect}
       />
 

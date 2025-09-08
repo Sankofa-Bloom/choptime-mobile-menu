@@ -12,7 +12,7 @@ async function checkAPIEndpoint(url, method = 'GET') {
 
     const req = protocol.request(url, { method }, (res) => {
       let data = '';
-      res.on('data', (chunk) => data += chunk);
+      res.on('data', (chunk) => (data += chunk));
       res.on('end', () => {
         resolve({
           status: res.statusCode,
@@ -21,8 +21,8 @@ async function checkAPIEndpoint(url, method = 'GET') {
           corsHeaders: {
             'access-control-allow-origin': res.headers['access-control-allow-origin'],
             'access-control-allow-methods': res.headers['access-control-allow-methods'],
-            'access-control-allow-headers': res.headers['access-control-allow-headers']
-          }
+            'access-control-allow-headers': res.headers['access-control-allow-headers'],
+          },
         });
       });
     });
@@ -30,7 +30,7 @@ async function checkAPIEndpoint(url, method = 'GET') {
     req.on('error', (err) => {
       resolve({
         error: err.message,
-        code: err.code
+        code: err.code,
       });
     });
 
@@ -51,18 +51,18 @@ async function checkDeploymentStatus() {
     {
       name: 'Production API',
       url: 'https://api.choptym.com/health',
-      expectedStatus: 200
+      expectedStatus: 200,
     },
     {
       name: 'Production API (with CORS headers)',
       url: 'https://api.choptym.com/api/dishes',
-      expectedStatus: 200
+      expectedStatus: 200,
     },
     {
       name: 'Local API (for comparison)',
       url: 'http://localhost:3001/health',
-      expectedStatus: 200
-    }
+      expectedStatus: 200,
+    },
   ];
 
   console.log('\n🌐 CHECKING API ENDPOINTS:');
@@ -109,7 +109,9 @@ async function checkDeploymentStatus() {
   console.log('\n2. 🌐 CORS CONFIGURATION:');
   console.log('   • Update CORS_ORIGIN in server/.env.production');
   console.log('   • Include: https://choptym.com, https://www.choptym.com');
-  console.log('   • Current: CORS_ORIGIN=https://choptym.com,https://www.choptym.com,http://localhost:3000,http://localhost:8080');
+  console.log(
+    '   • Current: CORS_ORIGIN=https://choptym.com,https://www.choptym.com,http://localhost:3000,http://localhost:8080',
+  );
 
   console.log('\n3. 🚀 DEPLOYMENT OPTIONS:');
   console.log('   • Railway: railway deploy');
@@ -119,7 +121,9 @@ async function checkDeploymentStatus() {
 
   console.log('\n4. 🧪 TESTING:');
   console.log('   • Test API: curl https://api.choptym.com/health');
-  console.log('   • Test CORS: curl -H "Origin: https://choptym.com" https://api.choptym.com/api/dishes');
+  console.log(
+    '   • Test CORS: curl -H "Origin: https://choptym.com" https://api.choptym.com/api/dishes',
+  );
   console.log('   • Browser test: Open https://choptym.com and check console');
 
   console.log('\n📞 SUPPORT:');

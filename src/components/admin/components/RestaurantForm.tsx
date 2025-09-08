@@ -19,7 +19,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
   restaurant,
   onSubmit,
   onCancel,
-  isEditing = false
+  isEditing = false,
 }) => {
   const [formData, setFormData] = React.useState<RestaurantFormData>({
     name: restaurant?.name || '',
@@ -32,8 +32,8 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
     delivery_time_min: restaurant?.delivery_time_min || 15,
     delivery_time_max: restaurant?.delivery_time_max || 45,
     rating: restaurant?.rating || 4.5,
-    gps_latitude: restaurant?.gps_latitude || 0.00000000,
-    gps_longitude: restaurant?.gps_longitude || 0.00000000
+    gps_latitude: restaurant?.gps_latitude || 0.0,
+    gps_longitude: restaurant?.gps_longitude || 0.0,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,18 +45,16 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
   };
 
   const handleInputChange = (field: keyof RestaurantFormData, value: any) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>
-          {isEditing ? 'Edit Restaurant' : 'Add New Restaurant'}
-        </CardTitle>
+        <CardTitle>{isEditing ? 'Edit Restaurant' : 'Add New Restaurant'}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -73,9 +71,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Town *
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Town *</label>
               <Input
                 placeholder="Town"
                 value={formData.town}
@@ -86,9 +82,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Description *
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Description *</label>
             <Input
               placeholder="Restaurant description"
               value={formData.description}
@@ -98,9 +92,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Address *
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Address *</label>
             <Input
               placeholder="Full address"
               value={formData.address}
@@ -122,9 +114,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Cuisine Type *
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Cuisine Type *</label>
               <Input
                 placeholder="Cuisine Type"
                 value={formData.cuisine_type}
@@ -143,7 +133,9 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
                 type="number"
                 placeholder="15"
                 value={formData.delivery_time_min || ''}
-                onChange={(e) => handleInputChange('delivery_time_min', parseInt(e.target.value) || 15)}
+                onChange={(e) =>
+                  handleInputChange('delivery_time_min', parseInt(e.target.value) || 15)
+                }
                 required
                 min="1"
               />
@@ -156,7 +148,9 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
                 type="number"
                 placeholder="45"
                 value={formData.delivery_time_max || ''}
-                onChange={(e) => handleInputChange('delivery_time_max', parseInt(e.target.value) || 45)}
+                onChange={(e) =>
+                  handleInputChange('delivery_time_max', parseInt(e.target.value) || 45)
+                }
                 required
                 min="1"
               />
@@ -165,9 +159,7 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Rating
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Rating</label>
               <Input
                 type="number"
                 step="0.1"
@@ -179,27 +171,27 @@ const RestaurantForm: React.FC<RestaurantFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Latitude
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Latitude</label>
               <Input
                 type="number"
                 step="0.00000001"
                 placeholder="0.00000000"
                 value={formData.gps_latitude || ''}
-                onChange={(e) => handleInputChange('gps_latitude', parseFloat(e.target.value) || 0.00000000)}
+                onChange={(e) =>
+                  handleInputChange('gps_latitude', parseFloat(e.target.value) || 0.0)
+                }
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Longitude
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Longitude</label>
               <Input
                 type="number"
                 step="0.00000001"
                 placeholder="0.00000000"
                 value={formData.gps_longitude || ''}
-                onChange={(e) => handleInputChange('gps_longitude', parseFloat(e.target.value) || 0.00000000)}
+                onChange={(e) =>
+                  handleInputChange('gps_longitude', parseFloat(e.target.value) || 0.0)
+                }
               />
             </div>
           </div>

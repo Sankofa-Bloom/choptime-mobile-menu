@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Session } from '@supabase/supabase-js';
@@ -46,7 +45,7 @@ export const useAdminAuth = () => {
       if (session) {
         const sessionData = {
           ...session,
-          expires_at: session.expires_at
+          expires_at: session.expires_at,
         };
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
       } else {
@@ -135,7 +134,10 @@ export const useAdminAuth = () => {
         loadPersistedData();
 
         // Get fresh session from Supabase
-        const { data: { session: freshSession }, error } = await supabase.auth.getSession();
+        const {
+          data: { session: freshSession },
+          error,
+        } = await supabase.auth.getSession();
 
         if (!mounted) return;
 
@@ -257,7 +259,7 @@ export const useAdminAuth = () => {
 
       // Use RPC function to verify admin status (bypasses RLS issues)
       const { data: adminResult, error: rpcError } = await supabase.rpc('verify_admin_status', {
-        check_email: email
+        check_email: email,
       });
 
       if (rpcError) {
@@ -308,7 +310,7 @@ export const useAdminAuth = () => {
           email: email,
           role: adminResult.role || 'admin',
           active: true,
-          created_at: adminResult.created_at
+          created_at: adminResult.created_at,
         };
         console.log('Admin verified successfully (RPC):', adminData);
         setAdmin(adminData);
@@ -345,17 +347,20 @@ export const useAdminAuth = () => {
       setAdmin(null);
 
       // Sign in with Supabase Auth
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      }, {
-        redirectTo: `${window.location.origin}/dash/chp-ctrl`
-      });
+      const { data, error } = await supabase.auth.signInWithPassword(
+        {
+          email,
+          password,
+        },
+        {
+          redirectTo: `${window.location.origin}/dash/chp-ctrl`,
+        },
+      );
 
       if (error) {
         return {
           success: false,
-          error: error.message
+          error: error.message,
         };
       }
 
@@ -370,7 +375,7 @@ export const useAdminAuth = () => {
           await supabase.auth.signOut();
           return {
             success: false,
-            error: 'Access denied. This account is not authorized as an admin.'
+            error: 'Access denied. This account is not authorized as an admin.',
           };
         }
       }
@@ -385,7 +390,7 @@ export const useAdminAuth = () => {
     }
   };
 
-    const createAdmin = async (email: string, password: string) => {
+  const createAdmin = async (email: string, password: string) => {
     try {
       setLoading(true);
       console.log('Creating admin account for:', email);
@@ -395,15 +400,15 @@ export const useAdminAuth = () => {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/dash/chp-ctrl`
-        }
+          emailRedirectTo: `${window.location.origin}/dash/chp-ctrl`,
+        },
       });
 
       if (authError) {
         console.error('Auth signup error:', authError);
         return {
           success: false,
-          error: authError.message
+          error: authError.message,
         };
       }
 
@@ -412,14 +417,14 @@ export const useAdminAuth = () => {
         const { data: adminResult, error: adminError } = await supabase.rpc('create_admin_user', {
           user_email: email,
           user_role: 'admin',
-          is_active: true
+          is_active: true,
         });
 
         if (adminError) {
           console.error('Admin creation RPC error:', adminError);
           return {
             success: false,
-            error: `Failed to set up admin privileges: ${adminError.message}`
+            error: `Failed to set up admin privileges: ${adminError.message}`,
           };
         }
 
@@ -427,13 +432,14 @@ export const useAdminAuth = () => {
         if (adminResult && adminResult.success) {
           return {
             success: true,
-            message: 'Admin account created successfully! Please check your email to confirm your account, then sign in to access the admin dashboard.'
+            message:
+              'Admin account created successfully! Please check your email to confirm your account, then sign in to access the admin dashboard.',
           };
         } else {
           console.error('Admin creation failed:', adminResult);
           return {
             success: false,
-            error: adminResult?.message || 'Failed to create admin record'
+            error: adminResult?.message || 'Failed to create admin record',
           };
         }
       }
@@ -441,7 +447,8 @@ export const useAdminAuth = () => {
       return { success: false, error: 'Failed to create user account' };
     } catch (error: unknown) {
       console.error('Create admin error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to create admin account';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to create admin account';
       return { success: false, error: errorMessage };
     } finally {
       setLoading(false);
@@ -452,7 +459,7 @@ export const useAdminAuth = () => {
     try {
       setLoading(true);
       console.log('Resetting password for:', email);
-      
+
       // Check if email exists in admin_users
       const { data: adminExists, error: adminCheckError } = await supabase
         .from('admin_users')
@@ -462,28 +469,28 @@ export const useAdminAuth = () => {
         .single();
 
       if (adminCheckError || !adminExists) {
-        return { 
-          success: false, 
-          error: 'Email not found in admin records' 
+        return {
+          success: false,
+          error: 'Email not found in admin records',
         };
       }
 
       // Send password reset email
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/dash/login`
+        redirectTo: `${window.location.origin}/dash/login`,
       });
 
       if (error) {
         console.error('Password reset error:', error);
-        return { 
-          success: false, 
-          error: error.message 
+        return {
+          success: false,
+          error: error.message,
         };
       }
 
-      return { 
-        success: true, 
-        message: 'Password reset email sent. Please check your inbox.' 
+      return {
+        success: true,
+        message: 'Password reset email sent. Please check your inbox.',
       };
     } catch (error: unknown) {
       console.error('Reset password error:', error);
@@ -561,6 +568,6 @@ export const useAdminAuth = () => {
     recoverSession,
     clearPersistedData,
     isAdmin: !!admin,
-    isAuthenticated: !!session
+    isAuthenticated: !!session,
   };
 };

@@ -7,8 +7,10 @@ import { Capacitor } from '@capacitor/core';
 
 // Mobile detection
 export const isMobile = (): boolean => {
-  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-         window.innerWidth <= 768;
+  return (
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+    window.innerWidth <= 768
+  );
 };
 
 export const isNativeApp = (): boolean => {
@@ -25,12 +27,15 @@ export const isAndroid = (): boolean => {
 
 // Touch and gesture utilities
 export class MobileGestures {
-  static enableSwipeGestures(element: HTMLElement, callbacks: {
-    onSwipeLeft?: () => void;
-    onSwipeRight?: () => void;
-    onSwipeUp?: () => void;
-    onSwipeDown?: () => void;
-  }) {
+  static enableSwipeGestures(
+    element: HTMLElement,
+    callbacks: {
+      onSwipeLeft?: () => void;
+      onSwipeRight?: () => void;
+      onSwipeUp?: () => void;
+      onSwipeDown?: () => void;
+    },
+  ) {
     let startX = 0;
     let startY = 0;
     const minSwipeDistance = 50;
@@ -128,9 +133,9 @@ export class MobileNotifications {
         actions: [
           {
             action: 'view',
-            title: 'View Order'
-          }
-        ]
+            title: 'View Order',
+          },
+        ],
       });
 
       notification.onclick = () => {
@@ -148,7 +153,7 @@ export class MobileNotifications {
     this.showOrderUpdate(
       'Payment Successful! 🎉',
       `Your payment of ${amount.toLocaleString()} ${currency} has been processed.`,
-      'payment-success'
+      'payment-success',
     );
   }
 }
@@ -168,13 +173,13 @@ export class MobileForms {
     });
 
     // Better number input handling
-    document.querySelectorAll('input[type="tel"]').forEach(input => {
+    document.querySelectorAll('input[type="tel"]').forEach((input) => {
       input.setAttribute('inputmode', 'tel');
       input.setAttribute('autocomplete', 'tel');
     });
 
     // Better email input handling
-    document.querySelectorAll('input[type="email"]').forEach(input => {
+    document.querySelectorAll('input[type="email"]').forEach((input) => {
       input.setAttribute('inputmode', 'email');
       input.setAttribute('autocomplete', 'email');
     });
@@ -236,7 +241,7 @@ export class MobileCommerce {
   static enableOneClickOrdering() {
     // Add quick order buttons for repeat customers
     const orderButtons = document.querySelectorAll('.order-button');
-    orderButtons.forEach(button => {
+    orderButtons.forEach((button) => {
       button.addEventListener('touchstart', () => {
         button.classList.add('touch-active');
       });
@@ -277,7 +282,7 @@ export class MobileCommerce {
     // Mobile-optimized payment UI
     if (isMobile()) {
       // Larger touch targets for payment buttons
-      document.querySelectorAll('.payment-button').forEach(button => {
+      document.querySelectorAll('.payment-button').forEach((button) => {
         (button as HTMLElement).style.minHeight = '48px';
       });
 
@@ -294,7 +299,7 @@ export class MobileCommerce {
 
       // Add autocomplete attributes
       const inputs = paymentForm.querySelectorAll('input');
-      inputs.forEach(input => {
+      inputs.forEach((input) => {
         const name = input.getAttribute('name');
         if (name?.includes('phone')) {
           input.setAttribute('autocomplete', 'tel');
@@ -312,8 +317,9 @@ export class MobileCommerce {
 export class MobileOffline {
   static enhanceOfflineExperience() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js')
-        .then(registration => {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((registration) => {
           console.log('Service Worker registered:', registration);
 
           // Listen for offline/online events
@@ -326,7 +332,7 @@ export class MobileOffline {
             this.syncPendingOrders();
           });
         })
-        .catch(error => {
+        .catch((error) => {
           console.log('Service Worker registration failed:', error);
         });
     }
@@ -462,5 +468,5 @@ export {
   MobileForms,
   MobileCommerce,
   MobileOffline,
-  initializeMobileEnhancements
+  initializeMobileEnhancements,
 };

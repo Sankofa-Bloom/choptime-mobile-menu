@@ -3,9 +3,30 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Minus, Plus, ShoppingCart, MessageCircle, CreditCard, CheckCircle, XCircle, Clock, AlertCircle, ExternalLink, MapPin, Navigation, Bell, BellOff } from 'lucide-react';
+import {
+  Minus,
+  Plus,
+  ShoppingCart,
+  MessageCircle,
+  CreditCard,
+  CheckCircle,
+  XCircle,
+  Clock,
+  AlertCircle,
+  ExternalLink,
+  MapPin,
+  Navigation,
+  Bell,
+  BellOff,
+} from 'lucide-react';
 import { OrderItem, CustomOrderItem } from '@/types/restaurant';
 import { useToast } from '@/hooks/use-toast';
 import PayinService from '@/utils/payinService';
@@ -25,7 +46,14 @@ interface OrderDetails {
   deliveryFee: number;
 }
 
-type PaymentStatus = 'idle' | 'creating_link' | 'redirecting' | 'pending' | 'checking' | 'success' | 'failed';
+type PaymentStatus =
+  | 'idle'
+  | 'creating_link'
+  | 'redirecting'
+  | 'pending'
+  | 'checking'
+  | 'success'
+  | 'failed';
 
 interface CartSectionProps {
   cart: (OrderItem | CustomOrderItem)[];
@@ -46,7 +74,7 @@ const CartSection: React.FC<CartSectionProps> = ({
   onQuantityUpdate,
   calculateSubtotal,
   calculateTotal,
-  onOrderComplete
+  onOrderComplete,
 }) => {
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('idle');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -55,8 +83,12 @@ const CartSection: React.FC<CartSectionProps> = ({
   const [statusCheckInterval, setStatusCheckInterval] = useState<NodeJS.Timeout | null>(null);
   const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutes
   const [currentLocation, setCurrentLocation] = useState<LocationData | null>(null);
-  const [locationPermission, setLocationPermission] = useState<'granted' | 'denied' | 'prompt'>('prompt');
-  const [notificationPermission, setNotificationPermission] = useState<'granted' | 'denied' | 'default'>('default');
+  const [locationPermission, setLocationPermission] = useState<'granted' | 'denied' | 'prompt'>(
+    'prompt',
+  );
+  const [notificationPermission, setNotificationPermission] = useState<
+    'granted' | 'denied' | 'default'
+  >('default');
   const { toast } = useToast();
   const { isDeliveryFeeEnabled, loading: deliveryFeeSettingsLoading } = useDeliveryFeeSettings();
 
@@ -68,9 +100,9 @@ const CartSection: React.FC<CartSectionProps> = ({
       clearInterval(statusCheckInterval);
     }
     toast({
-      title: "Payment Timeout",
-      description: "Payment took too long to complete. Please try again.",
-      variant: "destructive"
+      title: 'Payment Timeout',
+      description: 'Payment took too long to complete. Please try again.',
+      variant: 'destructive',
     });
   }, [statusCheckInterval, toast]);
 
@@ -86,7 +118,7 @@ const CartSection: React.FC<CartSectionProps> = ({
   useEffect(() => {
     if (paymentStatus === 'pending' && timeRemaining > 0) {
       const timer = setTimeout(() => {
-        setTimeRemaining(prev => prev - 1);
+        setTimeRemaining((prev) => prev - 1);
       }, 1000);
 
       return () => clearTimeout(timer);
@@ -108,7 +140,7 @@ const CartSection: React.FC<CartSectionProps> = ({
   const handleInputChange = async (field: keyof OrderDetails, value: string | number) => {
     onOrderDetailsChange({
       ...orderDetails,
-      [field]: value
+      [field]: value,
     });
 
     // Update delivery fee when locality changes
@@ -125,11 +157,11 @@ const CartSection: React.FC<CartSectionProps> = ({
       onOrderDetailsChange({
         ...orderDetails,
         locality,
-        deliveryFee: 0
+        deliveryFee: 0,
       });
       toast({
-        title: "Delivery Fee Disabled",
-        description: "Delivery fees are currently disabled by the restaurant.",
+        title: 'Delivery Fee Disabled',
+        description: 'Delivery fees are currently disabled by the restaurant.',
       });
       return;
     }
@@ -147,8 +179,8 @@ const CartSection: React.FC<CartSectionProps> = ({
         body: JSON.stringify({
           locality,
           latitude: currentLocation?.coordinates?.latitude,
-          longitude: currentLocation?.coordinates?.longitude
-        })
+          longitude: currentLocation?.coordinates?.longitude,
+        }),
       });
 
       if (response.ok) {
@@ -156,13 +188,13 @@ const CartSection: React.FC<CartSectionProps> = ({
         const updatedDetails = {
           ...orderDetails,
           locality,
-          deliveryFee: data.deliveryFee
+          deliveryFee: data.deliveryFee,
         };
         onOrderDetailsChange(updatedDetails);
 
         if (data.zone) {
           toast({
-            title: "Zone Detected",
+            title: 'Zone Detected',
             description: `Zone ${data.zone} - ${data.deliveryFee} FCFA delivery fee applied`,
           });
         }
@@ -177,7 +209,7 @@ const CartSection: React.FC<CartSectionProps> = ({
       const updatedDetails = {
         ...orderDetails,
         locality,
-        deliveryFee: zone.deliveryFee
+        deliveryFee: zone.deliveryFee,
       };
       onOrderDetailsChange(updatedDetails);
       return;
@@ -187,7 +219,7 @@ const CartSection: React.FC<CartSectionProps> = ({
     const updatedDetails = {
       ...orderDetails,
       locality,
-      deliveryFee: 1000 // Default fee
+      deliveryFee: 1000, // Default fee
     };
     onOrderDetailsChange(updatedDetails);
   };
@@ -206,7 +238,7 @@ const CartSection: React.FC<CartSectionProps> = ({
         }
 
         toast({
-          title: "Location Detected",
+          title: 'Location Detected',
           description: `Location: ${locationData.address || 'Unknown'}`,
         });
       }
@@ -215,9 +247,9 @@ const CartSection: React.FC<CartSectionProps> = ({
       setLocationPermission('denied');
 
       toast({
-        title: "Location Access Denied",
-        description: "Please enter your locality manually for delivery fee calculation.",
-        variant: "destructive"
+        title: 'Location Access Denied',
+        description: 'Please enter your locality manually for delivery fee calculation.',
+        variant: 'destructive',
       });
     }
   };
@@ -233,22 +265,22 @@ const CartSection: React.FC<CartSectionProps> = ({
         await notificationService.subscribeToPush();
 
         toast({
-          title: "Notifications Enabled",
+          title: 'Notifications Enabled',
           description: "You'll receive updates about your order status.",
         });
       } else {
         toast({
-          title: "Notifications Disabled",
+          title: 'Notifications Disabled',
           description: "You won't receive order status notifications.",
-          variant: "destructive"
+          variant: 'destructive',
         });
       }
     } catch (error) {
       console.error('Notification permission request failed:', error);
       toast({
-        title: "Notification Setup Failed",
-        description: "There was an issue setting up notifications.",
-        variant: "destructive"
+        title: 'Notification Setup Failed',
+        description: 'There was an issue setting up notifications.',
+        variant: 'destructive',
       });
     }
   };
@@ -256,36 +288,36 @@ const CartSection: React.FC<CartSectionProps> = ({
   const validateOrderDetails = (): boolean => {
     if (!orderDetails.customerName.trim()) {
       toast({
-        title: "Missing Information",
-        description: "Please enter your full name.",
-        variant: "destructive"
+        title: 'Missing Information',
+        description: 'Please enter your full name.',
+        variant: 'destructive',
       });
       return false;
     }
 
     if (!orderDetails.phone.trim()) {
       toast({
-        title: "Missing Information", 
-        description: "Please enter your phone number.",
-        variant: "destructive"
+        title: 'Missing Information',
+        description: 'Please enter your phone number.',
+        variant: 'destructive',
       });
       return false;
     }
 
     if (!orderDetails.deliveryAddress.trim()) {
       toast({
-        title: "Missing Information",
-        description: "Please enter your delivery address.",
-        variant: "destructive"
+        title: 'Missing Information',
+        description: 'Please enter your delivery address.',
+        variant: 'destructive',
       });
       return false;
     }
 
     if (!customerEmail.trim() || !customerEmail.includes('@')) {
       toast({
-        title: "Invalid Email",
-        description: "Please enter a valid email address.",
-        variant: "destructive"
+        title: 'Invalid Email',
+        description: 'Please enter a valid email address.',
+        variant: 'destructive',
       });
       return false;
     }
@@ -330,7 +362,7 @@ const CartSection: React.FC<CartSectionProps> = ({
         location: `${selectedTown}, ${orderDetails.deliveryAddress}`,
         deliveryFee: orderDetails.deliveryFee,
         additionalMessage: orderDetails.additionalMessage,
-        orderReference: orderReference
+        orderReference: orderReference,
       };
 
       const paymentData = {
@@ -341,11 +373,11 @@ const CartSection: React.FC<CartSectionProps> = ({
         amount: calculateTotal(),
         transaction_id: txId,
         description: `ChopTym Order - ${orderReference}`,
-        pass_digital_charge: true
+        pass_digital_charge: true,
       };
 
       // Store payment record (non-blocking)
-      payinService.storePaymentRecord(orderData, txId).catch(error => {
+      payinService.storePaymentRecord(orderData, txId).catch((error) => {
         console.warn('Payment record storage failed (non-critical):', error);
       });
 
@@ -355,8 +387,8 @@ const CartSection: React.FC<CartSectionProps> = ({
         setPaymentLink(response.data.payment_link);
 
         toast({
-          title: "🚀 Payin Payment Ready!",
-          description: "Opening secure payment window...",
+          title: '🚀 Payin Payment Ready!',
+          description: 'Opening secure payment window...',
         });
 
         // Immediate redirect for faster experience
@@ -366,7 +398,6 @@ const CartSection: React.FC<CartSectionProps> = ({
           setTimeRemaining(600);
           startStatusPolling(txId);
         }, 500);
-
       } else {
         throw new Error(response.error || 'Failed to create payment link');
       }
@@ -375,9 +406,10 @@ const CartSection: React.FC<CartSectionProps> = ({
       setPaymentStatus('failed');
 
       toast({
-        title: "Payment Error",
-        description: error instanceof Error ? error.message : "Please check your details and try again.",
-        variant: "destructive"
+        title: 'Payment Error',
+        description:
+          error instanceof Error ? error.message : 'Please check your details and try again.',
+        variant: 'destructive',
       });
     }
   };
@@ -397,24 +429,23 @@ const CartSection: React.FC<CartSectionProps> = ({
             setStatusCheckInterval(null);
 
             toast({
-              title: "Payment Successful! 🎉",
-              description: "Your Payin payment has been confirmed and will be processed shortly.",
+              title: 'Payment Successful! 🎉',
+              description: 'Your Payin payment has been confirmed and will be processed shortly.',
             });
 
             // Call onOrderComplete after a short delay to show success message
             setTimeout(() => {
               onOrderComplete?.();
             }, 3000);
-
           } else if (status === 'failed' || status === 'cancelled' || status === 'error') {
             setPaymentStatus('failed');
             clearInterval(interval);
             setStatusCheckInterval(null);
 
             toast({
-              title: "Payment Failed",
+              title: 'Payment Failed',
               description: `Payment ${status}. Please try again.`,
-              variant: "destructive"
+              variant: 'destructive',
             });
           } else {
             setPaymentStatus('pending');
@@ -450,8 +481,8 @@ const CartSection: React.FC<CartSectionProps> = ({
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-8">
-                    <ShoppingCart className="h-8 w-8 text-choptym-orange" />
-        <h2 className="text-3xl font-bold text-choptym-brown">Your Order</h2>
+            <ShoppingCart className="h-8 w-8 text-choptym-orange" />
+            <h2 className="text-3xl font-bold text-choptym-brown">Your Order</h2>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
@@ -463,18 +494,27 @@ const CartSection: React.FC<CartSectionProps> = ({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {cart.map((item, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-4 border rounded-lg"
+                    >
                       <div className="flex-1">
                         <h4 className="font-medium text-choptym-brown">
                           {'dish' in item ? item.dish.name : item.customDishName}
-                          {!('dish' in item) && <span className="text-sm text-orange-600"> (Custom)</span>}
+                          {!('dish' in item) && (
+                            <span className="text-sm text-orange-600"> (Custom)</span>
+                          )}
                         </h4>
                         <p className="text-sm text-gray-600">From: {item.restaurant.name}</p>
                         {'specialInstructions' in item && item.specialInstructions && (
-                          <p className="text-xs text-gray-500 mt-1">Note: {item.specialInstructions}</p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            Note: {item.specialInstructions}
+                          </p>
                         )}
                         <p className="text-sm font-medium text-choptym-orange">
-                          {formatPrice(('dish' in item ? item.price : item.estimatedPrice) * item.quantity)}
+                          {formatPrice(
+                            ('dish' in item ? item.price : item.estimatedPrice) * item.quantity,
+                          )}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -542,7 +582,9 @@ const CartSection: React.FC<CartSectionProps> = ({
                   <div>
                     <Label htmlFor="phone">Phone Number *</Label>
                     <div className="flex gap-2">
-                      <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-gray-50 text-gray-700 text-base select-none">237</span>
+                      <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-gray-50 text-gray-700 text-base select-none">
+                        237
+                      </span>
                       <Input
                         id="phone"
                         value={orderDetails.phone}
@@ -584,35 +626,38 @@ const CartSection: React.FC<CartSectionProps> = ({
                           <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide">
                             Zone A - Outer Areas (1000 FCFA)
                           </div>
-                          {[
-                            'Carata', 'Down Beach', 'Isokolo', 'Mile 4',
-                            'Ngueme', 'Saker Junction'
-                          ].sort().map((locality) => (
-                            <SelectItem key={locality} value={locality}>
-                              {locality}
-                            </SelectItem>
-                          ))}
+                          {['Carata', 'Down Beach', 'Isokolo', 'Mile 4', 'Ngueme', 'Saker Junction']
+                            .sort()
+                            .map((locality) => (
+                              <SelectItem key={locality} value={locality}>
+                                {locality}
+                              </SelectItem>
+                            ))}
 
                           {/* Zone B - Mid Areas */}
                           <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide mt-2">
                             Zone B - Mid Areas (800 FCFA)
                           </div>
                           {[
-                            'Behind GHS', 'Bundes', 'Busumbu', 'Church Street',
-                            'Middlefarms', 'Red Cross'
-                          ].sort().map((locality) => (
-                            <SelectItem key={locality} value={locality}>
-                              {locality}
-                            </SelectItem>
-                          ))}
+                            'Behind GHS',
+                            'Bundes',
+                            'Busumbu',
+                            'Church Street',
+                            'Middlefarms',
+                            'Red Cross',
+                          ]
+                            .sort()
+                            .map((locality) => (
+                              <SelectItem key={locality} value={locality}>
+                                {locality}
+                              </SelectItem>
+                            ))}
 
                           {/* Zone C - Central Area */}
                           <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide mt-2">
                             Zone C - Central Area (600 FCFA)
                           </div>
-                          {[
-                            'Mile 2'
-                          ].sort().map((locality) => (
+                          {['Mile 2'].sort().map((locality) => (
                             <SelectItem key={locality} value={locality}>
                               {locality}
                             </SelectItem>
@@ -633,25 +678,27 @@ const CartSection: React.FC<CartSectionProps> = ({
                     </div>
                     <p className="text-xs text-gray-500 mt-1">
                       {isDeliveryFeeEnabled
-                        ? "Select your specific neighborhood for accurate delivery fee calculation, or use location detection"
-                        : "Select your neighborhood for delivery - delivery fees are currently disabled"
-                      }
+                        ? 'Select your specific neighborhood for accurate delivery fee calculation, or use location detection'
+                        : 'Select your neighborhood for delivery - delivery fees are currently disabled'}
                     </p>
                     {currentLocation?.zone && (
-                      <div className={`mt-2 p-2 border rounded-md ${
-                        isDeliveryFeeEnabled
-                          ? 'bg-green-50 border-green-200'
-                          : 'bg-blue-50 border-blue-200'
-                      }`}>
-                        <div className={`flex items-center gap-2 ${
-                          isDeliveryFeeEnabled ? 'text-green-700' : 'text-blue-700'
-                        }`}>
+                      <div
+                        className={`mt-2 p-2 border rounded-md ${
+                          isDeliveryFeeEnabled
+                            ? 'bg-green-50 border-green-200'
+                            : 'bg-blue-50 border-blue-200'
+                        }`}
+                      >
+                        <div
+                          className={`flex items-center gap-2 ${
+                            isDeliveryFeeEnabled ? 'text-green-700' : 'text-blue-700'
+                          }`}
+                        >
                           <MapPin className="w-4 h-4" />
                           <span className="text-sm">
                             {isDeliveryFeeEnabled
                               ? `Zone ${currentLocation.zone.zone} detected • ${currentLocation.zone.deliveryFee} FCFA delivery fee`
-                              : `Zone ${currentLocation.zone.zone} detected • Delivery fees are currently disabled`
-                            }
+                              : `Zone ${currentLocation.zone.zone} detected • Delivery fees are currently disabled`}
                           </span>
                         </div>
                       </div>
@@ -698,7 +745,10 @@ const CartSection: React.FC<CartSectionProps> = ({
                         variant="outline"
                         size="sm"
                         onClick={requestNotificationPermission}
-                        disabled={notificationPermission === 'granted' || notificationPermission === 'denied'}
+                        disabled={
+                          notificationPermission === 'granted' ||
+                          notificationPermission === 'denied'
+                        }
                         className="w-full flex items-center justify-center gap-2"
                       >
                         {notificationPermission === 'granted' ? (
@@ -740,8 +790,8 @@ const CartSection: React.FC<CartSectionProps> = ({
                     <div className="space-y-4">
                       {paymentStatus === 'creating_link' && (
                         <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                          <ChopTymLoader 
-                            size="sm" 
+                          <ChopTymLoader
+                            size="sm"
                             message="Creating payment link..."
                             className="py-2"
                           />
@@ -750,8 +800,8 @@ const CartSection: React.FC<CartSectionProps> = ({
 
                       {paymentStatus === 'redirecting' && (
                         <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                          <ChopTymLoader 
-                            size="sm" 
+                          <ChopTymLoader
+                            size="sm"
                             message="Redirecting to payment..."
                             className="py-2"
                           />
@@ -761,8 +811,8 @@ const CartSection: React.FC<CartSectionProps> = ({
                       {(paymentStatus === 'pending' || paymentStatus === 'checking') && (
                         <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                           <div className="text-center mb-4">
-                            <ChopTymLoader 
-                              size="sm" 
+                            <ChopTymLoader
+                              size="sm"
                               message="Waiting for payment..."
                               subMessage="Complete your payment in the opened window"
                               className="py-2"
@@ -775,7 +825,7 @@ const CartSection: React.FC<CartSectionProps> = ({
                           </div>
                           {paymentLink && (
                             <div className="text-center mt-3">
-                              <Button 
+                              <Button
                                 onClick={openPaymentLink}
                                 variant="outline"
                                 size="sm"
@@ -805,7 +855,7 @@ const CartSection: React.FC<CartSectionProps> = ({
                           <p className="text-red-600 text-sm mb-3">
                             There was an issue processing your payment. Please try again.
                           </p>
-                          <Button 
+                          <Button
                             onClick={resetPayment}
                             variant="outline"
                             size="sm"

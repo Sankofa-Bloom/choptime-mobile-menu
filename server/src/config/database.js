@@ -7,12 +7,9 @@ const { createClient } = require('@supabase/supabase-js');
 const { logger } = require('../utils/logger');
 
 // Environment variables validation
-const requiredEnvVars = [
-  'SUPABASE_URL',
-  'SUPABASE_SERVICE_ROLE_KEY'
-];
+const requiredEnvVars = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'];
 
-const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
+const missingVars = requiredEnvVars.filter((varName) => !process.env[varName]);
 
 if (missingVars.length > 0) {
   logger.error('Missing required environment variables:', missingVars);
@@ -26,39 +23,36 @@ const supabaseConfig = {
   options: {
     auth: {
       autoRefreshToken: false,
-      persistSession: false
+      persistSession: false,
     },
     global: {
       headers: {
         'x-application-name': 'choptym-server',
-        'x-application-version': process.env.npm_package_version || '1.0.0'
-      }
+        'x-application-version': process.env.npm_package_version || '1.0.0',
+      },
     },
     db: {
-      schema: 'public'
+      schema: 'public',
     },
     realtime: {
       params: {
-        eventsPerSecond: 10
-      }
-    }
-  }
+        eventsPerSecond: 10,
+      },
+    },
+  },
 };
 
 // Create Supabase client
 const supabase = createClient(
   supabaseConfig.url,
   supabaseConfig.serviceKey,
-  supabaseConfig.options
+  supabaseConfig.options,
 );
 
 // Connection test
 async function testConnection() {
   try {
-    const { data, error } = await supabase
-      .from('delivery_fee_settings')
-      .select('id')
-      .limit(1);
+    const { data, error } = await supabase.from('delivery_fee_settings').select('id').limit(1);
 
     if (error && error.code !== 'PGRST116') {
       throw error;
@@ -91,13 +85,13 @@ async function healthCheck() {
     return {
       status: 'healthy',
       responseTime: `${responseTime}ms`,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
   } catch (error) {
     return {
       status: 'unhealthy',
       error: error.message,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
   }
 }
@@ -112,5 +106,5 @@ module.exports = {
   supabase,
   supabaseConfig,
   testConnection,
-  healthCheck
+  healthCheck,
 };

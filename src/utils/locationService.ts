@@ -35,30 +35,24 @@ const LIMBE_ZONES: ZoneInfo[] = [
   {
     zone: 'A',
     name: 'Zone A - Outer Areas',
-    localities: [
-      'Ngueme', 'Isokolo', 'Carata', 'Mile 4', 'Saker Junction', 'Down Beach'
-    ],
+    localities: ['Ngueme', 'Isokolo', 'Carata', 'Mile 4', 'Saker Junction', 'Down Beach'],
     deliveryFee: 1000,
-    description: 'Outer areas of Limbe with longer delivery times'
+    description: 'Outer areas of Limbe with longer delivery times',
   },
   {
     zone: 'B',
     name: 'Zone B - Mid Areas',
-    localities: [
-      'Red Cross', 'Bundes', 'Middlefarms', 'Church Street', 'Busumbu', 'Behind GHS'
-    ],
+    localities: ['Red Cross', 'Bundes', 'Middlefarms', 'Church Street', 'Busumbu', 'Behind GHS'],
     deliveryFee: 800,
-    description: 'Mid-town areas with moderate delivery times'
+    description: 'Mid-town areas with moderate delivery times',
   },
   {
     zone: 'C',
     name: 'Zone C - Central Area',
-    localities: [
-      'Mile 2'
-    ],
+    localities: ['Mile 2'],
     deliveryFee: 600,
-    description: 'Central business district with fastest delivery'
-  }
+    description: 'Central business district with fastest delivery',
+  },
 ];
 
 class LocationService {
@@ -103,14 +97,14 @@ class LocationService {
       const options: PositionOptions = {
         enableHighAccuracy: true,
         timeout: 10000,
-        maximumAge: 300000 // 5 minutes
+        maximumAge: 300000, // 5 minutes
       };
 
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           const coordinates: Coordinates = {
             latitude: position.coords.latitude,
-            longitude: position.coords.longitude
+            longitude: position.coords.longitude,
           };
 
           this.currentPosition = coordinates;
@@ -130,7 +124,7 @@ class LocationService {
             zone,
             address,
             accuracy: position.coords.accuracy,
-            timestamp: Date.now()
+            timestamp: Date.now(),
           };
 
           resolve(locationData);
@@ -148,7 +142,7 @@ class LocationService {
           localStorage.setItem('location_permission', JSON.stringify(permission));
           reject(error);
         },
-        options
+        options,
       );
     });
   }
@@ -164,14 +158,14 @@ class LocationService {
     const options: PositionOptions = {
       enableHighAccuracy: true,
       timeout: 10000,
-      maximumAge: 60000 // 1 minute
+      maximumAge: 60000, // 1 minute
     };
 
     this.watchId = navigator.geolocation.watchPosition(
       async (position) => {
         const coordinates: Coordinates = {
           latitude: position.coords.latitude,
-          longitude: position.coords.longitude
+          longitude: position.coords.longitude,
         };
 
         this.currentPosition = coordinates;
@@ -183,7 +177,7 @@ class LocationService {
           zone,
           address,
           accuracy: position.coords.accuracy,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         };
 
         callback(locationData);
@@ -191,7 +185,7 @@ class LocationService {
       (error) => {
         console.error('Watch position error:', error);
       },
-      options
+      options,
     );
   }
 
@@ -216,7 +210,7 @@ class LocationService {
 
     try {
       const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${coordinates.longitude},${coordinates.latitude}.json?access_token=${this.mapboxToken}&types=address&limit=1`
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${coordinates.longitude},${coordinates.latitude}.json?access_token=${this.mapboxToken}&types=address&limit=1`,
       );
 
       if (!response.ok) {
@@ -243,9 +237,12 @@ class LocationService {
     const dLat = this.toRadians(coord2.latitude - coord1.latitude);
     const dLon = this.toRadians(coord2.longitude - coord1.longitude);
 
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(this.toRadians(coord1.latitude)) * Math.cos(this.toRadians(coord2.latitude)) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(this.toRadians(coord1.latitude)) *
+        Math.cos(this.toRadians(coord2.latitude)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c; // Distance in kilometers
@@ -270,7 +267,7 @@ class LocationService {
     }
 
     // Default to Zone C (central) if in Limbe but locality not identified
-    return LIMBE_ZONES.find(z => z.zone === 'C');
+    return LIMBE_ZONES.find((z) => z.zone === 'C');
   }
 
   /**
@@ -278,7 +275,7 @@ class LocationService {
    */
   getZoneByLocality(locality: string): ZoneInfo | undefined {
     for (const zone of LIMBE_ZONES) {
-      if (zone.localities.some(loc => loc.toLowerCase() === locality.toLowerCase())) {
+      if (zone.localities.some((loc) => loc.toLowerCase() === locality.toLowerCase())) {
         return zone;
       }
     }
@@ -306,8 +303,8 @@ class LocationService {
       const distance = this.calculateDistance(locationData.coordinates, restaurantLocation);
 
       // Distance-based pricing
-      if (distance <= 2) return 600;  // Within 2km
-      if (distance <= 5) return 800;  // Within 5km
+      if (distance <= 2) return 600; // Within 2km
+      if (distance <= 5) return 800; // Within 5km
       return 1000; // Over 5km
     }
 

@@ -17,7 +17,7 @@ function errorHandler(err, req, res, next) {
     method: req.method,
     ip: req.ip,
     userAgent: req.get('User-Agent'),
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 
   // Determine error type and status code
@@ -66,8 +66,8 @@ function errorHandler(err, req, res, next) {
     timestamp: new Date().toISOString(),
     ...(isDevelopment && {
       stack: err.stack,
-      details: err.message
-    })
+      details: err.message,
+    }),
   };
 
   // Add request ID if available
@@ -137,8 +137,8 @@ function createErrorResponse(statusCode, message, errorCode = null) {
       success: false,
       error: errorCode || 'UNKNOWN_ERROR',
       message,
-      timestamp: new Date().toISOString()
-    }
+      timestamp: new Date().toISOString(),
+    },
   };
 }
 
@@ -150,5 +150,5 @@ module.exports = {
   ForbiddenError,
   NotFoundError,
   ConflictError,
-  createErrorResponse
+  createErrorResponse,
 };

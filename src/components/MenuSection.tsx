@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,7 @@ const MenuSection: React.FC<MenuSectionProps> = ({
   getAvailableRestaurantsForDish,
   getDishPrice,
   onAddToCart,
-  onCustomOrder
+  onCustomOrder,
 }) => {
   const formatPrice = (price: number) => {
     return `${price.toLocaleString()} FCFA`;
@@ -51,7 +50,7 @@ const MenuSection: React.FC<MenuSectionProps> = ({
                 <span className="text-sm font-medium text-choptym-orange">
                   Starting from {formatPrice(2000)}
                 </span>
-                <Button 
+                <Button
                   onClick={onCustomOrder}
                   disabled={!selectedTown || restaurants.length === 0}
                   className="choptym-gradient hover:opacity-90 text-white disabled:opacity-50"
@@ -65,13 +64,24 @@ const MenuSection: React.FC<MenuSectionProps> = ({
           {/* Regular Dishes */}
           {dishes.map((dish, index) => {
             const availableRestaurants = getAvailableRestaurantsForDish(dish.id);
-            const minPrice = availableRestaurants.length > 0 ? Math.min(...availableRestaurants.map(r => getDishPrice(dish.id, r.id))) : 0;
-            
+            const minPrice =
+              availableRestaurants.length > 0
+                ? Math.min(...availableRestaurants.map((r) => getDishPrice(dish.id, r.id)))
+                : 0;
+
             return (
-              <Card key={dish.id} className="overflow-hidden choptym-shadow hover:shadow-lg transition-all duration-300 animate-slide-up" style={{ animationDelay: `${(index + 1) * 100}ms` }}>
+              <Card
+                key={dish.id}
+                className="overflow-hidden choptym-shadow hover:shadow-lg transition-all duration-300 animate-slide-up"
+                style={{ animationDelay: `${(index + 1) * 100}ms` }}
+              >
                 <div className="relative">
                   <img
-                    src={dish.image_url && !dish.image_url.includes('fbcdn.net') ? dish.image_url : '/placeholder.svg'}
+                    src={
+                      dish.image_url && !dish.image_url.includes('fbcdn.net')
+                        ? dish.image_url
+                        : '/placeholder.svg'
+                    }
                     alt={dish.name}
                     className="w-full h-48 object-cover transition-transform duration-300 hover:scale-105"
                     loading="lazy"
@@ -112,7 +122,9 @@ const MenuSection: React.FC<MenuSectionProps> = ({
                 </div>
                 <CardContent className="p-4">
                   <h4 className="font-bold text-lg text-choptym-brown mb-2">{dish.name}</h4>
-                  <p className="text-sm text-choptym-brown/70 mb-3 line-clamp-2">{dish.description}</p>
+                  <p className="text-sm text-choptym-brown/70 mb-3 line-clamp-2">
+                    {dish.description}
+                  </p>
                   <div className="flex items-center gap-4 text-xs text-choptym-brown/60 mb-3">
                     <div className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
@@ -125,9 +137,11 @@ const MenuSection: React.FC<MenuSectionProps> = ({
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-lg font-bold text-choptym-orange">
-                      {availableRestaurants.length > 0 ? `From ${formatPrice(minPrice)}` : 'Not Available'}
+                      {availableRestaurants.length > 0
+                        ? `From ${formatPrice(minPrice)}`
+                        : 'Not Available'}
                     </span>
-                    <Button 
+                    <Button
                       onClick={() => onAddToCart(dish)}
                       disabled={availableRestaurants.length === 0}
                       className="choptym-gradient hover:opacity-90 text-white disabled:opacity-50"

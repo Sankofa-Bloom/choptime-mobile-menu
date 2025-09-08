@@ -1,6 +1,11 @@
-
 import React from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +27,7 @@ const RestaurantSelectionModal: React.FC<RestaurantSelectionModalProps> = ({
   dish,
   restaurants,
   getDishPrice,
-  onSelectRestaurant
+  onSelectRestaurant,
 }) => {
   if (!dish) return null;
 
@@ -43,10 +48,11 @@ const RestaurantSelectionModal: React.FC<RestaurantSelectionModalProps> = ({
             Choose Restaurant for {dish.name}
           </DialogTitle>
           <DialogDescription>
-            Select a restaurant to order {dish.name} from. Each restaurant may have different pricing and delivery times.
+            Select a restaurant to order {dish.name} from. Each restaurant may have different
+            pricing and delivery times.
           </DialogDescription>
         </DialogHeader>
-        
+
         <div className="space-y-4">
           {dish.description && (
             <div className="bg-choptym-beige p-4 rounded-lg">
@@ -56,9 +62,7 @@ const RestaurantSelectionModal: React.FC<RestaurantSelectionModalProps> = ({
                   {dish.category}
                 </Badge>
                 {dish.is_popular && (
-                  <Badge className="bg-choptym-orange text-white text-xs">
-                    Popular
-                  </Badge>
+                  <Badge className="bg-choptym-orange text-white text-xs">Popular</Badge>
                 )}
                 {dish.is_spicy && (
                   <Badge variant="destructive" className="text-xs">
@@ -66,9 +70,7 @@ const RestaurantSelectionModal: React.FC<RestaurantSelectionModalProps> = ({
                   </Badge>
                 )}
                 {dish.is_vegetarian && (
-                  <Badge className="bg-green-500 text-white text-xs">
-                    Vegetarian
-                  </Badge>
+                  <Badge className="bg-green-500 text-white text-xs">Vegetarian</Badge>
                 )}
               </div>
             </div>
@@ -76,7 +78,9 @@ const RestaurantSelectionModal: React.FC<RestaurantSelectionModalProps> = ({
 
           {restaurants.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-choptym-brown/70">No restaurants available for this dish in your selected town.</p>
+              <p className="text-choptym-brown/70">
+                No restaurants available for this dish in your selected town.
+              </p>
             </div>
           ) : (
             <div className="grid gap-4">
@@ -87,7 +91,7 @@ const RestaurantSelectionModal: React.FC<RestaurantSelectionModalProps> = ({
                     <CardContent className="p-4">
                       <div className="flex items-center gap-4">
                         {restaurant.image_url && (
-                          <img 
+                          <img
                             src={restaurant.image_url}
                             alt={restaurant.name}
                             className="w-16 h-16 object-cover rounded-lg"
@@ -102,7 +106,8 @@ const RestaurantSelectionModal: React.FC<RestaurantSelectionModalProps> = ({
                           <div className="flex items-center gap-2 text-sm text-choptym-brown/70">
                             <Clock className="w-3 h-3" />
                             <span>
-                              {restaurant.delivery_time_min || 15}-{restaurant.delivery_time_max || 45} min delivery
+                              {restaurant.delivery_time_min || 15}-
+                              {restaurant.delivery_time_max || 45} min delivery
                             </span>
                           </div>
                         </div>

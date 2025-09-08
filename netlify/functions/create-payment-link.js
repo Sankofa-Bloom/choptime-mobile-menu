@@ -26,7 +26,7 @@ async function getSwychrAuthToken() {
 
   try {
     console.log('Getting new Swychr auth token...');
-    
+
     const response = await fetch(`${SWYCHR_API_BASE}/admin/auth`, {
       method: 'POST',
       headers: {
@@ -34,8 +34,8 @@ async function getSwychrAuthToken() {
       },
       body: JSON.stringify({
         email: SWYCHR_EMAIL,
-        password: SWYCHR_PASSWORD
-      })
+        password: SWYCHR_PASSWORD,
+      }),
     });
 
     if (!response.ok) {
@@ -44,11 +44,11 @@ async function getSwychrAuthToken() {
     }
 
     const data = await response.json();
-    
+
     if (data.token) {
       authToken = data.token;
       // Set token expiry to 23 hours from now (assume 24h validity)
-      tokenExpiry = Date.now() + (23 * 60 * 60 * 1000);
+      tokenExpiry = Date.now() + 23 * 60 * 60 * 1000;
       console.log('Swychr auth token obtained successfully');
       return authToken;
     } else {
@@ -66,20 +66,20 @@ async function getSwychrAuthToken() {
 async function createPaymentLink(paymentData) {
   try {
     const token = await getSwychrAuthToken();
-    
+
     console.log('Creating Swychr payment link:', {
       transaction_id: paymentData.transaction_id,
       amount: paymentData.amount,
-      country_code: paymentData.country_code
+      country_code: paymentData.country_code,
     });
 
     const response = await fetch(`${SWYCHR_API_BASE}/create_payment_links`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(paymentData)
+      body: JSON.stringify(paymentData),
     });
 
     if (!response.ok) {
@@ -88,7 +88,7 @@ async function createPaymentLink(paymentData) {
     }
 
     const result = await response.json();
-    
+
     if (result.status === 200 && result.data) {
       console.log('Payment link created successfully');
       return {
@@ -96,9 +96,9 @@ async function createPaymentLink(paymentData) {
         data: {
           payment_link: result.data.payment_link || result.data.link,
           transaction_id: paymentData.transaction_id,
-          status: 'created'
+          status: 'created',
         },
-        message: result.message || 'Payment link created successfully'
+        message: result.message || 'Payment link created successfully',
       };
     } else {
       throw new Error(result.message || 'Failed to create payment link');
@@ -114,23 +114,21 @@ async function createPaymentLink(paymentData) {
  */
 async function storePaymentRecord(paymentData) {
   try {
-    const { data, error } = await supabase
-      .from('payment_records')
-      .insert([
-        {
-          transaction_id: paymentData.transaction_id,
-          order_reference: paymentData.order_reference,
-          customer_name: paymentData.name,
-          customer_email: paymentData.email,
-          customer_phone: paymentData.mobile,
-          amount: paymentData.amount,
-          currency: 'XAF',
-          payment_method: 'swychr',
-          status: 'pending',
-          description: paymentData.description,
-          created_at: new Date().toISOString()
-        }
-      ]);
+    const { data, error } = await supabase.from('payment_records').insert([
+      {
+        transaction_id: paymentData.transaction_id,
+        order_reference: paymentData.order_reference,
+        customer_name: paymentData.name,
+        customer_email: paymentData.email,
+        customer_phone: paymentData.mobile,
+        amount: paymentData.amount,
+        currency: 'XAF',
+        payment_method: 'swychr',
+        status: 'pending',
+        description: paymentData.description,
+        created_at: new Date().toISOString(),
+      },
+    ]);
 
     if (error) {
       console.error('Database insert error:', error);
@@ -153,7 +151,7 @@ exports.handler = async (event, context) => {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
   };
 
   // Handle preflight requests
@@ -161,7 +159,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers,
-      body: ''
+      body: '',
     };
   }
 
@@ -170,7 +168,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 405,
       headers,
-      body: JSON.stringify({ error: 'Method not allowed' })
+      body: JSON.stringify({ error: 'Method not allowed' }),
     };
   }
 
@@ -188,7 +186,14 @@ exports.handler = async (event, context) => {
     const paymentData = JSON.parse(event.body);
 
     // Validate required fields
-    const requiredFields = ['country_code', 'name', 'email', 'transaction_id', 'amount', 'pass_digital_charge'];
+    const requiredFields = [
+      'country_code',
+      'name',
+      'email',
+      'transaction_id',
+      'amount',
+      'pass_digital_charge',
+    ];
     for (const field of requiredFields) {
       if (!paymentData[field] && paymentData[field] !== false) {
         throw new Error(`Missing required field: ${field}`);
@@ -210,20 +215,19 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(result)
+      body: JSON.stringify(result),
     };
-
   } catch (error) {
     console.error('Function error:', error);
-    
+
     return {
       statusCode: 500,
       headers,
       body: JSON.stringify({
         success: false,
         error: error.message || 'Internal server error',
-        message: 'Failed to create payment link'
-      })
+        message: 'Failed to create payment link',
+      }),
     };
   }
 };

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Index from '@/pages/Index';
+import LandingPage from '@/features/landing/LandingPage';
 
 import NotFound from '@/pages/NotFound';
 import AdminLogin from '@/pages/AdminLogin';
@@ -53,7 +54,7 @@ function App() {
     if (!hasVisited) {
       setShowSplash(true);
       // Mark as visited after showing splash
-              localStorage.setItem('choptym_visited', 'true');
+      localStorage.setItem('choptym_visited', 'true');
     }
 
     // Initialize notification service
@@ -63,7 +64,7 @@ function App() {
         console.log('✅ Notification service initialized');
 
         // Small delay to ensure service worker is fully ready
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
 
         // Debug service worker status
         console.log('🔧 Service worker status:', notificationService.getServiceWorkerStatus());
@@ -112,11 +113,11 @@ function App() {
       <BrowserRouter
         future={{
           v7_startTransition: true,
-          v7_relativeSplatPath: true
+          v7_relativeSplatPath: true,
         }}
       >
         <Routes>
-          <Route path="/" element={<Index />} />
+          <Route path="/" element={<LandingPage />} />
 
           {/* Admin Routes */}
           <Route path="/dash/login" element={<AdminLogin />} />

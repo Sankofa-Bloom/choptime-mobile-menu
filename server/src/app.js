@@ -34,12 +34,14 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Security middleware
-app.use(helmet({
-  contentSecurityPolicy: securityConfig.environment[process.env.NODE_ENV]?.enableCSP
-    ? securityConfig.csp
-    : false,
-  hsts: securityConfig.environment[process.env.NODE_ENV]?.enableHSTS,
-}));
+app.use(
+  helmet({
+    contentSecurityPolicy: securityConfig.environment[process.env.NODE_ENV]?.enableCSP
+      ? securityConfig.csp
+      : false,
+    hsts: securityConfig.environment[process.env.NODE_ENV]?.enableHSTS,
+  }),
+);
 
 // CORS configuration
 app.use(cors(securityConfig.cors));
@@ -51,51 +53,60 @@ if (securityConfig.environment[process.env.NODE_ENV]?.enableRateLimit) {
 }
 
 // Compression
-app.use(compression({
-  level: 6,
-  threshold: 1024,
-  filter: (req, res) => {
-    if (req.headers['x-no-compression']) {
-      return false;
-    }
-    return compression.filter(req, res);
-  }
-}));
+app.use(
+  compression({
+    level: 6,
+    threshold: 1024,
+    filter: (req, res) => {
+      if (req.headers['x-no-compression']) {
+        return false;
+      }
+      return compression.filter(req, res);
+    },
+  }),
+);
 
 // Logging
-const logFormat = process.env.NODE_ENV === 'production'
-  ? 'combined'
-  : 'dev';
+const logFormat = process.env.NODE_ENV === 'production' ? 'combined' : 'dev';
 
-app.use(morgan(logFormat, {
-  skip: (req, res) => {
-    // Skip logging for health checks and static files
-    return req.url === '/health' || req.url.startsWith('/static/');
-  }
-}));
+app.use(
+  morgan(logFormat, {
+    skip: (req, res) => {
+      // Skip logging for health checks and static files
+      return req.url === '/health' || req.url.startsWith('/static/');
+    },
+  }),
+);
 
 // Body parsing middleware
-app.use(express.json({
-  limit: '10mb',
-  verify: (req, res, buf) => {
-    // Raw body for Stripe webhooks
-    if (req.headers['stripe-signature']) {
-      req.rawBody = buf;
-    }
-  }
-}));
+app.use(
+  express.json({
+    limit: '10mb',
+    verify: (req, res, buf) => {
+      // Raw body for Stripe webhooks
+      if (req.headers['stripe-signature']) {
+        req.rawBody = buf;
+      }
+    },
+  }),
+);
 
-app.use(express.urlencoded({
-  extended: true,
-  limit: '10mb'
-}));
+app.use(
+  express.urlencoded({
+    extended: true,
+    limit: '10mb',
+  }),
+);
 
 // Static files
-app.use('/static', express.static(path.join(__dirname, '../../public'), {
-  maxAge: '1y',
-  etag: true,
-  lastModified: true
-}));
+app.use(
+  '/static',
+  express.static(path.join(__dirname, '../../public'), {
+    maxAge: '1y',
+    etag: true,
+    lastModified: true,
+  }),
+);
 
 // API routes
 app.use('/api', dishRoutes);
@@ -113,7 +124,7 @@ app.get('/health', (req, res) => {
     status: 'healthy',
     timestamp: new Date().toISOString(),
     version: process.env.npm_package_version || '1.0.0',
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
   });
 });
 
@@ -122,7 +133,7 @@ app.use('/api/*', (req, res) => {
   res.status(404).json({
     error: 'API endpoint not found',
     path: req.path,
-    method: req.method
+    method: req.method,
   });
 });
 

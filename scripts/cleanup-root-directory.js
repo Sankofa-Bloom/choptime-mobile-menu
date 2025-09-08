@@ -102,22 +102,17 @@ const filesToDelete = [
   'SWYCHR_PAYMENT_SETUP.md',
   'NETLIFY_DEPLOYMENT.md',
   'TODO.md',
-  'HIGH_VOLUME_PAYMENTS.md'
+  'HIGH_VOLUME_PAYMENTS.md',
 ];
 
-const directoriesToCreate = [
-  'docs',
-  'scripts',
-  'config',
-  'temp'
-];
+const directoriesToCreate = ['docs', 'scripts', 'config', 'temp'];
 
 console.log('🧹 CLEANING UP ROOT DIRECTORY');
 console.log('=============================');
 
 // Create necessary directories
 console.log('\n📁 Creating directories...');
-directoriesToCreate.forEach(dir => {
+directoriesToCreate.forEach((dir) => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
     console.log(`✅ Created: ${dir}/`);
@@ -131,7 +126,7 @@ console.log('\n🗑️  Deleting debug files...');
 let deletedCount = 0;
 let movedCount = 0;
 
-filesToDelete.forEach(file => {
+filesToDelete.forEach((file) => {
   const filePath = path.join(process.cwd(), file);
 
   if (fs.existsSync(filePath)) {

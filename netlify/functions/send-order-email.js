@@ -17,7 +17,7 @@ const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY;
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
 // Validate environment variables
@@ -27,11 +27,11 @@ function validateEnvVars() {
     'EMAIL_PASS',
     'ADMIN_EMAIL',
     'VITE_SUPABASE_URL',
-    'VITE_SUPABASE_ANON_KEY'
+    'VITE_SUPABASE_ANON_KEY',
   ];
-  
-  const missing = requiredVars.filter(varName => !process.env[varName]);
-  
+
+  const missing = requiredVars.filter((varName) => !process.env[varName]);
+
   if (missing.length > 0) {
     throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
@@ -46,12 +46,12 @@ function createTransporter() {
     secure: EMAIL_PORT === '465',
     auth: {
       user: EMAIL_USER,
-      pass: EMAIL_PASS
-    }
+      pass: EMAIL_PASS,
+    },
   };
 
   // Remove undefined properties
-  Object.keys(transportConfig).forEach(key => {
+  Object.keys(transportConfig).forEach((key) => {
     if (transportConfig[key] === undefined) {
       delete transportConfig[key];
     }
@@ -62,14 +62,24 @@ function createTransporter() {
 
 // Format order details for email
 function formatOrderDetails(orderData) {
-  const { order_details, customer_name, customer_phone, customer_email, delivery_address, total_amount, delivery_fee, payment_reference, restaurant_name } = orderData;
+  const {
+    order_details,
+    customer_name,
+    customer_phone,
+    customer_email,
+    delivery_address,
+    total_amount,
+    delivery_fee,
+    payment_reference,
+    restaurant_name,
+  } = orderData;
 
   let orderItemsText = '';
-  
+
   if (order_details && order_details.items && order_details.items.length > 0) {
-    orderItemsText = order_details.items.map(item => 
-      `• ${item.name} x${item.quantity} - ${item.price * item.quantity} FCFA`
-    ).join('\n');
+    orderItemsText = order_details.items
+      .map((item) => `• ${item.name} x${item.quantity} - ${item.price * item.quantity} FCFA`)
+      .join('\n');
   } else if (order_details && order_details.customOrder) {
     orderItemsText = `Custom Order: ${order_details.customOrder.description}\nBudget: ${order_details.customOrder.budget} FCFA`;
   }
@@ -113,7 +123,7 @@ async function updateOrderStatus(supabase, referenceId, status) {
       .from('orders')
       .update({
         payment_status: status,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('payment_reference', referenceId);
 
@@ -135,7 +145,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers: corsHeaders,
-      body: ''
+      body: '',
     };
   }
 
@@ -143,7 +153,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 405,
       headers: corsHeaders,
-      body: JSON.stringify({ error: 'Method not allowed' })
+      body: JSON.stringify({ error: 'Method not allowed' }),
     };
   }
 
@@ -159,10 +169,10 @@ exports.handler = async (event, context) => {
       return {
         statusCode: 400,
         headers: corsHeaders,
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           success: false,
-          error: 'Missing required fields: orderData, referenceId' 
-        })
+          error: 'Missing required fields: orderData, referenceId',
+        }),
       };
     }
 
@@ -180,14 +190,14 @@ exports.handler = async (event, context) => {
       from: EMAIL_USER,
       to: ADMIN_EMAIL,
       subject: `New ChopTym Order - ${referenceId}`,
-      text: emailContent
+      text: emailContent,
     };
 
     console.log('Sending order confirmation email to admin:', ADMIN_EMAIL);
 
     // Send email
     await transporter.sendMail(mailOptions);
-    
+
     console.log('Order confirmation email sent successfully');
 
     // Update order status to confirmed
@@ -198,20 +208,19 @@ exports.handler = async (event, context) => {
       headers: corsHeaders,
       body: JSON.stringify({
         success: true,
-        message: 'Order email sent and status updated successfully'
-      })
+        message: 'Order email sent and status updated successfully',
+      }),
     };
-
   } catch (error) {
     console.error('Send order email error:', error);
-    
+
     return {
       statusCode: 500,
       headers: corsHeaders,
       body: JSON.stringify({
         success: false,
-        error: 'Failed to send order email: ' + error.message
-      })
+        error: 'Failed to send order email: ' + error.message,
+      }),
     };
   }
 };

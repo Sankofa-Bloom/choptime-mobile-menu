@@ -75,7 +75,14 @@ interface Order {
   quantity: number;
   price: number;
   total_amount: number;
-  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  status:
+    | 'pending'
+    | 'confirmed'
+    | 'preparing'
+    | 'ready'
+    | 'out_for_delivery'
+    | 'delivered'
+    | 'cancelled';
   payment_status: string;
   payment_method?: string;
   payment_reference?: string;
@@ -149,7 +156,12 @@ const DishCard: React.FC<{
             <p className="text-gray-600 mb-2">{dish.description}</p>
             <div className="text-sm text-gray-500 space-y-1">
               <p>📂 Category: {dish.category}</p>
-              <p>🏪 Served at: {loadingCount ? '...' : `${restaurantCount} restaurant${restaurantCount !== 1 ? 's' : ''}`}</p>
+              <p>
+                🏪 Served at:{' '}
+                {loadingCount
+                  ? '...'
+                  : `${restaurantCount} restaurant${restaurantCount !== 1 ? 's' : ''}`}
+              </p>
               {dish.admin_created && <p>👨‍💼 Admin Created</p>}
               <p className="text-xs text-gray-400">
                 Created: {new Date(dish.created_at).toLocaleDateString()}
@@ -203,7 +215,7 @@ const OrdersManagement: React.FC = () => {
         toast({
           title: 'Error',
           description: 'Failed to load orders',
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return;
       }
@@ -214,7 +226,7 @@ const OrdersManagement: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Failed to load orders',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -238,7 +250,7 @@ const OrdersManagement: React.FC = () => {
         toast({
           title: 'Error',
           description: 'Failed to load orders',
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return;
       }
@@ -249,7 +261,7 @@ const OrdersManagement: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Failed to load orders',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -260,7 +272,7 @@ const OrdersManagement: React.FC = () => {
     try {
       const updateData: any = {
         status: newStatus,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       // Set timestamp based on status
@@ -283,17 +295,14 @@ const OrdersManagement: React.FC = () => {
           break;
       }
 
-      const { error } = await supabase
-        .from('orders')
-        .update(updateData)
-        .eq('id', orderId);
+      const { error } = await supabase.from('orders').update(updateData).eq('id', orderId);
 
       if (error) {
         console.error('Error updating order status:', error);
         toast({
           title: 'Error',
           description: 'Failed to update order status',
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return;
       }
@@ -302,11 +311,9 @@ const OrdersManagement: React.FC = () => {
       await sendOrderStatusNotification(orderId, newStatus);
 
       // Update local state
-      setOrders(prev => prev.map(order =>
-        order.id === orderId
-          ? { ...order, ...updateData }
-          : order
-      ));
+      setOrders((prev) =>
+        prev.map((order) => (order.id === orderId ? { ...order, ...updateData } : order)),
+      );
 
       toast({
         title: 'Success',
@@ -315,20 +322,19 @@ const OrdersManagement: React.FC = () => {
 
       // Refresh data to get latest timestamps
       await loadOrders();
-
     } catch (error) {
       console.error('Error in updateOrderStatus:', error);
       toast({
         title: 'Error',
         description: 'Failed to update order status',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     }
   };
 
   const sendOrderStatusNotification = async (orderId: string, status: Order['status']) => {
     try {
-      const order = orders.find(o => o.id === orderId);
+      const order = orders.find((o) => o.id === orderId);
       if (!order) return;
 
       // Use the notification service to send notifications
@@ -340,9 +346,8 @@ const OrdersManagement: React.FC = () => {
         dishName: order.dish_name,
         restaurantName: order.restaurant_name,
         newStatus: status,
-        orderReference: order.order_reference
+        orderReference: order.order_reference,
       });
-
     } catch (error) {
       console.error('Error sending notification:', error);
     }
@@ -356,7 +361,7 @@ const OrdersManagement: React.FC = () => {
       ready: 'bg-green-100 text-green-800',
       out_for_delivery: 'bg-purple-100 text-purple-800',
       delivered: 'bg-emerald-100 text-emerald-800',
-      cancelled: 'bg-red-100 text-red-800'
+      cancelled: 'bg-red-100 text-red-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
   };
@@ -377,14 +382,16 @@ const OrdersManagement: React.FC = () => {
     }
   };
 
-  const filteredOrders = orders.filter(order => {
+  const filteredOrders = orders.filter((order) => {
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
-    const matchesSearch = searchTerm === '' ||
+    const matchesSearch =
+      searchTerm === '' ||
       order.user_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.user_phone.includes(searchTerm) ||
       order.dish_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.restaurant_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (order.order_reference && order.order_reference.toLowerCase().includes(searchTerm.toLowerCase()));
+      (order.order_reference &&
+        order.order_reference.toLowerCase().includes(searchTerm.toLowerCase()));
 
     return matchesStatus && matchesSearch;
   });
@@ -392,13 +399,13 @@ const OrdersManagement: React.FC = () => {
   const getOrderStats = () => {
     const stats = {
       total: orders.length,
-      pending: orders.filter(o => o.status === 'pending').length,
-      confirmed: orders.filter(o => o.status === 'confirmed').length,
-      preparing: orders.filter(o => o.status === 'preparing').length,
-      ready: orders.filter(o => o.status === 'ready').length,
-      out_for_delivery: orders.filter(o => o.status === 'out_for_delivery').length,
-      delivered: orders.filter(o => o.status === 'delivered').length,
-      cancelled: orders.filter(o => o.status === 'cancelled').length,
+      pending: orders.filter((o) => o.status === 'pending').length,
+      confirmed: orders.filter((o) => o.status === 'confirmed').length,
+      preparing: orders.filter((o) => o.status === 'preparing').length,
+      ready: orders.filter((o) => o.status === 'ready').length,
+      out_for_delivery: orders.filter((o) => o.status === 'out_for_delivery').length,
+      delivered: orders.filter((o) => o.status === 'delivered').length,
+      cancelled: orders.filter((o) => o.status === 'cancelled').length,
     };
     return stats;
   };
@@ -473,9 +480,7 @@ const OrdersManagement: React.FC = () => {
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Search Orders
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Search Orders</label>
               <Input
                 placeholder="Search by customer name, phone, dish, or order reference..."
                 value={searchTerm}
@@ -562,8 +567,12 @@ const OrdersManagement: React.FC = () => {
 
                       <div className="mt-3 text-xs text-gray-500">
                         <p>Ordered: {new Date(order.created_at).toLocaleString()}</p>
-                        {order.confirmed_at && <p>Confirmed: {new Date(order.confirmed_at).toLocaleString()}</p>}
-                        {order.delivered_at && <p>Delivered: {new Date(order.delivered_at).toLocaleString()}</p>}
+                        {order.confirmed_at && (
+                          <p>Confirmed: {new Date(order.confirmed_at).toLocaleString()}</p>
+                        )}
+                        {order.delivered_at && (
+                          <p>Delivered: {new Date(order.delivered_at).toLocaleString()}</p>
+                        )}
                       </div>
                     </div>
 
@@ -571,7 +580,9 @@ const OrdersManagement: React.FC = () => {
                       <select
                         className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                         value={order.status}
-                        onChange={(e) => updateOrderStatus(order.id, e.target.value as Order['status'])}
+                        onChange={(e) =>
+                          updateOrderStatus(order.id, e.target.value as Order['status'])
+                        }
                       >
                         <option value="pending">Pending</option>
                         <option value="confirmed">Confirm Order</option>
@@ -582,11 +593,7 @@ const OrdersManagement: React.FC = () => {
                         <option value="cancelled">Cancel Order</option>
                       </select>
 
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedOrder(order)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => setSelectedOrder(order)}>
                         View Details
                       </Button>
                     </div>
@@ -624,7 +631,7 @@ const OrderDetailsModal: React.FC<{
       ready: 'bg-green-100 text-green-800',
       out_for_delivery: 'bg-purple-100 text-purple-800',
       delivered: 'bg-emerald-100 text-emerald-800',
-      cancelled: 'bg-red-100 text-red-800'
+      cancelled: 'bg-red-100 text-red-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
   };
@@ -685,29 +692,67 @@ const OrderDetailsModal: React.FC<{
               <div className="space-y-2">
                 <h4 className="font-medium">Status Timeline</h4>
                 <div className="space-y-1 text-sm">
-                  <div className={`flex items-center gap-2 ${order.created_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.created_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Order Placed: {order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A'}</span>
+                    <span>
+                      Order Placed:{' '}
+                      {order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.confirmed_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.confirmed_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Confirmed: {order.confirmed_at ? new Date(order.confirmed_at).toLocaleString() : 'Not confirmed'}</span>
+                    <span>
+                      Confirmed:{' '}
+                      {order.confirmed_at
+                        ? new Date(order.confirmed_at).toLocaleString()
+                        : 'Not confirmed'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.preparing_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.preparing_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Preparing: {order.preparing_at ? new Date(order.preparing_at).toLocaleString() : 'Not started'}</span>
+                    <span>
+                      Preparing:{' '}
+                      {order.preparing_at
+                        ? new Date(order.preparing_at).toLocaleString()
+                        : 'Not started'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.ready_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.ready_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Ready: {order.ready_at ? new Date(order.ready_at).toLocaleString() : 'Not ready'}</span>
+                    <span>
+                      Ready:{' '}
+                      {order.ready_at ? new Date(order.ready_at).toLocaleString() : 'Not ready'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.out_for_delivery_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.out_for_delivery_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Out for Delivery: {order.out_for_delivery_at ? new Date(order.out_for_delivery_at).toLocaleString() : 'Not dispatched'}</span>
+                    <span>
+                      Out for Delivery:{' '}
+                      {order.out_for_delivery_at
+                        ? new Date(order.out_for_delivery_at).toLocaleString()
+                        : 'Not dispatched'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.delivered_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.delivered_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Delivered: {order.delivered_at ? new Date(order.delivered_at).toLocaleString() : 'Not delivered'}</span>
+                    <span>
+                      Delivered:{' '}
+                      {order.delivered_at
+                        ? new Date(order.delivered_at).toLocaleString()
+                        : 'Not delivered'}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -717,20 +762,42 @@ const OrderDetailsModal: React.FC<{
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Customer Information</h3>
               <div className="space-y-2">
-                <p><strong>Name:</strong> {order.user_name}</p>
-                <p><strong>Phone:</strong> {order.user_phone}</p>
-                {order.user_email && <p><strong>Email:</strong> {order.user_email}</p>}
-                <p><strong>Location:</strong> {order.user_location}</p>
+                <p>
+                  <strong>Name:</strong> {order.user_name}
+                </p>
+                <p>
+                  <strong>Phone:</strong> {order.user_phone}
+                </p>
+                {order.user_email && (
+                  <p>
+                    <strong>Email:</strong> {order.user_email}
+                  </p>
+                )}
+                <p>
+                  <strong>Location:</strong> {order.user_location}
+                </p>
               </div>
 
               <h3 className="text-lg font-semibold">Order Information</h3>
               <div className="space-y-2">
-                <p><strong>Dish:</strong> {order.dish_name}</p>
-                <p><strong>Restaurant:</strong> {order.restaurant_name}</p>
-                <p><strong>Quantity:</strong> {order.quantity}</p>
-                <p><strong>Price per item:</strong> ${(order.price / 100).toFixed(2)}</p>
-                <p><strong>Delivery Fee:</strong> ${((order.delivery_fee || 0) / 100).toFixed(2)}</p>
-                <p><strong>Total Amount:</strong> ${(order.total_amount / 100).toFixed(2)}</p>
+                <p>
+                  <strong>Dish:</strong> {order.dish_name}
+                </p>
+                <p>
+                  <strong>Restaurant:</strong> {order.restaurant_name}
+                </p>
+                <p>
+                  <strong>Quantity:</strong> {order.quantity}
+                </p>
+                <p>
+                  <strong>Price per item:</strong> ${(order.price / 100).toFixed(2)}
+                </p>
+                <p>
+                  <strong>Delivery Fee:</strong> ${((order.delivery_fee || 0) / 100).toFixed(2)}
+                </p>
+                <p>
+                  <strong>Total Amount:</strong> ${(order.total_amount / 100).toFixed(2)}
+                </p>
               </div>
 
               {/* Payment Information */}
@@ -742,9 +809,21 @@ const OrderDetailsModal: React.FC<{
                     {order.payment_status}
                   </Badge>
                 </div>
-                {order.payment_method && <p><strong>Method:</strong> {order.payment_method}</p>}
-                {order.payment_reference && <p><strong>Reference:</strong> {order.payment_reference}</p>}
-                {order.order_reference && <p><strong>Order Ref:</strong> {order.order_reference}</p>}
+                {order.payment_method && (
+                  <p>
+                    <strong>Method:</strong> {order.payment_method}
+                  </p>
+                )}
+                {order.payment_reference && (
+                  <p>
+                    <strong>Reference:</strong> {order.payment_reference}
+                  </p>
+                )}
+                {order.order_reference && (
+                  <p>
+                    <strong>Order Ref:</strong> {order.order_reference}
+                  </p>
+                )}
               </div>
 
               {/* Delivery Information */}
@@ -752,9 +831,21 @@ const OrderDetailsModal: React.FC<{
                 <>
                   <h3 className="text-lg font-semibold">Delivery Information</h3>
                   <div className="space-y-2">
-                    {order.driver_name && <p><strong>Driver:</strong> {order.driver_name}</p>}
-                    {order.driver_phone && <p><strong>Driver Phone:</strong> {order.driver_phone}</p>}
-                    {order.special_instructions && <p><strong>Instructions:</strong> {order.special_instructions}</p>}
+                    {order.driver_name && (
+                      <p>
+                        <strong>Driver:</strong> {order.driver_name}
+                      </p>
+                    )}
+                    {order.driver_phone && (
+                      <p>
+                        <strong>Driver Phone:</strong> {order.driver_phone}
+                      </p>
+                    )}
+                    {order.special_instructions && (
+                      <p>
+                        <strong>Instructions:</strong> {order.special_instructions}
+                      </p>
+                    )}
                   </div>
                 </>
               )}
@@ -788,8 +879,8 @@ const SimpleAdminDashboard: React.FC = () => {
     delivery_time_min: 15,
     delivery_time_max: 45,
     rating: 4.5,
-    gps_latitude: 0.00000000,
-    gps_longitude: 0.00000000
+    gps_latitude: 0.0,
+    gps_longitude: 0.0,
   } as Restaurant & { gps_latitude: number; gps_longitude: number });
 
   // Dish form state
@@ -802,7 +893,7 @@ const SimpleAdminDashboard: React.FC = () => {
     category: 'Traditional',
     image_url: '',
     active: true,
-    admin_created: true
+    admin_created: true,
   } as Dish);
 
   const [menuItems, setMenuItems] = useState<RestaurantMenuItem[]>([]);
@@ -830,7 +921,7 @@ const SimpleAdminDashboard: React.FC = () => {
         toast({
           title: 'Error',
           description: 'Failed to load restaurants',
-          variant: 'destructive'
+          variant: 'destructive',
         });
       } else {
         setRestaurants(restaurantsData || []);
@@ -863,9 +954,9 @@ const SimpleAdminDashboard: React.FC = () => {
         ...restaurantForm,
         delivery_time_min: restaurantForm.delivery_time_min || 15,
         delivery_time_max: restaurantForm.delivery_time_max || 45,
-        gps_latitude: restaurantForm.gps_latitude || 0.00000000,
-        gps_longitude: restaurantForm.gps_longitude || 0.00000000,
-        rating: restaurantForm.rating || 4.5
+        gps_latitude: restaurantForm.gps_latitude || 0.0,
+        gps_longitude: restaurantForm.gps_longitude || 0.0,
+        rating: restaurantForm.rating || 4.5,
       };
 
       if (editingRestaurant) {
@@ -879,19 +970,17 @@ const SimpleAdminDashboard: React.FC = () => {
 
         toast({
           title: 'Success',
-          description: 'Restaurant updated successfully'
+          description: 'Restaurant updated successfully',
         });
       } else {
         // Create restaurant
-        const { error } = await supabase
-          .from('restaurants')
-          .insert([restaurantData]);
+        const { error } = await supabase.from('restaurants').insert([restaurantData]);
 
         if (error) throw error;
 
         toast({
           title: 'Success',
-          description: 'Restaurant created successfully'
+          description: 'Restaurant created successfully',
         });
       }
 
@@ -902,7 +991,7 @@ const SimpleAdminDashboard: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Failed to save restaurant',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     }
   };
@@ -915,18 +1004,18 @@ const SimpleAdminDashboard: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Please add at least one restaurant that serves this dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return;
     }
 
     // Validate that all menu items have valid prices
-    const invalidItems = menuItems.filter(item => item.price <= 0);
+    const invalidItems = menuItems.filter((item) => item.price <= 0);
     if (invalidItems.length > 0) {
       toast({
         title: 'Error',
         description: 'All restaurants must have a valid price (greater than 0)',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return;
     }
@@ -936,24 +1025,21 @@ const SimpleAdminDashboard: React.FC = () => {
       const dishData = {
         ...dishForm,
         active: dishForm.active ?? true,
-        admin_created: dishForm.admin_created ?? true
+        admin_created: dishForm.admin_created ?? true,
       };
 
       let dishId: string;
 
       if (editingDish) {
         // Update existing dish
-        const { error } = await supabase
-          .from('dishes')
-          .update(dishData)
-          .eq('id', editingDish.id);
+        const { error } = await supabase.from('dishes').update(dishData).eq('id', editingDish.id);
 
         if (error) throw error;
         dishId = editingDish.id;
 
         toast({
           title: 'Success',
-          description: 'Dish updated successfully'
+          description: 'Dish updated successfully',
         });
       } else {
         // Create new dish
@@ -968,7 +1054,7 @@ const SimpleAdminDashboard: React.FC = () => {
 
         toast({
           title: 'Success',
-          description: 'Dish created successfully'
+          description: 'Dish created successfully',
         });
       }
 
@@ -982,7 +1068,7 @@ const SimpleAdminDashboard: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Failed to save dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     }
   };
@@ -1000,16 +1086,22 @@ const SimpleAdminDashboard: React.FC = () => {
         return;
       }
 
-      const existingRestaurantIds = new Set(existingMenuItems?.map(item => item.restaurant_id) || []);
-      const newRestaurantIds = new Set(menuItems.map(item => item.restaurant_id));
+      const existingRestaurantIds = new Set(
+        existingMenuItems?.map((item) => item.restaurant_id) || [],
+      );
+      const newRestaurantIds = new Set(menuItems.map((item) => item.restaurant_id));
 
       // Delete menu items for restaurants that are no longer selected
-      const toDelete = existingMenuItems?.filter(item => !newRestaurantIds.has(item.restaurant_id)) || [];
+      const toDelete =
+        existingMenuItems?.filter((item) => !newRestaurantIds.has(item.restaurant_id)) || [];
       if (toDelete.length > 0) {
         const { error: deleteError } = await supabase
           .from('restaurant_menus')
           .delete()
-          .in('id', toDelete.map(item => item.id));
+          .in(
+            'id',
+            toDelete.map((item) => item.id),
+          );
 
         if (deleteError) {
           console.error('Error deleting old menu items:', deleteError);
@@ -1018,13 +1110,15 @@ const SimpleAdminDashboard: React.FC = () => {
 
       // Update existing menu items and add new ones
       for (const menuItem of menuItems) {
-        const existingItem = existingMenuItems?.find(item => item.restaurant_id === menuItem.restaurant_id);
+        const existingItem = existingMenuItems?.find(
+          (item) => item.restaurant_id === menuItem.restaurant_id,
+        );
 
         const menuData = {
           restaurant_id: menuItem.restaurant_id,
           dish_id: dishId,
           price: menuItem.price,
-          availability: menuItem.availability
+          availability: menuItem.availability,
         };
 
         if (existingItem) {
@@ -1039,9 +1133,7 @@ const SimpleAdminDashboard: React.FC = () => {
           }
         } else {
           // Create new menu item
-          const { error: insertError } = await supabase
-            .from('restaurant_menus')
-            .insert([menuData]);
+          const { error: insertError } = await supabase.from('restaurant_menus').insert([menuData]);
 
           if (insertError) {
             console.error('Error creating menu item:', insertError);
@@ -1057,16 +1149,13 @@ const SimpleAdminDashboard: React.FC = () => {
     if (!confirm('Are you sure you want to delete this restaurant?')) return;
 
     try {
-      const { error } = await supabase
-        .from('restaurants')
-        .delete()
-        .eq('id', id);
+      const { error } = await supabase.from('restaurants').delete().eq('id', id);
 
       if (error) throw error;
 
       toast({
         title: 'Success',
-        description: 'Restaurant deleted successfully'
+        description: 'Restaurant deleted successfully',
       });
 
       loadData();
@@ -1075,7 +1164,7 @@ const SimpleAdminDashboard: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Failed to delete restaurant',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     }
   };
@@ -1084,16 +1173,13 @@ const SimpleAdminDashboard: React.FC = () => {
     if (!confirm('Are you sure you want to delete this dish?')) return;
 
     try {
-      const { error } = await supabase
-        .from('dishes')
-        .delete()
-        .eq('id', id);
+      const { error } = await supabase.from('dishes').delete().eq('id', id);
 
       if (error) throw error;
 
       toast({
         title: 'Success',
-        description: 'Dish deleted successfully'
+        description: 'Dish deleted successfully',
       });
 
       loadData();
@@ -1102,7 +1188,7 @@ const SimpleAdminDashboard: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Failed to delete dish',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     }
   };
@@ -1119,8 +1205,8 @@ const SimpleAdminDashboard: React.FC = () => {
       delivery_time_min: 15,
       delivery_time_max: 45,
       rating: 4.5,
-      gps_latitude: 0.00000000,
-      gps_longitude: 0.00000000
+      gps_latitude: 0.0,
+      gps_longitude: 0.0,
     } as Restaurant & { gps_latitude: number; gps_longitude: number });
     setEditingRestaurant(null);
     setShowRestaurantForm(false);
@@ -1133,7 +1219,7 @@ const SimpleAdminDashboard: React.FC = () => {
       category: 'Traditional',
       image_url: '',
       active: true,
-      admin_created: true
+      admin_created: true,
     } as Dish);
     setMenuItems([]);
     setEditingDish(null);
@@ -1153,8 +1239,8 @@ const SimpleAdminDashboard: React.FC = () => {
       delivery_time_min: restaurant.delivery_time_min || 15,
       delivery_time_max: restaurant.delivery_time_max || 45,
       rating: restaurant.rating || 4.5,
-      gps_latitude: restaurant.gps_latitude || 0.00000000,
-      gps_longitude: restaurant.gps_longitude || 0.00000000
+      gps_latitude: restaurant.gps_latitude || 0.0,
+      gps_longitude: restaurant.gps_longitude || 0.0,
     });
     setShowRestaurantForm(true);
   };
@@ -1169,14 +1255,15 @@ const SimpleAdminDashboard: React.FC = () => {
       category: dish.category || 'Traditional',
       image_url: dish.image_url || '',
       active: dish.active ?? true,
-      admin_created: dish.admin_created ?? true
+      admin_created: dish.admin_created ?? true,
     });
 
     try {
       // Find all restaurant-menu entries for this dish
       const { data: menuData, error } = await supabase
         .from('restaurant_menus')
-        .select(`
+        .select(
+          `
           id,
           restaurant_id,
           price,
@@ -1186,7 +1273,8 @@ const SimpleAdminDashboard: React.FC = () => {
             name,
             town
           )
-        `)
+        `,
+        )
         .eq('dish_id', dish.id);
 
       if (error) {
@@ -1194,15 +1282,17 @@ const SimpleAdminDashboard: React.FC = () => {
         setMenuItems([]);
       } else if (menuData && menuData.length > 0) {
         // Convert the data to our expected format
-        const formattedMenuItems: RestaurantMenuItem[] = menuData.map(item => ({
+        const formattedMenuItems: RestaurantMenuItem[] = menuData.map((item) => ({
           restaurant_id: item.restaurant_id,
           price: item.price || 0,
           availability: item.availability ?? true,
-          restaurant: item.restaurants ? {
-            id: item.restaurants.id,
-            name: item.restaurants.name,
-            town: item.restaurants.town
-          } : undefined
+          restaurant: item.restaurants
+            ? {
+                id: item.restaurants.id,
+                name: item.restaurants.name,
+                town: item.restaurants.town,
+              }
+            : undefined,
         }));
         setMenuItems(formattedMenuItems);
       } else {
@@ -1221,18 +1311,18 @@ const SimpleAdminDashboard: React.FC = () => {
 
   const addRestaurantToDish = (restaurantId: string) => {
     // Check if restaurant is already added
-    const exists = menuItems.some(item => item.restaurant_id === restaurantId);
+    const exists = menuItems.some((item) => item.restaurant_id === restaurantId);
     if (exists) {
       toast({
         title: 'Warning',
         description: 'This restaurant already serves this dish',
-        variant: 'default'
+        variant: 'default',
       });
       return;
     }
 
     // Find restaurant details
-    const restaurant = restaurants.find(r => r.id === restaurantId);
+    const restaurant = restaurants.find((r) => r.id === restaurantId);
     if (!restaurant) return;
 
     const newMenuItem: RestaurantMenuItem = {
@@ -1242,34 +1332,26 @@ const SimpleAdminDashboard: React.FC = () => {
       restaurant: {
         id: restaurant.id,
         name: restaurant.name,
-        town: restaurant.town
-      }
+        town: restaurant.town,
+      },
     };
 
-    setMenuItems(prev => [...prev, newMenuItem]);
+    setMenuItems((prev) => [...prev, newMenuItem]);
   };
 
   const removeRestaurantFromDish = (restaurantId: string) => {
-    setMenuItems(prev => prev.filter(item => item.restaurant_id !== restaurantId));
+    setMenuItems((prev) => prev.filter((item) => item.restaurant_id !== restaurantId));
   };
 
   const updateMenuItemPrice = (restaurantId: string, price: number) => {
-    setMenuItems(prev =>
-      prev.map(item =>
-        item.restaurant_id === restaurantId
-          ? { ...item, price }
-          : item
-      )
+    setMenuItems((prev) =>
+      prev.map((item) => (item.restaurant_id === restaurantId ? { ...item, price } : item)),
     );
   };
 
   const updateMenuItemAvailability = (restaurantId: string, availability: boolean) => {
-    setMenuItems(prev =>
-      prev.map(item =>
-        item.restaurant_id === restaurantId
-          ? { ...item, availability }
-          : item
-      )
+    setMenuItems((prev) =>
+      prev.map((item) => (item.restaurant_id === restaurantId ? { ...item, availability } : item)),
     );
   };
 
@@ -1343,7 +1425,7 @@ const SimpleAdminDashboard: React.FC = () => {
                 <div className="ml-4">
                   <p className="text-sm text-gray-600">Active Restaurants</p>
                   <p className="text-2xl font-bold">
-                    {restaurants.filter(r => r.is_active).length}
+                    {restaurants.filter((r) => r.is_active).length}
                   </p>
                 </div>
               </div>
@@ -1385,39 +1467,54 @@ const SimpleAdminDashboard: React.FC = () => {
                           <Input
                             placeholder="Restaurant Name"
                             value={restaurantForm.name}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, name: e.target.value})}
+                            onChange={(e) =>
+                              setRestaurantForm({ ...restaurantForm, name: e.target.value })
+                            }
                             required
                           />
                           <Input
                             placeholder="Town"
                             value={restaurantForm.town}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, town: e.target.value})}
+                            onChange={(e) =>
+                              setRestaurantForm({ ...restaurantForm, town: e.target.value })
+                            }
                             required
                           />
                         </div>
                         <Input
                           placeholder="Description"
                           value={restaurantForm.description}
-                          onChange={(e) => setRestaurantForm({...restaurantForm, description: e.target.value})}
+                          onChange={(e) =>
+                            setRestaurantForm({ ...restaurantForm, description: e.target.value })
+                          }
                           required
                         />
                         <Input
                           placeholder="Address"
                           value={restaurantForm.address}
-                          onChange={(e) => setRestaurantForm({...restaurantForm, address: e.target.value})}
+                          onChange={(e) =>
+                            setRestaurantForm({ ...restaurantForm, address: e.target.value })
+                          }
                           required
                         />
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <Input
                             placeholder="Contact Number"
                             value={restaurantForm.contact_number}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, contact_number: e.target.value})}
+                            onChange={(e) =>
+                              setRestaurantForm({
+                                ...restaurantForm,
+                                contact_number: e.target.value,
+                              })
+                            }
                             required
                           />
                           <Input
                             placeholder="Cuisine Type"
                             value={restaurantForm.cuisine_type}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, cuisine_type: e.target.value})}
+                            onChange={(e) =>
+                              setRestaurantForm({ ...restaurantForm, cuisine_type: e.target.value })
+                            }
                             required
                           />
                         </div>
@@ -1426,14 +1523,24 @@ const SimpleAdminDashboard: React.FC = () => {
                             placeholder="Delivery Time Min (minutes)"
                             type="number"
                             value={restaurantForm.delivery_time_min || ''}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, delivery_time_min: e.target.value ? parseInt(e.target.value) : 15})}
+                            onChange={(e) =>
+                              setRestaurantForm({
+                                ...restaurantForm,
+                                delivery_time_min: e.target.value ? parseInt(e.target.value) : 15,
+                              })
+                            }
                             required
                           />
                           <Input
                             placeholder="Delivery Time Max (minutes)"
                             type="number"
                             value={restaurantForm.delivery_time_max || ''}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, delivery_time_max: e.target.value ? parseInt(e.target.value) : 45})}
+                            onChange={(e) =>
+                              setRestaurantForm({
+                                ...restaurantForm,
+                                delivery_time_max: e.target.value ? parseInt(e.target.value) : 45,
+                              })
+                            }
                             required
                           />
                         </div>
@@ -1443,14 +1550,24 @@ const SimpleAdminDashboard: React.FC = () => {
                             type="number"
                             step="0.00000001"
                             value={restaurantForm.gps_latitude || ''}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, gps_latitude: e.target.value ? parseFloat(e.target.value) : 0.00000000})}
+                            onChange={(e) =>
+                              setRestaurantForm({
+                                ...restaurantForm,
+                                gps_latitude: e.target.value ? parseFloat(e.target.value) : 0.0,
+                              })
+                            }
                           />
                           <Input
                             placeholder="Longitude"
                             type="number"
                             step="0.00000001"
                             value={restaurantForm.gps_longitude || ''}
-                            onChange={(e) => setRestaurantForm({...restaurantForm, gps_longitude: e.target.value ? parseFloat(e.target.value) : 0.00000000})}
+                            onChange={(e) =>
+                              setRestaurantForm({
+                                ...restaurantForm,
+                                gps_longitude: e.target.value ? parseFloat(e.target.value) : 0.0,
+                              })
+                            }
                           />
                         </div>
                         <div className="flex justify-end space-x-2">
@@ -1486,7 +1603,10 @@ const SimpleAdminDashboard: React.FC = () => {
                               <p>📍 {restaurant.address}</p>
                               <p>📞 {restaurant.contact_number}</p>
                               <p>🍽️ {restaurant.cuisine_type}</p>
-                              <p>⏱️ Delivery: {restaurant.delivery_time_min}-{restaurant.delivery_time_max} min</p>
+                              <p>
+                                ⏱️ Delivery: {restaurant.delivery_time_min}-
+                                {restaurant.delivery_time_max} min
+                              </p>
                               <p>⭐ Rating: {restaurant.rating}/5</p>
                             </div>
                           </div>
@@ -1531,9 +1651,7 @@ const SimpleAdminDashboard: React.FC = () => {
                 {showDishForm && (
                   <Card className="mb-6">
                     <CardHeader>
-                      <CardTitle>
-                        {editingDish ? 'Edit Dish' : 'Add New Dish'}
-                      </CardTitle>
+                      <CardTitle>{editingDish ? 'Edit Dish' : 'Add New Dish'}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {loadingMenuData && editingDish && (
@@ -1556,7 +1674,7 @@ const SimpleAdminDashboard: React.FC = () => {
                               <Input
                                 placeholder="Enter dish name"
                                 value={dishForm.name}
-                                onChange={(e) => setDishForm({...dishForm, name: e.target.value})}
+                                onChange={(e) => setDishForm({ ...dishForm, name: e.target.value })}
                                 required
                               />
                             </div>
@@ -1567,7 +1685,9 @@ const SimpleAdminDashboard: React.FC = () => {
                               <select
                                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                                 value={dishForm.category}
-                                onChange={(e) => setDishForm({...dishForm, category: e.target.value})}
+                                onChange={(e) =>
+                                  setDishForm({ ...dishForm, category: e.target.value })
+                                }
                                 required
                               >
                                 <option value="Traditional">🍽️ Traditional</option>
@@ -1586,7 +1706,9 @@ const SimpleAdminDashboard: React.FC = () => {
                             <Input
                               placeholder="Describe the dish"
                               value={dishForm.description}
-                              onChange={(e) => setDishForm({...dishForm, description: e.target.value})}
+                              onChange={(e) =>
+                                setDishForm({ ...dishForm, description: e.target.value })
+                              }
                               required
                             />
                           </div>
@@ -1597,7 +1719,9 @@ const SimpleAdminDashboard: React.FC = () => {
                             <Input
                               placeholder="https://example.com/dish-image.jpg"
                               value={dishForm.image_url}
-                              onChange={(e) => setDishForm({...dishForm, image_url: e.target.value})}
+                              onChange={(e) =>
+                                setDishForm({ ...dishForm, image_url: e.target.value })
+                              }
                             />
                           </div>
                         </div>
@@ -1605,9 +1729,12 @@ const SimpleAdminDashboard: React.FC = () => {
                         {/* Restaurant & Pricing Management */}
                         <div className="space-y-4">
                           <div className="flex justify-between items-center">
-                            <h4 className="text-sm font-medium text-gray-700">Restaurant & Pricing</h4>
+                            <h4 className="text-sm font-medium text-gray-700">
+                              Restaurant & Pricing
+                            </h4>
                             <div className="text-sm text-gray-600">
-                              {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''} serve{editingDish ? 's' : ''} this dish
+                              {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''} serve
+                              {editingDish ? 's' : ''} this dish
                             </div>
                           </div>
 
@@ -1625,7 +1752,10 @@ const SimpleAdminDashboard: React.FC = () => {
                             >
                               <option value="">➕ Add Restaurant</option>
                               {restaurants
-                                .filter(restaurant => !menuItems.some(item => item.restaurant_id === restaurant.id))
+                                .filter(
+                                  (restaurant) =>
+                                    !menuItems.some((item) => item.restaurant_id === restaurant.id),
+                                )
                                 .map((restaurant) => (
                                   <option key={restaurant.id} value={restaurant.id}>
                                     {restaurant.name} - {restaurant.town}
@@ -1639,7 +1769,9 @@ const SimpleAdminDashboard: React.FC = () => {
                             {menuItems.length === 0 ? (
                               <div className="text-center py-8 text-gray-500">
                                 <p>🏪 No restaurants selected</p>
-                                <p className="text-sm">Use the dropdown above to add restaurants that serve this dish</p>
+                                <p className="text-sm">
+                                  Use the dropdown above to add restaurants that serve this dish
+                                </p>
                               </div>
                             ) : (
                               menuItems.map((menuItem, index) => (
@@ -1664,10 +1796,12 @@ const SimpleAdminDashboard: React.FC = () => {
                                               type="number"
                                               placeholder="500"
                                               value={menuItem.price || ''}
-                                              onChange={(e) => updateMenuItemPrice(
-                                                menuItem.restaurant_id,
-                                                e.target.value ? parseInt(e.target.value) : 0
-                                              )}
+                                              onChange={(e) =>
+                                                updateMenuItemPrice(
+                                                  menuItem.restaurant_id,
+                                                  e.target.value ? parseInt(e.target.value) : 0,
+                                                )
+                                              }
                                               className="h-8 text-sm"
                                             />
                                           </div>
@@ -1678,10 +1812,12 @@ const SimpleAdminDashboard: React.FC = () => {
                                             <input
                                               type="checkbox"
                                               checked={menuItem.availability}
-                                              onChange={(e) => updateMenuItemAvailability(
-                                                menuItem.restaurant_id,
-                                                e.target.checked
-                                              )}
+                                              onChange={(e) =>
+                                                updateMenuItemAvailability(
+                                                  menuItem.restaurant_id,
+                                                  e.target.checked,
+                                                )
+                                              }
                                               className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
                                             />
                                           </div>
@@ -1697,7 +1833,9 @@ const SimpleAdminDashboard: React.FC = () => {
                                       type="button"
                                       variant="outline"
                                       size="sm"
-                                      onClick={() => removeRestaurantFromDish(menuItem.restaurant_id)}
+                                      onClick={() =>
+                                        removeRestaurantFromDish(menuItem.restaurant_id)
+                                      }
                                       className="ml-2 text-red-600 hover:text-red-700 hover:bg-red-50"
                                     >
                                       <Trash2 className="w-4 h-4" />
@@ -1711,7 +1849,8 @@ const SimpleAdminDashboard: React.FC = () => {
                           {editingDish && menuItems.length > 0 && (
                             <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
                               <p className="text-sm text-blue-700">
-                                💡 <strong>Multi-Restaurant Management:</strong> This dish is served by {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''}.
+                                💡 <strong>Multi-Restaurant Management:</strong> This dish is served
+                                by {menuItems.length} restaurant{menuItems.length !== 1 ? 's' : ''}.
                                 You can set different prices and availability for each restaurant.
                               </p>
                             </div>

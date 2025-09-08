@@ -5,14 +5,26 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { 
-  Calendar, 
-  Plus, 
-  Edit, 
-  Trash2, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Calendar,
+  Plus,
+  Edit,
+  Trash2,
   Eye,
   ChefHat,
   DollarSign,
@@ -21,7 +33,7 @@ import {
   CheckCircle,
   Clock,
   TrendingUp,
-  Copy
+  Copy,
 } from 'lucide-react';
 import { DailyMenu, DailyMenuItem, Restaurant, Dish } from '@/types/restaurant';
 import { supabase } from '@/integrations/supabase/client';
@@ -53,7 +65,7 @@ const DynamicMenuManagement: React.FC = () => {
   // =============================================================================
   // STATE MANAGEMENT
   // =============================================================================
-  
+
   const [dailyMenus, setDailyMenus] = useState<DailyMenu[]>([]);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [dishes, setDishes] = useState<Dish[]>([]);
@@ -64,11 +76,11 @@ const DynamicMenuManagement: React.FC = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingMenu, setEditingMenu] = useState<DailyMenu | null>(null);
   const [editingMenuItems, setEditingMenuItems] = useState<DailyMenuItem[]>([]);
-  
+
   const [menuFormData, setMenuFormData] = useState<MenuFormData>({
     restaurant_id: '',
     date: new Date().toISOString().split('T')[0],
-    is_active: true
+    is_active: true,
   });
 
   const { addNotification } = useNotifications();
@@ -81,14 +93,16 @@ const DynamicMenuManagement: React.FC = () => {
     try {
       const { data, error } = await supabase
         .from('daily_menus')
-        .select(`
+        .select(
+          `
           *,
           restaurants(name, town),
           daily_menu_items(
             *,
             dishes(name, category, description)
           )
-        `)
+        `,
+        )
         .gte('date', selectedDate)
         .order('date', { ascending: false });
 
@@ -100,7 +114,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     }
   }, [selectedDate, addNotification]);
@@ -136,7 +150,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -164,7 +178,7 @@ const DynamicMenuManagement: React.FC = () => {
           type: 'error',
           title: 'Menu Exists',
           message: 'A menu already exists for this restaurant on this date',
-          duration: 5000
+          duration: 5000,
         });
         return;
       }
@@ -181,7 +195,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'success',
         title: 'Success',
         message: 'Daily menu created successfully',
-        duration: 4000
+        duration: 4000,
       });
 
       setShowCreateModal(false);
@@ -193,7 +207,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -209,7 +223,7 @@ const DynamicMenuManagement: React.FC = () => {
       const { error } = await supabase
         .from('daily_menus')
         .update({
-          is_active: menuFormData.is_active
+          is_active: menuFormData.is_active,
         })
         .eq('id', editingMenu.id);
 
@@ -225,23 +239,23 @@ const DynamicMenuManagement: React.FC = () => {
               price: item.price,
               availability: item.availability,
               available_quantity: item.available_quantity,
-              special_notes: item.special_notes
+              special_notes: item.special_notes,
             })
             .eq('id', item.id);
 
           if (updateError) throw updateError;
         } else {
           // Create new item
-          const { error: createError } = await supabase
-            .from('daily_menu_items')
-            .insert([{
+          const { error: createError } = await supabase.from('daily_menu_items').insert([
+            {
               daily_menu_id: editingMenu.id,
               dish_id: item.dish_id,
               price: item.price,
               availability: item.availability,
               available_quantity: item.available_quantity,
-              special_notes: item.special_notes
-            }]);
+              special_notes: item.special_notes,
+            },
+          ]);
 
           if (createError) throw createError;
         }
@@ -251,7 +265,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'success',
         title: 'Success',
         message: 'Daily menu updated successfully',
-        duration: 4000
+        duration: 4000,
       });
 
       setShowEditModal(false);
@@ -264,7 +278,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -291,10 +305,7 @@ const DynamicMenuManagement: React.FC = () => {
 
       // Delete menu
       console.log('🗑️ Deleting daily menu:', menuId);
-      const { error } = await supabase
-        .from('daily_menus')
-        .delete()
-        .eq('id', menuId);
+      const { error } = await supabase.from('daily_menus').delete().eq('id', menuId);
 
       if (error) {
         console.error('❌ Delete daily menu error:', error);
@@ -306,7 +317,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'success',
         title: 'Success',
         message: 'Daily menu deleted successfully',
-        duration: 4000
+        duration: 4000,
       });
 
       await fetchDailyMenus();
@@ -317,7 +328,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -335,10 +346,12 @@ const DynamicMenuManagement: React.FC = () => {
 
       const { data: previousMenu, error: fetchError } = await supabase
         .from('daily_menus')
-        .select(`
+        .select(
+          `
           *,
           daily_menu_items(*)
-        `)
+        `,
+        )
         .eq('restaurant_id', restaurantId)
         .eq('date', prevDateStr)
         .single();
@@ -348,7 +361,7 @@ const DynamicMenuManagement: React.FC = () => {
           type: 'error',
           title: 'No Previous Menu',
           message: 'No menu found for the previous day to copy from',
-          duration: 5000
+          duration: 5000,
         });
         return;
       }
@@ -356,11 +369,13 @@ const DynamicMenuManagement: React.FC = () => {
       // Create new menu
       const { data: newMenu, error: menuError } = await supabase
         .from('daily_menus')
-        .insert([{
-          restaurant_id: restaurantId,
-          date: date,
-          is_active: true
-        }])
+        .insert([
+          {
+            restaurant_id: restaurantId,
+            date: date,
+            is_active: true,
+          },
+        ])
         .select()
         .single();
 
@@ -368,18 +383,24 @@ const DynamicMenuManagement: React.FC = () => {
 
       // Copy menu items
       if (previousMenu.daily_menu_items && previousMenu.daily_menu_items.length > 0) {
-        const itemsToInsert = previousMenu.daily_menu_items.map((item: { dish_id: string; price: number; availability: boolean; available_quantity?: number; special_notes?: string }) => ({
-          daily_menu_id: newMenu.id,
-          dish_id: item.dish_id,
-          price: item.price,
-          availability: item.availability,
-          available_quantity: item.available_quantity,
-          special_notes: item.special_notes
-        }));
+        const itemsToInsert = previousMenu.daily_menu_items.map(
+          (item: {
+            dish_id: string;
+            price: number;
+            availability: boolean;
+            available_quantity?: number;
+            special_notes?: string;
+          }) => ({
+            daily_menu_id: newMenu.id,
+            dish_id: item.dish_id,
+            price: item.price,
+            availability: item.availability,
+            available_quantity: item.available_quantity,
+            special_notes: item.special_notes,
+          }),
+        );
 
-        const { error: itemsError } = await supabase
-          .from('daily_menu_items')
-          .insert(itemsToInsert);
+        const { error: itemsError } = await supabase.from('daily_menu_items').insert(itemsToInsert);
 
         if (itemsError) throw itemsError;
       }
@@ -387,8 +408,8 @@ const DynamicMenuManagement: React.FC = () => {
       addNotification({
         type: 'success',
         title: 'Menu Copied',
-        message: 'Previous day\'s menu has been copied successfully',
-        duration: 4000
+        message: "Previous day's menu has been copied successfully",
+        duration: 4000,
       });
 
       await fetchDailyMenus();
@@ -398,7 +419,7 @@ const DynamicMenuManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -413,7 +434,7 @@ const DynamicMenuManagement: React.FC = () => {
     setMenuFormData({
       restaurant_id: '',
       date: new Date().toISOString().split('T')[0],
-      is_active: true
+      is_active: true,
     });
   };
 
@@ -422,32 +443,39 @@ const DynamicMenuManagement: React.FC = () => {
     setMenuFormData({
       restaurant_id: menu.restaurant_id,
       date: menu.date,
-      is_active: menu.is_active
+      is_active: menu.is_active,
     });
     setEditingMenuItems(menu.menu_items || []);
     setShowEditModal(true);
   };
 
   const addMenuItem = () => {
-    setEditingMenuItems(prev => [...prev, {
-      id: '',
-      daily_menu_id: editingMenu?.id || '',
-      dish_id: '',
-      price: 0,
-      availability: true,
-      available_quantity: undefined,
-      special_notes: ''
-    }]);
+    setEditingMenuItems((prev) => [
+      ...prev,
+      {
+        id: '',
+        daily_menu_id: editingMenu?.id || '',
+        dish_id: '',
+        price: 0,
+        availability: true,
+        available_quantity: undefined,
+        special_notes: '',
+      },
+    ]);
   };
 
-  const updateMenuItem = (index: number, field: keyof DailyMenuItem, value: string | number | boolean | undefined) => {
-    setEditingMenuItems(prev => prev.map((item, i) => 
-      i === index ? { ...item, [field]: value } : item
-    ));
+  const updateMenuItem = (
+    index: number,
+    field: keyof DailyMenuItem,
+    value: string | number | boolean | undefined,
+  ) => {
+    setEditingMenuItems((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    );
   };
 
   const removeMenuItem = (index: number) => {
-    setEditingMenuItems(prev => prev.filter((_, i) => i !== index));
+    setEditingMenuItems((prev) => prev.filter((_, i) => i !== index));
   };
 
   const formatCurrency = (amount: number) => {
@@ -459,7 +487,7 @@ const DynamicMenuManagement: React.FC = () => {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
     });
   };
 
@@ -467,7 +495,7 @@ const DynamicMenuManagement: React.FC = () => {
   // FILTER FUNCTIONS
   // =============================================================================
 
-  const filteredMenus = dailyMenus.filter(menu => {
+  const filteredMenus = dailyMenus.filter((menu) => {
     if (selectedRestaurant !== 'all' && menu.restaurant_id !== selectedRestaurant) {
       return false;
     }
@@ -485,7 +513,7 @@ const DynamicMenuManagement: React.FC = () => {
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-lg">{menu.restaurant?.name}</h3>
-              <Badge variant={menu.is_active ? "default" : "secondary"}>
+              <Badge variant={menu.is_active ? 'default' : 'secondary'}>
                 {menu.is_active ? 'Active' : 'Inactive'}
               </Badge>
             </div>
@@ -506,7 +534,10 @@ const DynamicMenuManagement: React.FC = () => {
                 <h4 className="text-sm font-medium">Today's Menu:</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
                   {menu.menu_items.slice(0, 4).map((item, index) => (
-                    <div key={index} className="flex justify-between items-center p-1 bg-gray-50 rounded">
+                    <div
+                      key={index}
+                      className="flex justify-between items-center p-1 bg-gray-50 rounded"
+                    >
                       <span className="truncate">{item.dish?.name}</span>
                       <span className="font-medium text-green-600">
                         {formatCurrency(item.price)}
@@ -545,7 +576,12 @@ const DynamicMenuManagement: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => copyMenuFromPreviousDay(menu.restaurant_id, new Date(new Date(menu.date).getTime() + 86400000).toISOString().split('T')[0])}
+              onClick={() =>
+                copyMenuFromPreviousDay(
+                  menu.restaurant_id,
+                  new Date(new Date(menu.date).getTime() + 86400000).toISOString().split('T')[0],
+                )
+              }
               disabled={loading}
               title="Copy to next day"
               className="disabled:opacity-50 disabled:cursor-not-allowed"
@@ -598,13 +634,15 @@ const DynamicMenuManagement: React.FC = () => {
                 <Label htmlFor="restaurant_id">Restaurant</Label>
                 <Select
                   value={menuFormData.restaurant_id}
-                  onValueChange={(value) => setMenuFormData(prev => ({ ...prev, restaurant_id: value }))}
+                  onValueChange={(value) =>
+                    setMenuFormData((prev) => ({ ...prev, restaurant_id: value }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select restaurant" />
                   </SelectTrigger>
                   <SelectContent>
-                    {restaurants.map(restaurant => (
+                    {restaurants.map((restaurant) => (
                       <SelectItem key={restaurant.id} value={restaurant.id}>
                         {restaurant.name} - {restaurant.town}
                       </SelectItem>
@@ -619,7 +657,7 @@ const DynamicMenuManagement: React.FC = () => {
                   id="date"
                   type="date"
                   value={menuFormData.date}
-                  onChange={(e) => setMenuFormData(prev => ({ ...prev, date: e.target.value }))}
+                  onChange={(e) => setMenuFormData((prev) => ({ ...prev, date: e.target.value }))}
                 />
               </div>
 
@@ -627,7 +665,9 @@ const DynamicMenuManagement: React.FC = () => {
                 <Switch
                   id="is_active"
                   checked={menuFormData.is_active}
-                  onCheckedChange={(checked) => setMenuFormData(prev => ({ ...prev, is_active: checked }))}
+                  onCheckedChange={(checked) =>
+                    setMenuFormData((prev) => ({ ...prev, is_active: checked }))
+                  }
                 />
                 <Label htmlFor="is_active">Menu Active</Label>
               </div>
@@ -635,8 +675,8 @@ const DynamicMenuManagement: React.FC = () => {
               {menuFormData.restaurant_id && (
                 <div className="p-3 bg-blue-50 rounded-lg">
                   <p className="text-sm text-blue-800">
-                    <strong>Tip:</strong> After creating the menu, you can add menu items by editing it. 
-                    You can also copy items from the previous day.
+                    <strong>Tip:</strong> After creating the menu, you can add menu items by editing
+                    it. You can also copy items from the previous day.
                   </p>
                 </div>
               )}
@@ -645,8 +685,8 @@ const DynamicMenuManagement: React.FC = () => {
                 <Button variant="outline" onClick={() => setShowCreateModal(false)}>
                   Cancel
                 </Button>
-                <Button 
-                  onClick={createDailyMenu} 
+                <Button
+                  onClick={createDailyMenu}
                   disabled={loading || !menuFormData.restaurant_id || !menuFormData.date}
                 >
                   {loading ? 'Creating...' : 'Create Menu'}
@@ -679,7 +719,7 @@ const DynamicMenuManagement: React.FC = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Restaurants</SelectItem>
-                  {restaurants.map(restaurant => (
+                  {restaurants.map((restaurant) => (
                     <SelectItem key={restaurant.id} value={restaurant.id}>
                       {restaurant.name}
                     </SelectItem>
@@ -722,7 +762,7 @@ const DynamicMenuManagement: React.FC = () => {
               <CheckCircle className="h-4 w-4 text-green-600" />
               <div>
                 <div className="text-2xl font-bold">
-                  {filteredMenus.filter(m => m.is_active).length}
+                  {filteredMenus.filter((m) => m.is_active).length}
                 </div>
                 <div className="text-sm text-gray-600">Active Menus</div>
               </div>
@@ -758,7 +798,7 @@ const DynamicMenuManagement: React.FC = () => {
               <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">No daily menus found</h3>
               <p className="text-gray-600 mb-4">
-                {restaurants.length === 0 
+                {restaurants.length === 0
                   ? 'No restaurants with dynamic menus found. Enable dynamic menus for restaurants first.'
                   : 'Create daily menus for restaurants with changing dishes.'}
               </p>
@@ -781,7 +821,7 @@ const DynamicMenuManagement: React.FC = () => {
           <DialogHeader>
             <DialogTitle>Edit Daily Menu</DialogTitle>
           </DialogHeader>
-          
+
           {editingMenu && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
@@ -802,7 +842,9 @@ const DynamicMenuManagement: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <Switch
                   checked={menuFormData.is_active}
-                  onCheckedChange={(checked) => setMenuFormData(prev => ({ ...prev, is_active: checked }))}
+                  onCheckedChange={(checked) =>
+                    setMenuFormData((prev) => ({ ...prev, is_active: checked }))
+                  }
                 />
                 <Label>Menu Active</Label>
               </div>
@@ -831,7 +873,7 @@ const DynamicMenuManagement: React.FC = () => {
                                 <SelectValue placeholder="Select dish" />
                               </SelectTrigger>
                               <SelectContent>
-                                {dishes.map(dish => (
+                                {dishes.map((dish) => (
                                   <SelectItem key={dish.id} value={dish.id}>
                                     {dish.name} ({dish.category})
                                   </SelectItem>
@@ -846,7 +888,9 @@ const DynamicMenuManagement: React.FC = () => {
                               type="number"
                               step="0.01"
                               value={item.price}
-                              onChange={(e) => updateMenuItem(index, 'price', parseFloat(e.target.value))}
+                              onChange={(e) =>
+                                updateMenuItem(index, 'price', parseFloat(e.target.value))
+                              }
                               placeholder="0.00"
                             />
                           </div>
@@ -856,7 +900,13 @@ const DynamicMenuManagement: React.FC = () => {
                             <Input
                               type="number"
                               value={item.available_quantity || ''}
-                              onChange={(e) => updateMenuItem(index, 'available_quantity', e.target.value ? parseInt(e.target.value) : undefined)}
+                              onChange={(e) =>
+                                updateMenuItem(
+                                  index,
+                                  'available_quantity',
+                                  e.target.value ? parseInt(e.target.value) : undefined,
+                                )
+                              }
                               placeholder="Optional"
                             />
                           </div>
@@ -865,7 +915,9 @@ const DynamicMenuManagement: React.FC = () => {
                             <div className="flex items-center space-x-2">
                               <Switch
                                 checked={item.availability}
-                                onCheckedChange={(checked) => updateMenuItem(index, 'availability', checked)}
+                                onCheckedChange={(checked) =>
+                                  updateMenuItem(index, 'availability', checked)
+                                }
                               />
                               <Label className="text-sm">Available</Label>
                             </div>

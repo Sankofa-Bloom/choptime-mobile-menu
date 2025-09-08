@@ -8,13 +8,13 @@ console.log('🔧 Netlify Dishes API Debug:', {
   supabaseUrlExists: !!supabaseUrl,
   supabaseKeyExists: !!supabaseKey,
   supabaseUrlStart: supabaseUrl?.substring(0, 20),
-  nodeEnv: process.env.NODE_ENV
+  nodeEnv: process.env.NODE_ENV,
 });
 
 if (!supabaseUrl || !supabaseKey) {
   console.error('❌ Missing Supabase credentials:', {
     url: !!supabaseUrl,
-    key: !!supabaseKey
+    key: !!supabaseKey,
   });
 }
 
@@ -49,16 +49,13 @@ exports.handler = async (event, context) => {
           headers,
           body: JSON.stringify({
             error: 'Server configuration error',
-            details: 'Missing Supabase credentials'
+            details: 'Missing Supabase credentials',
           }),
         };
       }
 
       console.log('🔧 Fetching dishes from Supabase...');
-      const { data: dishes, error } = await supabase
-        .from('dishes')
-        .select('*')
-        .order('name');
+      const { data: dishes, error } = await supabase.from('dishes').select('*').order('name');
 
       if (error) {
         console.error('❌ Supabase error fetching dishes:', error);
@@ -68,7 +65,7 @@ exports.handler = async (event, context) => {
           body: JSON.stringify({
             error: 'Failed to fetch dishes',
             details: error.message,
-            supabaseError: error
+            supabaseError: error,
           }),
         };
       }
@@ -87,7 +84,7 @@ exports.handler = async (event, context) => {
         body: JSON.stringify({
           error: 'Internal server error',
           details: error.message,
-          stack: error.stack
+          stack: error.stack,
         }),
       };
     }

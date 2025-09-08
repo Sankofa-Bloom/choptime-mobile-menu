@@ -12,11 +12,11 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
   // Add restaurant to dish
   const addRestaurantToDish = (restaurantId: string) => {
     // Check if restaurant is already added
-    const exists = menuItems.some(item => item.restaurant_id === restaurantId);
+    const exists = menuItems.some((item) => item.restaurant_id === restaurantId);
     if (exists) return false;
 
     // Find restaurant details
-    const restaurant = restaurants.find(r => r.id === restaurantId);
+    const restaurant = restaurants.find((r) => r.id === restaurantId);
     if (!restaurant) return false;
 
     const newMenuItem: RestaurantMenuItem = {
@@ -26,38 +26,30 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
       restaurant: {
         id: restaurant.id,
         name: restaurant.name,
-        town: restaurant.town
-      }
+        town: restaurant.town,
+      },
     };
 
-    setMenuItems(prev => [...prev, newMenuItem]);
+    setMenuItems((prev) => [...prev, newMenuItem]);
     return true;
   };
 
   // Remove restaurant from dish
   const removeRestaurantFromDish = (restaurantId: string) => {
-    setMenuItems(prev => prev.filter(item => item.restaurant_id !== restaurantId));
+    setMenuItems((prev) => prev.filter((item) => item.restaurant_id !== restaurantId));
   };
 
   // Update menu item price
   const updateMenuItemPrice = (restaurantId: string, price: number) => {
-    setMenuItems(prev =>
-      prev.map(item =>
-        item.restaurant_id === restaurantId
-          ? { ...item, price }
-          : item
-      )
+    setMenuItems((prev) =>
+      prev.map((item) => (item.restaurant_id === restaurantId ? { ...item, price } : item)),
     );
   };
 
   // Update menu item availability
   const updateMenuItemAvailability = (restaurantId: string, availability: boolean) => {
-    setMenuItems(prev =>
-      prev.map(item =>
-        item.restaurant_id === restaurantId
-          ? { ...item, availability }
-          : item
-      )
+    setMenuItems((prev) =>
+      prev.map((item) => (item.restaurant_id === restaurantId ? { ...item, availability } : item)),
     );
   };
 
@@ -67,7 +59,8 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
     try {
       const { data: menuData, error } = await supabase
         .from('restaurant_menus')
-        .select(`
+        .select(
+          `
           id,
           restaurant_id,
           price,
@@ -77,7 +70,8 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
             name,
             town
           )
-        `)
+        `,
+        )
         .eq('dish_id', dishId);
 
       if (error) {
@@ -87,15 +81,17 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
       }
 
       if (menuData && menuData.length > 0) {
-        const formattedMenuItems: RestaurantMenuItem[] = menuData.map(item => ({
+        const formattedMenuItems: RestaurantMenuItem[] = menuData.map((item) => ({
           restaurant_id: item.restaurant_id,
           price: item.price || 0,
           availability: item.availability ?? true,
-          restaurant: item.restaurants ? {
-            id: item.restaurants.id,
-            name: item.restaurants.name,
-            town: item.restaurants.town
-          } : undefined
+          restaurant: item.restaurants
+            ? {
+                id: item.restaurants.id,
+                name: item.restaurants.name,
+                town: item.restaurants.town,
+              }
+            : undefined,
         }));
         setMenuItems(formattedMenuItems);
       } else {
@@ -119,8 +115,8 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
 
   // Get available restaurants (not already added to this dish)
   const getAvailableRestaurants = () => {
-    return restaurants.filter(restaurant =>
-      !menuItems.some(item => item.restaurant_id === restaurant.id)
+    return restaurants.filter(
+      (restaurant) => !menuItems.some((item) => item.restaurant_id === restaurant.id),
     );
   };
 
@@ -130,7 +126,7 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
       return { valid: false, message: 'Please add at least one restaurant that serves this dish' };
     }
 
-    const invalidItems = menuItems.filter(item => item.price <= 0);
+    const invalidItems = menuItems.filter((item) => item.price <= 0);
     if (invalidItems.length > 0) {
       return { valid: false, message: 'All restaurants must have a valid price (greater than 0)' };
     }
@@ -149,6 +145,6 @@ export const useDishManagement = (restaurants: Restaurant[]) => {
     resetMenuItems,
     getAvailableRestaurants,
     validateMenuItems,
-    setMenuItems
+    setMenuItems,
   };
 };

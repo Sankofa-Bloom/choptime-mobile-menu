@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -34,12 +41,12 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
   onShortcutsChange,
   onShortcutsReset,
   showCustomize = false,
-  trigger
+  trigger,
 }) => {
   // =============================================================================
   // STATE MANAGEMENT
   // =============================================================================
-  
+
   const [isOpen, setIsOpen] = useState(false);
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [customShortcuts, setCustomShortcuts] = useState<KeyboardShortcut[]>(shortcuts);
@@ -55,10 +62,10 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
    */
   const groupShortcuts = (shortcuts: KeyboardShortcut[]): ShortcutGroup[] => {
     const groups: { [key: string]: KeyboardShortcut[] } = {};
-    
-    shortcuts.forEach(shortcut => {
+
+    shortcuts.forEach((shortcut) => {
       let category = 'General';
-      
+
       if (shortcut.key === 'f' && shortcut.ctrl) category = 'Navigation';
       else if (shortcut.key === 'n' && shortcut.ctrl) category = 'Actions';
       else if (shortcut.key === 's' && shortcut.ctrl) category = 'Actions';
@@ -67,16 +74,16 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
       else if (shortcut.key === 'r') category = 'Data';
       else if (shortcut.key === 'h') category = 'Navigation';
       else if (shortcut.key === 'Escape') category = 'Navigation';
-      
+
       if (!groups[category]) {
         groups[category] = [];
       }
       groups[category].push(shortcut);
     });
-    
+
     return Object.entries(groups).map(([name, shortcuts]) => ({
       name,
-      shortcuts
+      shortcuts,
     }));
   };
 
@@ -120,7 +127,7 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
       shift: shortcut.shift,
       alt: shortcut.alt,
       meta: shortcut.meta,
-      description: shortcut.description
+      description: shortcut.description,
     });
   };
 
@@ -129,17 +136,15 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
    */
   const handleShortcutSave = () => {
     if (!editingShortcut || !newShortcut.key || !newShortcut.description) return;
-    
-    const updatedShortcuts = customShortcuts.map(s =>
-      getShortcutKey(s) === getShortcutKey(editingShortcut!)
-        ? { ...s, ...newShortcut }
-        : s
+
+    const updatedShortcuts = customShortcuts.map((s) =>
+      getShortcutKey(s) === getShortcutKey(editingShortcut!) ? { ...s, ...newShortcut } : s,
     );
-    
+
     setCustomShortcuts(updatedShortcuts);
     setEditingShortcut(null);
     setNewShortcut({});
-    
+
     onShortcutsChange?.(updatedShortcuts);
   };
 
@@ -147,7 +152,7 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
    * Handle shortcut delete
    */
   const handleShortcutDelete = (shortcutKey: string) => {
-    const updatedShortcuts = customShortcuts.filter(s => getShortcutKey(s) !== shortcutKey);
+    const updatedShortcuts = customShortcuts.filter((s) => getShortcutKey(s) !== shortcutKey);
     setCustomShortcuts(updatedShortcuts);
     onShortcutsChange?.(updatedShortcuts);
   };
@@ -188,16 +193,20 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
    * Render shortcut item
    */
   const renderShortcutItem = (shortcut: KeyboardShortcut, isCustomizing: boolean = false) => {
-    const isEditing = editingShortcut && getShortcutKey(editingShortcut) === getShortcutKey(shortcut);
-    
+    const isEditing =
+      editingShortcut && getShortcutKey(editingShortcut) === getShortcutKey(shortcut);
+
     if (isEditing) {
       return (
-        <div key={getShortcutKey(shortcut)} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
+        <div
+          key={getShortcutKey(shortcut)}
+          className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border"
+        >
           <div className="flex-1 space-y-2">
             <Input
               placeholder="Key (e.g., n, f, Delete)"
               value={newShortcut.key || ''}
-              onChange={(e) => setNewShortcut(prev => ({ ...prev, key: e.target.value }))}
+              onChange={(e) => setNewShortcut((prev) => ({ ...prev, key: e.target.value }))}
               className="w-24"
             />
             <div className="flex items-center gap-2">
@@ -207,7 +216,9 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
                   <input
                     type="checkbox"
                     checked={newShortcut.ctrl || false}
-                    onChange={(e) => setNewShortcut(prev => ({ ...prev, ctrl: e.target.checked }))}
+                    onChange={(e) =>
+                      setNewShortcut((prev) => ({ ...prev, ctrl: e.target.checked }))
+                    }
                     className="mr-1"
                   />
                   Ctrl
@@ -216,7 +227,9 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
                   <input
                     type="checkbox"
                     checked={newShortcut.shift || false}
-                    onChange={(e) => setNewShortcut(prev => ({ ...prev, shift: e.target.checked }))}
+                    onChange={(e) =>
+                      setNewShortcut((prev) => ({ ...prev, shift: e.target.checked }))
+                    }
                     className="mr-1"
                   />
                   Shift
@@ -225,7 +238,7 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
                   <input
                     type="checkbox"
                     checked={newShortcut.alt || false}
-                    onChange={(e) => setNewShortcut(prev => ({ ...prev, alt: e.target.checked }))}
+                    onChange={(e) => setNewShortcut((prev) => ({ ...prev, alt: e.target.checked }))}
                     className="mr-1"
                   />
                   Alt
@@ -235,41 +248,36 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
             <Input
               placeholder="Description"
               value={newShortcut.description || ''}
-              onChange={(e) => setNewShortcut(prev => ({ ...prev, description: e.target.value }))}
+              onChange={(e) => setNewShortcut((prev) => ({ ...prev, description: e.target.value }))}
             />
           </div>
           <div className="flex gap-2">
             <Button size="sm" onClick={handleShortcutSave}>
               <Save className="h-4 w-4" />
             </Button>
-            <Button 
-              size="sm" 
-              variant="outline" 
-              onClick={() => setEditingShortcut(null)}
-            >
+            <Button size="sm" variant="outline" onClick={() => setEditingShortcut(null)}>
               <X className="h-4 w-4" />
             </Button>
           </div>
         </div>
       );
     }
-    
+
     return (
-      <div key={getShortcutKey(shortcut)} className="flex items-center justify-between p-3 bg-white rounded-lg border hover:bg-gray-50">
+      <div
+        key={getShortcutKey(shortcut)}
+        className="flex items-center justify-between p-3 bg-white rounded-lg border hover:bg-gray-50"
+      >
         <div className="flex items-center gap-4">
           <Badge variant="outline" className="font-mono text-sm">
             {getShortcutDisplay(shortcut)}
           </Badge>
           <span className="text-sm text-gray-700">{shortcut.description}</span>
         </div>
-        
+
         {isCustomizing && (
           <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handleShortcutEdit(shortcut)}
-            >
+            <Button size="sm" variant="outline" onClick={() => handleShortcutEdit(shortcut)}>
               Edit
             </Button>
             <Button
@@ -291,14 +299,10 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
    */
   const renderShortcutGroup = (group: ShortcutGroup, key: string) => (
     <div key={key} className="space-y-3">
-      <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">
-        {group.name}
-      </h3>
+      <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">{group.name}</h3>
       <div className="space-y-2">
-        {group.shortcuts.map(shortcut => (
-          <div key={getShortcutKey(shortcut)}>
-            {renderShortcutItem(shortcut, isCustomizing)}
-          </div>
+        {group.shortcuts.map((shortcut) => (
+          <div key={getShortcutKey(shortcut)}>{renderShortcutItem(shortcut, isCustomizing)}</div>
         ))}
       </div>
     </div>
@@ -320,7 +324,7 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
           </Button>
         )}
       </DialogTrigger>
-      
+
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
@@ -334,7 +338,7 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
             View and customize keyboard shortcuts for efficient navigation and actions.
           </DialogDescription>
         </DialogHeader>
-        
+
         <div className="space-y-6">
           {/* Customization Controls */}
           {showCustomize && (
@@ -348,14 +352,12 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
                   />
                   <Label htmlFor="customize-mode">Customize Mode</Label>
                 </div>
-                
+
                 {isCustomizing && (
-                  <span className="text-sm text-gray-600">
-                    Click shortcuts to edit them
-                  </span>
+                  <span className="text-sm text-gray-600">Click shortcuts to edit them</span>
                 )}
               </div>
-              
+
               {isCustomizing && (
                 <div className="flex gap-2">
                   <Button
@@ -367,33 +369,23 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
                     <RotateCcw className="h-4 w-4" />
                     Reset
                   </Button>
-                  <Button
-                    size="sm"
-                    onClick={handleSaveAll}
-                    className="flex items-center gap-2"
-                  >
+                  <Button size="sm" onClick={handleSaveAll} className="flex items-center gap-2">
                     <Save className="h-4 w-4" />
                     Save All
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleCancelCustomization}
-                  >
+                  <Button variant="outline" size="sm" onClick={handleCancelCustomization}>
                     Cancel
                   </Button>
                 </div>
               )}
             </div>
           )}
-          
+
           {/* Shortcuts List */}
           <div className="space-y-6">
-            {groupedShortcuts.map(group =>
-              renderShortcutGroup(group, group.name)
-            )}
+            {groupedShortcuts.map((group) => renderShortcutGroup(group, group.name))}
           </div>
-          
+
           {/* Help Text */}
           <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
             <h4 className="font-medium text-blue-900 mb-2">💡 Tips</h4>
@@ -411,4 +403,4 @@ const KeyboardShortcutsHelp: React.FC<KeyboardShortcutsHelpProps> = ({
   );
 };
 
-export default KeyboardShortcutsHelp; 
+export default KeyboardShortcutsHelp;

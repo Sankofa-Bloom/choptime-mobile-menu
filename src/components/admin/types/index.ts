@@ -67,7 +67,14 @@ export interface Order {
   quantity: number;
   price: number;
   total_amount: number;
-  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  status:
+    | 'pending'
+    | 'confirmed'
+    | 'preparing'
+    | 'ready'
+    | 'out_for_delivery'
+    | 'delivered'
+    | 'cancelled';
   payment_status: string;
   payment_method?: string;
   payment_reference?: string;
@@ -144,7 +151,7 @@ export const ORDER_STATUSES = [
   'ready',
   'out_for_delivery',
   'delivered',
-  'cancelled'
+  'cancelled',
 ] as const;
 
 export const DISH_CATEGORIES = [
@@ -153,8 +160,8 @@ export const DISH_CATEGORIES = [
   { value: 'Rice', label: '🍚 Rice', emoji: '🍚' },
   { value: 'Grilled', label: '🔥 Grilled', emoji: '🔥' },
   { value: 'Snacks', label: '🍿 Snacks', emoji: '🍿' },
-  { value: 'Drinks', label: '🥤 Drinks', emoji: '🥤' }
+  { value: 'Drinks', label: '🥤 Drinks', emoji: '🥤' },
 ] as const;
 
-export type OrderStatus = typeof ORDER_STATUSES[number];
-export type DishCategory = typeof DISH_CATEGORIES[number]['value'];
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type DishCategory = (typeof DISH_CATEGORIES)[number]['value'];

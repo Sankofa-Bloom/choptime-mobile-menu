@@ -49,7 +49,8 @@ class NotificationService {
     } catch (error) {
       console.error('Failed to load notification config:', error);
       // Fallback to a dummy key for development
-      this.vapidPublicKey = 'BKxQzAgO8Q8G3L3Z3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3';
+      this.vapidPublicKey =
+        'BKxQzAgO8Q8G3L3Z3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3J3';
     }
   }
 
@@ -212,15 +213,15 @@ class NotificationService {
 
       const subscription = await this.serviceWorkerRegistration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: this.urlBase64ToUint8Array(this.vapidPublicKey)
+        applicationServerKey: this.urlBase64ToUint8Array(this.vapidPublicKey),
       });
 
       const subscriptionData: PushSubscriptionData = {
         endpoint: subscription.endpoint,
         keys: {
           p256dh: this.arrayBufferToBase64(subscription.getKey('p256dh')!),
-          auth: this.arrayBufferToBase64(subscription.getKey('auth')!)
-        }
+          auth: this.arrayBufferToBase64(subscription.getKey('auth')!),
+        },
       };
 
       console.log('Push subscription created:', subscriptionData);
@@ -235,7 +236,9 @@ class NotificationService {
       // Provide more specific error messages
       if (error instanceof Error) {
         if (error.message.includes('no active Service Worker')) {
-          console.error('❌ Service worker is not active. Try refreshing the page or checking service worker registration.');
+          console.error(
+            '❌ Service worker is not active. Try refreshing the page or checking service worker registration.',
+          );
         } else if (error.message.includes('permission')) {
           console.error('❌ Notification permission not granted.');
         } else if (error.message.includes('VAPID')) {
@@ -261,13 +264,15 @@ class NotificationService {
         },
         body: JSON.stringify({
           subscription,
-          userId: localStorage.getItem('user_id') || 'anonymous'
-        })
+          userId: localStorage.getItem('user_id') || 'anonymous',
+        }),
       });
 
       if (response.status === 404) {
         // Backend endpoint not implemented yet
-        console.warn('Push notification backend not implemented yet, subscription stored locally only');
+        console.warn(
+          'Push notification backend not implemented yet, subscription stored locally only',
+        );
         return;
       }
 
@@ -322,7 +327,7 @@ class NotificationService {
       data: payload.data,
       actions: payload.actions,
       requireInteraction: false,
-      silent: false
+      silent: false,
     };
 
     await this.serviceWorkerRegistration.showNotification(payload.title, options);
@@ -331,22 +336,28 @@ class NotificationService {
   /**
    * Send order status update notification
    */
-  async notifyOrderStatusUpdate(orderId: string, status: string, restaurantName: string): Promise<void> {
+  async notifyOrderStatusUpdate(
+    orderId: string,
+    status: string,
+    restaurantName: string,
+  ): Promise<void> {
     const statusMessages = {
       confirmed: 'Your order has been confirmed and is being prepared!',
       preparing: 'Your order is now being prepared!',
       ready: 'Your order is ready for delivery!',
       out_for_delivery: 'Your order is out for delivery!',
-      delivered: 'Your order has been delivered successfully!'
+      delivered: 'Your order has been delivered successfully!',
     };
 
-    const message = statusMessages[status as keyof typeof statusMessages] || `Your order status has been updated to: ${status}`;
+    const message =
+      statusMessages[status as keyof typeof statusMessages] ||
+      `Your order status has been updated to: ${status}`;
 
     await this.showNotification({
       title: 'Order Update',
       body: `${message}\nRestaurant: ${restaurantName}`,
       tag: `order-${orderId}`,
-      data: { orderId, status, type: 'order_update' }
+      data: { orderId, status, type: 'order_update' },
     });
   }
 
@@ -358,7 +369,7 @@ class NotificationService {
       title,
       body: message,
       tag: 'promotion',
-      data: { type: 'promotion' }
+      data: { type: 'promotion' },
     });
   }
 
@@ -366,11 +377,7 @@ class NotificationService {
    * Check if push notifications are supported and enabled
    */
   isSupported(): boolean {
-    return (
-      'serviceWorker' in navigator &&
-      'Notification' in window &&
-      'PushManager' in window
-    );
+    return 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window;
   }
 
   /**
@@ -387,10 +394,8 @@ class NotificationService {
 
   // Utility methods
   private urlBase64ToUint8Array(base64String: string): Uint8Array {
-    const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding)
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
 
     const rawData = window.atob(base64);
     const outputArray = new Uint8Array(rawData.length);

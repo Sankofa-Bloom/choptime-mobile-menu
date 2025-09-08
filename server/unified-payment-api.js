@@ -41,15 +41,15 @@ const corsOptions = {
       // Production origins
       'https://choptym.com',
       'https://www.choptym.com',
-      'https://choptym.netlify.app'
+      'https://choptym.netlify.app',
     ];
 
     // Parse CORS_ORIGIN environment variable (comma-separated)
     let envOrigins = [];
     if (process.env.CORS_ORIGIN) {
       envOrigins = process.env.CORS_ORIGIN.split(',')
-        .map(url => url.trim())
-        .filter(url => url.length > 0);
+        .map((url) => url.trim())
+        .filter((url) => url.length > 0);
     }
 
     // Combine all allowed origins
@@ -66,31 +66,39 @@ const corsOptions = {
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-  optionsSuccessStatus: 200 // For legacy browser support
+  optionsSuccessStatus: 200, // For legacy browser support
 };
 
 app.use(cors(corsOptions));
 
 // Middleware
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: "cross-origin" }, // Fix CORS issues with helmet
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      baseUri: ["'self'"],
-      fontSrc: ["'self'", "https:", "data:"],
-      formAction: ["'self'"],
-      frameAncestors: ["'self'"],
-      imgSrc: ["'self'", "data:", "https:", "http:"], // Allow HTTP for development Supabase
-      connectSrc: ["'self'", "https://*.supabase.co", "https://api.fapshi.com", "https://api.campay.net", "https://api.mapbox.com"],
-      objectSrc: ["'none'"],
-      scriptSrc: ["'self'"],
-      scriptSrcAttr: ["'none'"],
-      styleSrc: ["'self'", "https:", "'unsafe-inline'"],
-      upgradeInsecureRequests: [],
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' }, // Fix CORS issues with helmet
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        baseUri: ["'self'"],
+        fontSrc: ["'self'", 'https:', 'data:'],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'https:', 'http:'], // Allow HTTP for development Supabase
+        connectSrc: [
+          "'self'",
+          'https://*.supabase.co',
+          'https://api.fapshi.com',
+          'https://api.campay.net',
+          'https://api.mapbox.com',
+        ],
+        objectSrc: ["'none'"],
+        scriptSrc: ["'self'"],
+        scriptSrcAttr: ["'none'"],
+        styleSrc: ["'self'", 'https:', "'unsafe-inline'"],
+        upgradeInsecureRequests: [],
+      },
     },
-  }
-}));
+  }),
+);
 app.use(compression()); // Compress responses
 app.use(morgan('combined')); // Logging
 app.use(express.json({ limit: '10mb' })); // Parse JSON bodies
@@ -101,7 +109,7 @@ app.get('/health', (req, res) => {
   res.json({
     status: 'OK',
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
   });
 });
 
@@ -110,7 +118,7 @@ app.get('/api/hello', (req, res) => {
   res.json({
     message: 'Hello from ChopTym API Server!',
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
   });
 });
 
@@ -118,20 +126,21 @@ app.get('/api/hello', (req, res) => {
 app.get('/api/ping', (req, res) => {
   res.json({
     status: 'pong',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
 // Config endpoint for frontend configuration
 app.get('/api/config', (req, res) => {
   res.json({
-    apiBaseUrl: process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : req.get('origin'),
+    apiBaseUrl:
+      process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : req.get('origin'),
     environment: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString(),
     cors: {
       allowedOrigins: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : [],
-      currentOrigin: req.get('origin')
-    }
+      currentOrigin: req.get('origin'),
+    },
   });
 });
 
@@ -143,7 +152,7 @@ app.use('*', (req, res) => {
   res.status(404).json({
     error: 'Endpoint not found',
     path: req.originalUrl,
-    method: req.method
+    method: req.method,
   });
 });
 
@@ -152,7 +161,7 @@ app.use((error, req, res, next) => {
   console.error('Global error handler:', error);
   res.status(500).json({
     error: 'Internal server error',
-    message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+    message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong',
   });
 });
 

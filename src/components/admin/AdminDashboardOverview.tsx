@@ -13,7 +13,7 @@ import {
   Settings,
   Zap,
   AlertCircle,
-  Star
+  Star,
 } from 'lucide-react';
 
 interface AdminDashboardOverviewProps {
@@ -32,13 +32,13 @@ interface AdminDashboardOverviewProps {
 const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
   stats,
   onNavigateToSection,
-  error
+  error,
 }) => {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'XAF',
-      minimumFractionDigits: 0
+      minimumFractionDigits: 0,
     }).format(amount);
   };
 
@@ -89,7 +89,9 @@ const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
               </div>
             </CardHeader>
             <CardContent className="pt-0">
-              <div className="text-3xl font-bold text-green-800">{formatCurrency(stats.total_revenue || 0)}</div>
+              <div className="text-3xl font-bold text-green-800">
+                {formatCurrency(stats.total_revenue || 0)}
+              </div>
               <p className="text-xs text-green-600 mt-1">All time revenue</p>
             </CardContent>
           </Card>
@@ -115,7 +117,9 @@ const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
               </div>
             </CardHeader>
             <CardContent className="pt-0">
-              <div className="text-3xl font-bold text-orange-800">{formatCurrency(stats.avg_order_value || 0)}</div>
+              <div className="text-3xl font-bold text-orange-800">
+                {formatCurrency(stats.avg_order_value || 0)}
+              </div>
               <p className="text-xs text-orange-600 mt-1">Per order average</p>
             </CardContent>
           </Card>

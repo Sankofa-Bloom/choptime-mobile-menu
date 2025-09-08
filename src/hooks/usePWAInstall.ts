@@ -22,13 +22,13 @@ export const usePWAInstall = () => {
         setIsInstalled(true);
         return true;
       }
-      
+
       // Check if running in webview (installed on iOS)
       if ((window.navigator as { standalone?: boolean }).standalone === true) {
         setIsInstalled(true);
         return true;
       }
-      
+
       return false;
     };
 
@@ -41,9 +41,9 @@ export const usePWAInstall = () => {
     const hasBeenDismissed = localStorage.getItem('pwa-prompt-dismissed');
     const dismissedTime = hasBeenDismissed ? parseInt(hasBeenDismissed, 10) : 0;
     const oneDayInMs = 24 * 60 * 60 * 1000;
-    
+
     // Show prompt again after 24 hours if previously dismissed
-    const shouldShow = !hasBeenDismissed || (Date.now() - dismissedTime > oneDayInMs);
+    const shouldShow = !hasBeenDismissed || Date.now() - dismissedTime > oneDayInMs;
 
     const handleBeforeInstallPrompt = (e: Event) => {
       const event = e as BeforeInstallPromptEvent;
@@ -51,7 +51,7 @@ export const usePWAInstall = () => {
       e.preventDefault();
       // Stash the event so it can be triggered later
       setDeferredPrompt(event);
-      
+
       // Show our custom install prompt if conditions are met
       if (shouldShow) {
         setShowInstallPrompt(true);
@@ -69,7 +69,7 @@ export const usePWAInstall = () => {
 
     // Listen for the beforeinstallprompt event
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    
+
     // Listen for the appinstalled event
     window.addEventListener('appinstalled', handleAppInstalled);
 
@@ -88,16 +88,16 @@ export const usePWAInstall = () => {
     try {
       // Show the install prompt
       await deferredPrompt.prompt();
-      
+
       // Wait for the user to respond to the prompt
       const { outcome } = await deferredPrompt.userChoice;
-      
+
       console.log(`User response to the install prompt: ${outcome}`);
-      
+
       if (outcome === 'accepted') {
         setIsInstalled(true);
       }
-      
+
       // Clear the prompt
       setDeferredPrompt(null);
       setShowInstallPrompt(false);
@@ -117,6 +117,6 @@ export const usePWAInstall = () => {
     isInstalled,
     installPWA,
     dismissPrompt,
-    canInstall: !!deferredPrompt
+    canInstall: !!deferredPrompt,
   };
 };

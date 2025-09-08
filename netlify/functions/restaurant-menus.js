@@ -27,10 +27,8 @@ exports.handler = async (event, context) => {
     try {
       const queryParams = event.queryStringParameters || {};
       const { town, restaurant_id } = queryParams;
-      
-      let query = supabase
-        .from('restaurant_menus')
-        .select(`
+
+      let query = supabase.from('restaurant_menus').select(`
           *,
           restaurant:restaurants(*),
           dish:dishes(*)
@@ -52,7 +50,7 @@ exports.handler = async (event, context) => {
           headers,
           body: JSON.stringify({
             error: 'Failed to fetch restaurant menus',
-            details: error.message
+            details: error.message,
           }),
         };
       }
@@ -69,7 +67,7 @@ exports.handler = async (event, context) => {
         headers,
         body: JSON.stringify({
           error: 'Internal server error',
-          details: error.message
+          details: error.message,
         }),
       };
     }

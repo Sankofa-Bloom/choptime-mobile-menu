@@ -5,27 +5,39 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  MapPin, 
-  Clock, 
-  Star, 
-  Phone, 
-  Mail, 
-  Globe, 
-  Users, 
-  Plus, 
-  Edit, 
-  Trash2, 
+import {
+  MapPin,
+  Clock,
+  Star,
+  Phone,
+  Mail,
+  Globe,
+  Users,
+  Plus,
+  Edit,
+  Trash2,
   Eye,
   Navigation,
   Calendar,
   ChefHat,
   TrendingUp,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { Restaurant } from '@/types/restaurant';
 import { RestaurantFormData } from '@/types/admin';
@@ -62,7 +74,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
   // =============================================================================
   // STATE MANAGEMENT
   // =============================================================================
-  
+
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -70,7 +82,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
-  
+
   const [formData, setFormData] = useState<RestaurantFormData>({
     name: '',
     town: '',
@@ -79,7 +91,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
     delivery_time_min: 30,
     delivery_time_max: 60,
     has_dynamic_menu: false,
-    is_open_24_7: false
+    is_open_24_7: false,
   });
 
   const { addNotification } = useNotifications();
@@ -101,7 +113,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
       console.log('📊 Fetch restaurants result:', {
         count: data?.length || 0,
         totalCount: count,
-        error: error?.message || null
+        error: error?.message || null,
       });
 
       if (error) throw error;
@@ -115,7 +127,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -141,7 +153,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         type: 'success',
         title: 'Success',
         message: 'Restaurant created successfully',
-        duration: 4000
+        duration: 4000,
       });
 
       setShowAddModal(false);
@@ -153,7 +165,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -176,7 +188,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         type: 'success',
         title: 'Success',
         message: 'Restaurant updated successfully',
-        duration: 4000
+        duration: 4000,
       });
 
       setShowEditModal(false);
@@ -189,7 +201,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -247,7 +259,10 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
 
       // First, check if we're authenticated
       const { data: authData } = await supabase.auth.getSession();
-      console.log('🔐 Authentication status:', authData.session ? 'Authenticated' : 'Not authenticated');
+      console.log(
+        '🔐 Authentication status:',
+        authData.session ? 'Authenticated' : 'Not authenticated',
+      );
 
       if (authData.session?.user) {
         console.log('👤 Authenticated as:', authData.session.user.email);
@@ -260,7 +275,9 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
 
         if (refreshError) {
           console.error('❌ Failed to refresh session:', refreshError);
-          throw new Error('Authentication required for restaurant deletion. Please refresh the page and try again.');
+          throw new Error(
+            'Authentication required for restaurant deletion. Please refresh the page and try again.',
+          );
         }
 
         if (refreshData.session?.user) {
@@ -281,7 +298,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         count: deleteResult.count,
         data: deleteResult.data,
         status: deleteResult.status,
-        statusText: deleteResult.statusText
+        statusText: deleteResult.statusText,
       });
 
       const { error, count } = deleteResult;
@@ -291,7 +308,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
           message: error.message,
           details: error.details,
           hint: error.hint,
-          code: error.code
+          code: error.code,
         });
         throw error;
       }
@@ -303,7 +320,9 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         console.error('   - User not authenticated');
         console.error('   - User not in admin_users table');
         console.error('   - RLS policy blocking the operation');
-        throw new Error('Restaurant deletion blocked by security policy (RLS). Check authentication and admin permissions.');
+        throw new Error(
+          'Restaurant deletion blocked by security policy (RLS). Check authentication and admin permissions.',
+        );
       }
 
       // Verify the deletion was successful
@@ -325,19 +344,18 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         type: 'success',
         title: 'Success',
         message: 'Restaurant deleted successfully',
-        duration: 4000
+        duration: 4000,
       });
 
       await fetchRestaurants();
 
       // Final verification - check if restaurant is gone from local state
-      const stillExists = restaurants.some(r => r.id === id);
+      const stillExists = restaurants.some((r) => r.id === id);
       if (stillExists) {
         console.error('⚠️ WARNING: Restaurant still exists in local state after refresh!');
       } else {
         console.log('✅ Restaurant successfully removed from UI');
       }
-
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to delete restaurant';
       console.error('💥 Delete restaurant failed:', errorMessage);
@@ -345,7 +363,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -365,7 +383,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
       delivery_time_min: 30,
       delivery_time_max: 60,
       has_dynamic_menu: false,
-      is_open_24_7: false
+      is_open_24_7: false,
     });
   };
 
@@ -402,7 +420,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
       saturday_close: restaurant.saturday_close,
       sunday_open: restaurant.sunday_open,
       sunday_close: restaurant.sunday_close,
-      is_open_24_7: restaurant.is_open_24_7 ?? false
+      is_open_24_7: restaurant.is_open_24_7 ?? false,
     });
     setShowEditModal(true);
   };
@@ -411,16 +429,16 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setFormData(prev => ({
+          setFormData((prev) => ({
             ...prev,
             gps_latitude: position.coords.latitude,
-            gps_longitude: position.coords.longitude
+            gps_longitude: position.coords.longitude,
           }));
           addNotification({
             type: 'success',
             title: 'Location Captured',
             message: 'GPS coordinates have been added',
-            duration: 3000
+            duration: 3000,
           });
         },
         (error) => {
@@ -428,25 +446,25 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             type: 'error',
             title: 'Location Error',
             message: 'Failed to get current location',
-            duration: 4000
+            duration: 4000,
           });
-        }
+        },
       );
     } else {
       addNotification({
         type: 'error',
         title: 'Not Supported',
         message: 'Geolocation is not supported by this browser',
-        duration: 4000
+        duration: 4000,
       });
     }
   };
 
   const formatOperatingHours = (restaurant: Restaurant) => {
     if (restaurant.is_open_24_7) return '24/7';
-    
+
     const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-    const openDays = days.filter(day => {
+    const openDays = days.filter((day) => {
       const openKey = `${day}_open` as keyof Restaurant;
       const closeKey = `${day}_close` as keyof Restaurant;
       return restaurant[openKey] && restaurant[closeKey];
@@ -483,7 +501,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Input
               id="name"
               value={formData.name}
-              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
               placeholder="Enter restaurant name"
               required
             />
@@ -493,7 +511,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Input
               id="town"
               value={formData.town}
-              onChange={(e) => setFormData(prev => ({ ...prev, town: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, town: e.target.value }))}
               placeholder="Enter town"
               required
             />
@@ -506,7 +524,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Input
               id="contact_number"
               value={formData.contact_number}
-              onChange={(e) => setFormData(prev => ({ ...prev, contact_number: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, contact_number: e.target.value }))}
               placeholder="e.g., +233123456789"
               required
             />
@@ -515,7 +533,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Label htmlFor="cuisine_type">Cuisine Type</Label>
             <Select
               value={formData.cuisine_type || ''}
-              onValueChange={(value) => setFormData(prev => ({ ...prev, cuisine_type: value }))}
+              onValueChange={(value) => setFormData((prev) => ({ ...prev, cuisine_type: value }))}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select cuisine type" />
@@ -539,7 +557,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
           <Textarea
             id="description"
             value={formData.description || ''}
-            onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
             placeholder="Brief description of the restaurant..."
             rows={3}
           />
@@ -551,7 +569,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Input
               id="image_url"
               value={formData.image_url || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, image_url: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, image_url: e.target.value }))}
               placeholder="https://example.com/image.jpg"
             />
           </div>
@@ -560,7 +578,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Input
               id="logo_url"
               value={formData.logo_url || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, logo_url: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, logo_url: e.target.value }))}
               placeholder="https://example.com/logo.jpg"
             />
           </div>
@@ -573,7 +591,9 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
               id="delivery_time_min"
               type="number"
               value={formData.delivery_time_min}
-              onChange={(e) => setFormData(prev => ({ ...prev, delivery_time_min: parseInt(e.target.value) }))}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, delivery_time_min: parseInt(e.target.value) }))
+              }
               min="5"
               max="120"
             />
@@ -584,7 +604,9 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
               id="delivery_time_max"
               type="number"
               value={formData.delivery_time_max}
-              onChange={(e) => setFormData(prev => ({ ...prev, delivery_time_max: parseInt(e.target.value) }))}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, delivery_time_max: parseInt(e.target.value) }))
+              }
               min="10"
               max="180"
             />
@@ -598,7 +620,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
           <Textarea
             id="address"
             value={formData.address || ''}
-            onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
             placeholder="Enter full address..."
             rows={3}
           />
@@ -612,7 +634,9 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
               type="number"
               step="any"
               value={formData.gps_latitude || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, gps_latitude: parseFloat(e.target.value) }))}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, gps_latitude: parseFloat(e.target.value) }))
+              }
               placeholder="e.g., 5.6037"
             />
           </div>
@@ -623,7 +647,9 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
               type="number"
               step="any"
               value={formData.gps_longitude || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, gps_longitude: parseFloat(e.target.value) }))}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, gps_longitude: parseFloat(e.target.value) }))
+              }
               placeholder="e.g., -0.1870"
             />
           </div>
@@ -642,7 +668,8 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
         {formData.gps_latitude && formData.gps_longitude && (
           <div className="p-3 bg-green-50 rounded-lg">
             <p className="text-sm text-green-800">
-              <strong>Location:</strong> {formData.gps_latitude.toFixed(6)}, {formData.gps_longitude.toFixed(6)}
+              <strong>Location:</strong> {formData.gps_latitude.toFixed(6)},{' '}
+              {formData.gps_longitude.toFixed(6)}
             </p>
             <p className="text-xs text-green-600 mt-1">
               This will be used for accurate delivery fee calculation and map integration.
@@ -656,45 +683,54 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
           <Switch
             id="is_open_24_7"
             checked={formData.is_open_24_7}
-            onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_open_24_7: checked }))}
+            onCheckedChange={(checked) =>
+              setFormData((prev) => ({ ...prev, is_open_24_7: checked }))
+            }
           />
           <Label htmlFor="is_open_24_7">Open 24/7</Label>
         </div>
 
         {!formData.is_open_24_7 && (
           <div className="space-y-4">
-            {[
-              'Monday', 'Tuesday', 'Wednesday', 'Thursday', 
-              'Friday', 'Saturday', 'Sunday'
-            ].map((day) => {
-              const dayKey = day.toLowerCase();
-              const openKey = `${dayKey}_open` as keyof RestaurantFormData;
-              const closeKey = `${dayKey}_close` as keyof RestaurantFormData;
-              
-              return (
-                <div key={day} className="grid grid-cols-3 gap-4 items-center">
-                  <Label className="font-medium">{day}</Label>
-                  <div>
-                    <Label htmlFor={`${dayKey}_open`} className="text-sm">Open</Label>
-                    <Input
-                      id={`${dayKey}_open`}
-                      type="time"
-                      value={formData[openKey] as string || ''}
-                      onChange={(e) => setFormData(prev => ({ ...prev, [openKey]: e.target.value }))}
-                    />
+            {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(
+              (day) => {
+                const dayKey = day.toLowerCase();
+                const openKey = `${dayKey}_open` as keyof RestaurantFormData;
+                const closeKey = `${dayKey}_close` as keyof RestaurantFormData;
+
+                return (
+                  <div key={day} className="grid grid-cols-3 gap-4 items-center">
+                    <Label className="font-medium">{day}</Label>
+                    <div>
+                      <Label htmlFor={`${dayKey}_open`} className="text-sm">
+                        Open
+                      </Label>
+                      <Input
+                        id={`${dayKey}_open`}
+                        type="time"
+                        value={(formData[openKey] as string) || ''}
+                        onChange={(e) =>
+                          setFormData((prev) => ({ ...prev, [openKey]: e.target.value }))
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor={`${dayKey}_close`} className="text-sm">
+                        Close
+                      </Label>
+                      <Input
+                        id={`${dayKey}_close`}
+                        type="time"
+                        value={(formData[closeKey] as string) || ''}
+                        onChange={(e) =>
+                          setFormData((prev) => ({ ...prev, [closeKey]: e.target.value }))
+                        }
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor={`${dayKey}_close`} className="text-sm">Close</Label>
-                    <Input
-                      id={`${dayKey}_close`}
-                      type="time"
-                      value={formData[closeKey] as string || ''}
-                      onChange={(e) => setFormData(prev => ({ ...prev, [closeKey]: e.target.value }))}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              },
+            )}
           </div>
         )}
       </TabsContent>
@@ -706,7 +742,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Input
               id="mtn_number"
               value={formData.mtn_number || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, mtn_number: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, mtn_number: e.target.value }))}
               placeholder="e.g., 0241234567"
             />
           </div>
@@ -715,7 +751,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Input
               id="orange_number"
               value={formData.orange_number || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, orange_number: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, orange_number: e.target.value }))}
               placeholder="e.g., 0541234567"
             />
           </div>
@@ -726,19 +762,22 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
             <Switch
               id="has_dynamic_menu"
               checked={formData.has_dynamic_menu}
-              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, has_dynamic_menu: checked }))}
+              onCheckedChange={(checked) =>
+                setFormData((prev) => ({ ...prev, has_dynamic_menu: checked }))
+              }
             />
             <Label htmlFor="has_dynamic_menu">Has Dynamic Daily Menu</Label>
           </div>
           <p className="text-sm text-gray-600">
-            Enable this if the restaurant changes their menu daily and needs to update dishes frequently.
+            Enable this if the restaurant changes their menu daily and needs to update dishes
+            frequently.
           </p>
 
           <div className="flex items-center space-x-2">
             <Switch
               id="active"
               checked={formData.active}
-              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, active: checked }))}
+              onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, active: checked }))}
             />
             <Label htmlFor="active">Restaurant Active</Label>
           </div>
@@ -754,12 +793,10 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-lg">{restaurant.name}</h3>
-              <Badge variant={restaurant.active ? "default" : "secondary"}>
+              <Badge variant={restaurant.active ? 'default' : 'secondary'}>
                 {restaurant.active ? 'Active' : 'Inactive'}
               </Badge>
-              {restaurant.has_dynamic_menu && (
-                <Badge variant="outline">Dynamic Menu</Badge>
-              )}
+              {restaurant.has_dynamic_menu && <Badge variant="outline">Dynamic Menu</Badge>}
             </div>
 
             <div className="space-y-1 text-sm text-gray-600">
@@ -768,7 +805,7 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
                 <span>{restaurant.town}</span>
                 {restaurant.address && <span>• {restaurant.address}</span>}
               </div>
-              
+
               <div className="flex items-center gap-2">
                 <Phone className="h-3 w-3" />
                 <span>{restaurant.contact_number}</span>
@@ -789,19 +826,21 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
               {restaurant.gps_latitude && restaurant.gps_longitude && (
                 <div className="flex items-center gap-2">
                   <Navigation className="h-3 w-3" />
-                  <span>GPS: {restaurant.gps_latitude.toFixed(4)}, {restaurant.gps_longitude.toFixed(4)}</span>
+                  <span>
+                    GPS: {restaurant.gps_latitude.toFixed(4)}, {restaurant.gps_longitude.toFixed(4)}
+                  </span>
                 </div>
               )}
             </div>
 
             {restaurant.description && (
-              <p className="text-sm text-gray-700 mt-2 line-clamp-2">
-                {restaurant.description}
-              </p>
+              <p className="text-sm text-gray-700 mt-2 line-clamp-2">{restaurant.description}</p>
             )}
 
             <div className="flex items-center gap-4 text-xs text-gray-500">
-              <span>Delivery: {restaurant.delivery_time_min}-{restaurant.delivery_time_max} min</span>
+              <span>
+                Delivery: {restaurant.delivery_time_min}-{restaurant.delivery_time_max} min
+              </span>
               {restaurant.rating && (
                 <div className="flex items-center gap-1">
                   <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
@@ -883,7 +922,10 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
                 <Button variant="outline" onClick={() => setShowAddModal(false)}>
                   Cancel
                 </Button>
-                <Button onClick={createRestaurant} disabled={loading || !formData.name || !formData.town}>
+                <Button
+                  onClick={createRestaurant}
+                  disabled={loading || !formData.name || !formData.town}
+                >
                   {loading ? 'Creating...' : 'Create Restaurant'}
                 </Button>
               </div>
@@ -942,18 +984,28 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
           <DialogHeader>
             <DialogTitle>Restaurant Details</DialogTitle>
           </DialogHeader>
-          
+
           {selectedRestaurant && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <h3 className="font-semibold mb-2">Basic Information</h3>
                   <div className="space-y-1 text-sm">
-                    <div><strong>Name:</strong> {selectedRestaurant.name}</div>
-                    <div><strong>Town:</strong> {selectedRestaurant.town}</div>
-                    <div><strong>Contact:</strong> {selectedRestaurant.contact_number}</div>
-                    <div><strong>Status:</strong> 
-                      <Badge variant={selectedRestaurant.active ? "default" : "secondary"} className="ml-2">
+                    <div>
+                      <strong>Name:</strong> {selectedRestaurant.name}
+                    </div>
+                    <div>
+                      <strong>Town:</strong> {selectedRestaurant.town}
+                    </div>
+                    <div>
+                      <strong>Contact:</strong> {selectedRestaurant.contact_number}
+                    </div>
+                    <div>
+                      <strong>Status:</strong>
+                      <Badge
+                        variant={selectedRestaurant.active ? 'default' : 'secondary'}
+                        className="ml-2"
+                      >
                         {selectedRestaurant.active ? 'Active' : 'Inactive'}
                       </Badge>
                     </div>
@@ -963,9 +1015,17 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
                 <div>
                   <h3 className="font-semibold mb-2">Delivery Information</h3>
                   <div className="space-y-1 text-sm">
-                    <div><strong>Delivery Time:</strong> {selectedRestaurant.delivery_time_min}-{selectedRestaurant.delivery_time_max} min</div>
-                    <div><strong>Cuisine:</strong> {selectedRestaurant.cuisine_type || 'Not specified'}</div>
-                    <div><strong>Dynamic Menu:</strong> {selectedRestaurant.has_dynamic_menu ? 'Yes' : 'No'}</div>
+                    <div>
+                      <strong>Delivery Time:</strong> {selectedRestaurant.delivery_time_min}-
+                      {selectedRestaurant.delivery_time_max} min
+                    </div>
+                    <div>
+                      <strong>Cuisine:</strong> {selectedRestaurant.cuisine_type || 'Not specified'}
+                    </div>
+                    <div>
+                      <strong>Dynamic Menu:</strong>{' '}
+                      {selectedRestaurant.has_dynamic_menu ? 'Yes' : 'No'}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -977,19 +1037,25 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
                 </div>
               )}
 
-              {(selectedRestaurant.gps_latitude && selectedRestaurant.gps_longitude) || selectedRestaurant.address && (
-                <div>
-                  <h3 className="font-semibold mb-2">Location</h3>
-                  <div className="space-y-1 text-sm">
-                    {selectedRestaurant.address && (
-                      <div><strong>Address:</strong> {selectedRestaurant.address}</div>
-                    )}
-                    {selectedRestaurant.gps_latitude && selectedRestaurant.gps_longitude && (
-                      <div><strong>GPS:</strong> {selectedRestaurant.gps_latitude}, {selectedRestaurant.gps_longitude}</div>
-                    )}
+              {(selectedRestaurant.gps_latitude && selectedRestaurant.gps_longitude) ||
+                (selectedRestaurant.address && (
+                  <div>
+                    <h3 className="font-semibold mb-2">Location</h3>
+                    <div className="space-y-1 text-sm">
+                      {selectedRestaurant.address && (
+                        <div>
+                          <strong>Address:</strong> {selectedRestaurant.address}
+                        </div>
+                      )}
+                      {selectedRestaurant.gps_latitude && selectedRestaurant.gps_longitude && (
+                        <div>
+                          <strong>GPS:</strong> {selectedRestaurant.gps_latitude},{' '}
+                          {selectedRestaurant.gps_longitude}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                ))}
 
               <div>
                 <h3 className="font-semibold mb-2">Operating Hours</h3>
@@ -999,17 +1065,28 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
                   ) : (
                     <div className="space-y-1">
                       {[
-                        'Monday', 'Tuesday', 'Wednesday', 'Thursday', 
-                        'Friday', 'Saturday', 'Sunday'
+                        'Monday',
+                        'Tuesday',
+                        'Wednesday',
+                        'Thursday',
+                        'Friday',
+                        'Saturday',
+                        'Sunday',
                       ].map((day) => {
                         const dayKey = day.toLowerCase();
-                        const openTime = selectedRestaurant[`${dayKey}_open` as keyof Restaurant] as string;
-                        const closeTime = selectedRestaurant[`${dayKey}_close` as keyof Restaurant] as string;
-                        
+                        const openTime = selectedRestaurant[
+                          `${dayKey}_open` as keyof Restaurant
+                        ] as string;
+                        const closeTime = selectedRestaurant[
+                          `${dayKey}_close` as keyof Restaurant
+                        ] as string;
+
                         return (
                           <div key={day} className="flex justify-between">
                             <span>{day}:</span>
-                            <span>{openTime && closeTime ? `${openTime} - ${closeTime}` : 'Closed'}</span>
+                            <span>
+                              {openTime && closeTime ? `${openTime} - ${closeTime}` : 'Closed'}
+                            </span>
                           </div>
                         );
                       })}
@@ -1023,10 +1100,14 @@ const ComprehensiveRestaurantManagement: React.FC = () => {
                   <h3 className="font-semibold mb-2">Payment Numbers</h3>
                   <div className="space-y-1 text-sm">
                     {selectedRestaurant.mtn_number && (
-                      <div><strong>MTN MoMo:</strong> {selectedRestaurant.mtn_number}</div>
+                      <div>
+                        <strong>MTN MoMo:</strong> {selectedRestaurant.mtn_number}
+                      </div>
                     )}
                     {selectedRestaurant.orange_number && (
-                      <div><strong>Orange Money:</strong> {selectedRestaurant.orange_number}</div>
+                      <div>
+                        <strong>Orange Money:</strong> {selectedRestaurant.orange_number}
+                      </div>
                     )}
                   </div>
                 </div>

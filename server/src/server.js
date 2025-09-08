@@ -37,7 +37,7 @@ async function startServer() {
         host: HOST,
         environment: process.env.NODE_ENV || 'development',
         version: process.env.npm_package_version || '1.0.0',
-        nodeVersion: process.version
+        nodeVersion: process.version,
       });
     });
 
@@ -46,7 +46,6 @@ async function startServer() {
       logger.error('Server error:', error);
       process.exit(1);
     });
-
   } catch (error) {
     logger.error('Failed to start server:', error);
     process.exit(1);

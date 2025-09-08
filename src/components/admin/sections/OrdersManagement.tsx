@@ -38,7 +38,7 @@ const OrdersManagement: React.FC = () => {
         toast({
           title: 'Error',
           description: 'Failed to load orders',
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return;
       }
@@ -49,7 +49,7 @@ const OrdersManagement: React.FC = () => {
       toast({
         title: 'Error',
         description: 'Failed to load orders',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -61,7 +61,7 @@ const OrdersManagement: React.FC = () => {
       toast({
         title: 'Please wait',
         description: 'Another update is in progress',
-        variant: 'default'
+        variant: 'default',
       });
       return;
     }
@@ -72,7 +72,7 @@ const OrdersManagement: React.FC = () => {
 
       const updateData: any = {
         status: newStatus,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       // Set timestamp based on status
@@ -108,7 +108,7 @@ const OrdersManagement: React.FC = () => {
         toast({
           title: 'Update Failed',
           description: `Could not update order status: ${error.message}`,
-          variant: 'destructive'
+          variant: 'destructive',
         });
         return;
       }
@@ -116,15 +116,13 @@ const OrdersManagement: React.FC = () => {
       console.log('✅ Database update successful:', data);
 
       // Update local state immediately for instant UI feedback
-      setOrders(prev => prev.map(order =>
-        order.id === orderId
-          ? { ...order, ...updateData }
-          : order
-      ));
+      setOrders((prev) =>
+        prev.map((order) => (order.id === orderId ? { ...order, ...updateData } : order)),
+      );
 
       // Update selectedOrder if it's the same order (for modal)
       if (selectedOrder && selectedOrder.id === orderId) {
-        setSelectedOrder(prev => prev ? { ...prev, ...updateData } : null);
+        setSelectedOrder((prev) => (prev ? { ...prev, ...updateData } : null));
       }
 
       toast({
@@ -133,7 +131,7 @@ const OrdersManagement: React.FC = () => {
       });
 
       // Send notification to customer (don't await to avoid blocking UI)
-      sendOrderStatusNotification(orderId, newStatus).catch(error => {
+      sendOrderStatusNotification(orderId, newStatus).catch((error) => {
         console.error('Notification error:', error);
         // Don't show error toast for notification failures
       });
@@ -146,13 +144,12 @@ const OrdersManagement: React.FC = () => {
           console.error('Background refresh error:', error);
         }
       }, 1000);
-
     } catch (error) {
       console.error('❌ Error in updateOrderStatus:', error);
       toast({
         title: 'Update Failed',
         description: 'An unexpected error occurred while updating the order',
-        variant: 'destructive'
+        variant: 'destructive',
       });
     } finally {
       setUpdatingOrderId(null);
@@ -161,7 +158,7 @@ const OrdersManagement: React.FC = () => {
 
   const sendOrderStatusNotification = async (orderId: string, status: Order['status']) => {
     try {
-      const order = orders.find(o => o.id === orderId);
+      const order = orders.find((o) => o.id === orderId);
       if (!order) return;
 
       // Use the notification service to send notifications
@@ -173,9 +170,8 @@ const OrdersManagement: React.FC = () => {
         dishName: order.dish_name,
         restaurantName: order.restaurant_name,
         newStatus: status,
-        orderReference: order.order_reference
+        orderReference: order.order_reference,
       });
-
     } catch (error) {
       console.error('Error sending notification:', error);
     }
@@ -189,7 +185,7 @@ const OrdersManagement: React.FC = () => {
       ready: 'bg-green-100 text-green-800',
       out_for_delivery: 'bg-purple-100 text-purple-800',
       delivered: 'bg-emerald-100 text-emerald-800',
-      cancelled: 'bg-red-100 text-red-800'
+      cancelled: 'bg-red-100 text-red-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
   };
@@ -210,14 +206,16 @@ const OrdersManagement: React.FC = () => {
     }
   };
 
-  const filteredOrders = orders.filter(order => {
+  const filteredOrders = orders.filter((order) => {
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
-    const matchesSearch = searchTerm === '' ||
+    const matchesSearch =
+      searchTerm === '' ||
       order.user_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.user_phone.includes(searchTerm) ||
       order.dish_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.restaurant_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (order.order_reference && order.order_reference.toLowerCase().includes(searchTerm.toLowerCase()));
+      (order.order_reference &&
+        order.order_reference.toLowerCase().includes(searchTerm.toLowerCase()));
 
     return matchesStatus && matchesSearch;
   });
@@ -225,13 +223,13 @@ const OrdersManagement: React.FC = () => {
   const getOrderStats = (): OrderStats => {
     const stats = {
       total: orders.length,
-      pending: orders.filter(o => o.status === 'pending').length,
-      confirmed: orders.filter(o => o.status === 'confirmed').length,
-      preparing: orders.filter(o => o.status === 'preparing').length,
-      ready: orders.filter(o => o.status === 'ready').length,
-      out_for_delivery: orders.filter(o => o.status === 'out_for_delivery').length,
-      delivered: orders.filter(o => o.status === 'delivered').length,
-      cancelled: orders.filter(o => o.status === 'cancelled').length,
+      pending: orders.filter((o) => o.status === 'pending').length,
+      confirmed: orders.filter((o) => o.status === 'confirmed').length,
+      preparing: orders.filter((o) => o.status === 'preparing').length,
+      ready: orders.filter((o) => o.status === 'ready').length,
+      out_for_delivery: orders.filter((o) => o.status === 'out_for_delivery').length,
+      delivered: orders.filter((o) => o.status === 'delivered').length,
+      cancelled: orders.filter((o) => o.status === 'cancelled').length,
     };
     return stats;
   };
@@ -306,9 +304,7 @@ const OrdersManagement: React.FC = () => {
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Search Orders
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Search Orders</label>
               <Input
                 placeholder="Search by customer name, phone, dish, or order reference..."
                 value={searchTerm}
@@ -326,7 +322,7 @@ const OrdersManagement: React.FC = () => {
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
                 <option value="all">All Statuses</option>
-                {ORDER_STATUSES.map(status => (
+                {ORDER_STATUSES.map((status) => (
                   <option key={status} value={status}>
                     {status.replace('_', ' ').toUpperCase()}
                   </option>
@@ -393,8 +389,12 @@ const OrdersManagement: React.FC = () => {
 
                       <div className="mt-3 text-xs text-gray-500">
                         <p>Ordered: {new Date(order.created_at).toLocaleString()}</p>
-                        {order.confirmed_at && <p>Confirmed: {new Date(order.confirmed_at).toLocaleString()}</p>}
-                        {order.delivered_at && <p>Delivered: {new Date(order.delivered_at).toLocaleString()}</p>}
+                        {order.confirmed_at && (
+                          <p>Confirmed: {new Date(order.confirmed_at).toLocaleString()}</p>
+                        )}
+                        {order.delivered_at && (
+                          <p>Delivered: {new Date(order.delivered_at).toLocaleString()}</p>
+                        )}
                       </div>
                     </div>
 
@@ -404,19 +404,30 @@ const OrdersManagement: React.FC = () => {
                           updatingOrderId === order.id ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                         value={order.status}
-                        onChange={(e) => updateOrderStatus(order.id, e.target.value as Order['status'])}
+                        onChange={(e) =>
+                          updateOrderStatus(order.id, e.target.value as Order['status'])
+                        }
                         disabled={updatingOrderId === order.id}
                       >
-                        {ORDER_STATUSES.map(status => (
+                        {ORDER_STATUSES.map((status) => (
                           <option key={status} value={status}>
-                            {updatingOrderId === order.id ? 'Updating...' :
-                             status === 'pending' ? 'Pending' :
-                             status === 'confirmed' ? 'Confirm Order' :
-                             status === 'preparing' ? 'Start Preparing' :
-                             status === 'ready' ? 'Mark Ready' :
-                             status === 'out_for_delivery' ? 'Out for Delivery' :
-                             status === 'delivered' ? 'Mark Delivered' :
-                             status === 'cancelled' ? 'Cancel Order' : status}
+                            {updatingOrderId === order.id
+                              ? 'Updating...'
+                              : status === 'pending'
+                                ? 'Pending'
+                                : status === 'confirmed'
+                                  ? 'Confirm Order'
+                                  : status === 'preparing'
+                                    ? 'Start Preparing'
+                                    : status === 'ready'
+                                      ? 'Mark Ready'
+                                      : status === 'out_for_delivery'
+                                        ? 'Out for Delivery'
+                                        : status === 'delivered'
+                                          ? 'Mark Delivered'
+                                          : status === 'cancelled'
+                                            ? 'Cancel Order'
+                                            : status}
                           </option>
                         ))}
                       </select>
@@ -466,7 +477,7 @@ const OrderDetailsModal: React.FC<{
       ready: 'bg-green-100 text-green-800',
       out_for_delivery: 'bg-purple-100 text-purple-800',
       delivered: 'bg-emerald-100 text-emerald-800',
-      cancelled: 'bg-red-100 text-red-800'
+      cancelled: 'bg-red-100 text-red-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
   };
@@ -516,16 +527,25 @@ const OrderDetailsModal: React.FC<{
                   onChange={(e) => onStatusUpdate(order.id, e.target.value as Order['status'])}
                   disabled={updatingOrderId === order.id}
                 >
-                  {ORDER_STATUSES.map(status => (
+                  {ORDER_STATUSES.map((status) => (
                     <option key={status} value={status}>
-                      {updatingOrderId === order.id ? 'Updating...' :
-                       status === 'pending' ? 'Pending' :
-                       status === 'confirmed' ? 'Confirm Order' :
-                       status === 'preparing' ? 'Start Preparing' :
-                       status === 'ready' ? 'Mark Ready' :
-                       status === 'out_for_delivery' ? 'Out for Delivery' :
-                       status === 'delivered' ? 'Mark Delivered' :
-                       status === 'cancelled' ? 'Cancel Order' : status}
+                      {updatingOrderId === order.id
+                        ? 'Updating...'
+                        : status === 'pending'
+                          ? 'Pending'
+                          : status === 'confirmed'
+                            ? 'Confirm Order'
+                            : status === 'preparing'
+                              ? 'Start Preparing'
+                              : status === 'ready'
+                                ? 'Mark Ready'
+                                : status === 'out_for_delivery'
+                                  ? 'Out for Delivery'
+                                  : status === 'delivered'
+                                    ? 'Mark Delivered'
+                                    : status === 'cancelled'
+                                      ? 'Cancel Order'
+                                      : status}
                     </option>
                   ))}
                 </select>
@@ -535,29 +555,67 @@ const OrderDetailsModal: React.FC<{
               <div className="space-y-2">
                 <h4 className="font-medium">Status Timeline</h4>
                 <div className="space-y-1 text-sm">
-                  <div className={`flex items-center gap-2 ${order.created_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.created_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Order Placed: {order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A'}</span>
+                    <span>
+                      Order Placed:{' '}
+                      {order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.confirmed_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.confirmed_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Confirmed: {order.confirmed_at ? new Date(order.confirmed_at).toLocaleString() : 'Not confirmed'}</span>
+                    <span>
+                      Confirmed:{' '}
+                      {order.confirmed_at
+                        ? new Date(order.confirmed_at).toLocaleString()
+                        : 'Not confirmed'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.preparing_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.preparing_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Preparing: {order.preparing_at ? new Date(order.preparing_at).toLocaleString() : 'Not started'}</span>
+                    <span>
+                      Preparing:{' '}
+                      {order.preparing_at
+                        ? new Date(order.preparing_at).toLocaleString()
+                        : 'Not started'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.ready_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.ready_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Ready: {order.ready_at ? new Date(order.ready_at).toLocaleString() : 'Not ready'}</span>
+                    <span>
+                      Ready:{' '}
+                      {order.ready_at ? new Date(order.ready_at).toLocaleString() : 'Not ready'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.out_for_delivery_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.out_for_delivery_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Out for Delivery: {order.out_for_delivery_at ? new Date(order.out_for_delivery_at).toLocaleString() : 'Not dispatched'}</span>
+                    <span>
+                      Out for Delivery:{' '}
+                      {order.out_for_delivery_at
+                        ? new Date(order.out_for_delivery_at).toLocaleString()
+                        : 'Not dispatched'}
+                    </span>
                   </div>
-                  <div className={`flex items-center gap-2 ${order.delivered_at ? 'text-green-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`flex items-center gap-2 ${order.delivered_at ? 'text-green-600' : 'text-gray-400'}`}
+                  >
                     <span>•</span>
-                    <span>Delivered: {order.delivered_at ? new Date(order.delivered_at).toLocaleString() : 'Not delivered'}</span>
+                    <span>
+                      Delivered:{' '}
+                      {order.delivered_at
+                        ? new Date(order.delivered_at).toLocaleString()
+                        : 'Not delivered'}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -567,20 +625,42 @@ const OrderDetailsModal: React.FC<{
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Customer Information</h3>
               <div className="space-y-2">
-                <p><strong>Name:</strong> {order.user_name}</p>
-                <p><strong>Phone:</strong> {order.user_phone}</p>
-                {order.user_email && <p><strong>Email:</strong> {order.user_email}</p>}
-                <p><strong>Location:</strong> {order.user_location}</p>
+                <p>
+                  <strong>Name:</strong> {order.user_name}
+                </p>
+                <p>
+                  <strong>Phone:</strong> {order.user_phone}
+                </p>
+                {order.user_email && (
+                  <p>
+                    <strong>Email:</strong> {order.user_email}
+                  </p>
+                )}
+                <p>
+                  <strong>Location:</strong> {order.user_location}
+                </p>
               </div>
 
               <h3 className="text-lg font-semibold">Order Information</h3>
               <div className="space-y-2">
-                <p><strong>Dish:</strong> {order.dish_name}</p>
-                <p><strong>Restaurant:</strong> {order.restaurant_name}</p>
-                <p><strong>Quantity:</strong> {order.quantity}</p>
-                <p><strong>Price per item:</strong> ${(order.price / 100).toFixed(2)}</p>
-                <p><strong>Delivery Fee:</strong> ${((order.delivery_fee || 0) / 100).toFixed(2)}</p>
-                <p><strong>Total Amount:</strong> ${(order.total_amount / 100).toFixed(2)}</p>
+                <p>
+                  <strong>Dish:</strong> {order.dish_name}
+                </p>
+                <p>
+                  <strong>Restaurant:</strong> {order.restaurant_name}
+                </p>
+                <p>
+                  <strong>Quantity:</strong> {order.quantity}
+                </p>
+                <p>
+                  <strong>Price per item:</strong> ${(order.price / 100).toFixed(2)}
+                </p>
+                <p>
+                  <strong>Delivery Fee:</strong> ${((order.delivery_fee || 0) / 100).toFixed(2)}
+                </p>
+                <p>
+                  <strong>Total Amount:</strong> ${(order.total_amount / 100).toFixed(2)}
+                </p>
               </div>
 
               {/* Payment Information */}
@@ -592,9 +672,21 @@ const OrderDetailsModal: React.FC<{
                     {order.payment_status}
                   </Badge>
                 </div>
-                {order.payment_method && <p><strong>Method:</strong> {order.payment_method}</p>}
-                {order.payment_reference && <p><strong>Reference:</strong> {order.payment_reference}</p>}
-                {order.order_reference && <p><strong>Order Ref:</strong> {order.order_reference}</p>}
+                {order.payment_method && (
+                  <p>
+                    <strong>Method:</strong> {order.payment_method}
+                  </p>
+                )}
+                {order.payment_reference && (
+                  <p>
+                    <strong>Reference:</strong> {order.payment_reference}
+                  </p>
+                )}
+                {order.order_reference && (
+                  <p>
+                    <strong>Order Ref:</strong> {order.order_reference}
+                  </p>
+                )}
               </div>
 
               {/* Delivery Information */}
@@ -602,9 +694,21 @@ const OrderDetailsModal: React.FC<{
                 <>
                   <h3 className="text-lg font-semibold">Delivery Information</h3>
                   <div className="space-y-2">
-                    {order.driver_name && <p><strong>Driver:</strong> {order.driver_name}</p>}
-                    {order.driver_phone && <p><strong>Driver Phone:</strong> {order.driver_phone}</p>}
-                    {order.special_instructions && <p><strong>Instructions:</strong> {order.special_instructions}</p>}
+                    {order.driver_name && (
+                      <p>
+                        <strong>Driver:</strong> {order.driver_name}
+                      </p>
+                    )}
+                    {order.driver_phone && (
+                      <p>
+                        <strong>Driver Phone:</strong> {order.driver_phone}
+                      </p>
+                    )}
+                    {order.special_instructions && (
+                      <p>
+                        <strong>Instructions:</strong> {order.special_instructions}
+                      </p>
+                    )}
                   </div>
                 </>
               )}

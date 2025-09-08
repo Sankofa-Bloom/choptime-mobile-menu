@@ -36,12 +36,12 @@ const DraggableList = <T extends DraggableItem>({
   itemClassName = '',
   dragHandleClassName = '',
   disabled = false,
-  showDragHandles = true
+  showDragHandles = true,
 }: DraggableListProps<T>) => {
   // =============================================================================
   // STATE MANAGEMENT
   // =============================================================================
-  
+
   const [isDragging, setIsDragging] = useState(false);
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
 
@@ -52,40 +52,49 @@ const DraggableList = <T extends DraggableItem>({
   /**
    * Handle drag start
    */
-  const handleDragStart = useCallback((result: DropResult) => {
-    if (disabled) return;
-    
-    setIsDragging(true);
-    setDraggedItemId(result.draggableId);
-  }, [disabled]);
+  const handleDragStart = useCallback(
+    (result: DropResult) => {
+      if (disabled) return;
+
+      setIsDragging(true);
+      setDraggedItemId(result.draggableId);
+    },
+    [disabled],
+  );
 
   /**
    * Handle drag end
    */
-  const handleDragEnd = useCallback((result: DropResult) => {
-    if (disabled) return;
-    
-    setIsDragging(false);
-    setDraggedItemId(null);
+  const handleDragEnd = useCallback(
+    (result: DropResult) => {
+      if (disabled) return;
 
-    // If the item was dropped in a valid location
-    if (result.destination && result.destination.index !== result.source.index) {
-      const newItems = Array.from(items);
-      const [removed] = newItems.splice(result.source.index, 1);
-      newItems.splice(result.destination.index, 0, removed);
-      
-      onReorder(newItems);
-    }
-  }, [disabled, items, onReorder]);
+      setIsDragging(false);
+      setDraggedItemId(null);
+
+      // If the item was dropped in a valid location
+      if (result.destination && result.destination.index !== result.source.index) {
+        const newItems = Array.from(items);
+        const [removed] = newItems.splice(result.source.index, 1);
+        newItems.splice(result.destination.index, 0, removed);
+
+        onReorder(newItems);
+      }
+    },
+    [disabled, items, onReorder],
+  );
 
   /**
    * Handle drag update (for visual feedback)
    */
-  const handleDragUpdate = useCallback((result: DropResult) => {
-    if (disabled) return;
-    
-    // You can add additional visual feedback here if needed
-  }, [disabled]);
+  const handleDragUpdate = useCallback(
+    (result: DropResult) => {
+      if (disabled) return;
+
+      // You can add additional visual feedback here if needed
+    },
+    [disabled],
+  );
 
   // =============================================================================
   // RENDER FUNCTIONS
@@ -96,14 +105,11 @@ const DraggableList = <T extends DraggableItem>({
    */
   const renderDragHandle = (itemId: string) => {
     if (!showDragHandles) return null;
-    
+
     const Icon = direction === 'vertical' ? GripVertical : GripHorizontal;
-    
+
     return (
-      <div 
-        className={`drag-handle ${dragHandleClassName}`}
-        data-testid={`drag-handle-${itemId}`}
-      >
+      <div className={`drag-handle ${dragHandleClassName}`} data-testid={`drag-handle-${itemId}`}>
         <Icon className="h-4 w-4 text-gray-400 hover:text-gray-600 transition-colors" />
       </div>
     );
@@ -114,14 +120,9 @@ const DraggableList = <T extends DraggableItem>({
    */
   const renderDraggableItem = (item: T, index: number) => {
     const isItemDragging = draggedItemId === item.id;
-    
+
     return (
-      <Draggable 
-        key={item.id} 
-        draggableId={item.id} 
-        index={index}
-        isDragDisabled={disabled}
-      >
+      <Draggable key={item.id} draggableId={item.id} index={index} isDragDisabled={disabled}>
         {(provided, snapshot) => (
           <div
             ref={provided.innerRef}
@@ -136,23 +137,16 @@ const DraggableList = <T extends DraggableItem>({
             `}
             style={{
               ...provided.draggableProps.style,
-              transform: snapshot.isDragging 
-                ? provided.draggableProps.style?.transform 
-                : 'none'
+              transform: snapshot.isDragging ? provided.draggableProps.style?.transform : 'none',
             }}
           >
             {/* Drag Handle */}
-            <div 
-              {...provided.dragHandleProps}
-              className="flex items-center justify-center"
-            >
+            <div {...provided.dragHandleProps} className="flex items-center justify-center">
               {renderDragHandle(item.id)}
             </div>
-            
+
             {/* Item Content */}
-            <div className="flex-1">
-              {renderItem(item, index, snapshot.isDragging)}
-            </div>
+            <div className="flex-1">{renderItem(item, index, snapshot.isDragging)}</div>
           </div>
         )}
       </Draggable>
@@ -181,10 +175,7 @@ const DraggableList = <T extends DraggableItem>({
       onDragEnd={handleDragEnd}
       onDragUpdate={handleDragUpdate}
     >
-      <Droppable 
-        droppableId="draggable-list"
-        direction={direction}
-      >
+      <Droppable droppableId="draggable-list" direction={direction}>
         {(provided, snapshot) => (
           <div
             ref={provided.innerRef}
@@ -206,4 +197,4 @@ const DraggableList = <T extends DraggableItem>({
   );
 };
 
-export default DraggableList; 
+export default DraggableList;

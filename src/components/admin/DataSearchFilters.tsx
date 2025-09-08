@@ -1,7 +1,13 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Search, Filter, X, Download, RefreshCw } from 'lucide-react';
 import { DataFilters } from '@/hooks/useAdminData';
@@ -40,7 +46,7 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
   onClearFilters,
   onExport,
   onRefresh,
-  searchPlaceholder = "Search...",
+  searchPlaceholder = 'Search...',
   showStatusFilter = true,
   showCategoryFilter = false,
   showTownFilter = false,
@@ -52,10 +58,10 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
   sortOptions = [
     { value: 'name', label: 'Name' },
     { value: 'created_at', label: 'Created Date' },
-    { value: 'updated_at', label: 'Updated Date' }
+    { value: 'updated_at', label: 'Updated Date' },
   ],
   totalItems = 0,
-  filteredItems = 0
+  filteredItems = 0,
 }) => {
   // =============================================================================
   // HELPER FUNCTIONS
@@ -107,12 +113,14 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
    * Check if any filters are active
    */
   const hasActiveFilters = () => {
-    return filters.search || 
-           filters.status !== 'all' || 
-           filters.category || 
-           filters.town ||
-           filters.sortBy !== 'name' ||
-           filters.sortOrder !== 'asc';
+    return (
+      filters.search ||
+      filters.status !== 'all' ||
+      filters.category ||
+      filters.town ||
+      filters.sortBy !== 'name' ||
+      filters.sortOrder !== 'asc'
+    );
   };
 
   /**
@@ -220,7 +228,7 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {categories.map(category => (
+                {categories.map((category) => (
                   <SelectItem key={category} value={category}>
                     {category}
                   </SelectItem>
@@ -240,7 +248,7 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Towns</SelectItem>
-                {towns.map(town => (
+                {towns.map((town) => (
                   <SelectItem key={town} value={town}>
                     {town}
                   </SelectItem>
@@ -260,7 +268,7 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {sortOptions.map(option => (
+                  {sortOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>
@@ -293,30 +301,18 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
             <Filter className="h-3 w-3" />
             {getActiveFiltersCount()}
           </Badge>
-          
+
           {filters.search && (
             <Badge variant="outline" className="flex items-center gap-1">
               Search: "{filters.search}"
             </Badge>
           )}
-          
-          {filters.status !== 'all' && (
-            <Badge variant="outline">
-              Status: {filters.status}
-            </Badge>
-          )}
-          
-          {filters.category && (
-            <Badge variant="outline">
-              Category: {filters.category}
-            </Badge>
-          )}
-          
-          {filters.town && (
-            <Badge variant="outline">
-              Town: {filters.town}
-            </Badge>
-          )}
+
+          {filters.status !== 'all' && <Badge variant="outline">Status: {filters.status}</Badge>}
+
+          {filters.category && <Badge variant="outline">Category: {filters.category}</Badge>}
+
+          {filters.town && <Badge variant="outline">Town: {filters.town}</Badge>}
         </div>
       )}
 
@@ -325,9 +321,7 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
         <div className="text-sm text-gray-600">
           Showing {filteredItems} of {totalItems} items
           {filteredItems !== totalItems && (
-            <span className="text-choptym-orange font-medium">
-              {' '}(filtered)
-            </span>
+            <span className="text-choptym-orange font-medium"> (filtered)</span>
           )}
         </div>
       )}
@@ -335,4 +329,4 @@ const DataSearchFilters: React.FC<DataSearchFiltersProps> = ({
   );
 };
 
-export default DataSearchFilters; 
+export default DataSearchFilters;

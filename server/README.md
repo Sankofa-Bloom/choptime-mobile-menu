@@ -5,12 +5,14 @@ This is a server-side API for handling Campay payment integration securely. It k
 ## Setup
 
 1. **Install dependencies:**
+
    ```bash
    npm install
    ```
 
 2. **Configure environment variables:**
    Create a `.env` file in the server directory with:
+
    ```env
    CAMPAY_API_KEY=your_campay_api_key_here
    CAMPAY_BASE_URL=https://api.campay.net
@@ -27,9 +29,11 @@ This is a server-side API for handling Campay payment integration securely. It k
 ## API Endpoints
 
 ### POST /api/campay/initialize
+
 Initialize a new Campay payment.
 
 **Request Body:**
+
 ```json
 {
   "amount": 1000,
@@ -47,6 +51,7 @@ Initialize a new Campay payment.
 ```
 
 ### GET /api/campay/status/:reference
+
 Check payment status for a given reference.
 
 ## Security Features
@@ -58,4 +63,4 @@ Check payment status for a given reference.
 
 ## Development
 
-The server runs on port 3001 by default. Make sure your frontend is configured to connect to `http://localhost:3001`. 
+The server runs on port 3001 by default. Make sure your frontend is configured to connect to `http://localhost:3001`.

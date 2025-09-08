@@ -38,7 +38,7 @@ router.get('/ping', async (req, res) => {
       environment: process.env.NODE_ENV || 'development',
       supabase: supabaseStatus,
       message: 'ChopTym API is running',
-      version: '1.0.0'
+      version: '1.0.0',
     };
 
     res.json(response);
@@ -47,7 +47,7 @@ router.get('/ping', async (req, res) => {
     res.status(500).json({
       status: 'error',
       message: 'Internal server error',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   }
 });
@@ -63,7 +63,7 @@ router.get('/dishes', async (req, res) => {
       .select('*')
       .eq('active', true)
       .order('name');
-    
+
     if (error) throw error;
     res.json(data || []);
   } catch (error) {
@@ -80,13 +80,13 @@ router.get('/restaurants', async (req, res) => {
   try {
     const { town } = req.query;
     let query = supabase.from('restaurants').select('*').eq('active', true);
-    
+
     if (town) {
       query = query.eq('town', sanitizeInput(town));
     }
-    
+
     const { data, error } = await query.order('name');
-    
+
     if (error) throw error;
     res.json(data || []);
   } catch (error) {
@@ -104,11 +104,13 @@ router.get('/restaurant-menus', async (req, res) => {
     const { town } = req.query;
     let query = supabase
       .from('restaurant_menus')
-      .select(`
+      .select(
+        `
         *,
         restaurant:restaurants!inner(*),
         dish:dishes!inner(*)
-      `)
+      `,
+      )
       .eq('availability', true)
       .eq('restaurant.active', true)
       .eq('dish.active', true);
@@ -118,7 +120,7 @@ router.get('/restaurant-menus', async (req, res) => {
     }
 
     const { data, error } = await query;
-    
+
     if (error) throw error;
     res.json(data || []);
   } catch (error) {
@@ -140,16 +142,23 @@ router.post('/calculate-delivery-fee', async (req, res) => {
     const limbeZones = {
       A: {
         localities: ['Ngueme', 'Isokolo', 'Carata', 'Mile 4', 'Saker Junction', 'Down Beach'],
-        fee: 1000
+        fee: 1000,
       },
       B: {
-        localities: ['Red Cross', 'Bundes', 'Middlefarms', 'Church Street', 'Busumbu', 'Behind GHS'],
-        fee: 800
+        localities: [
+          'Red Cross',
+          'Bundes',
+          'Middlefarms',
+          'Church Street',
+          'Busumbu',
+          'Behind GHS',
+        ],
+        fee: 800,
       },
       C: {
         localities: ['Mile 2'],
-        fee: 600
-      }
+        fee: 600,
+      },
     };
 
     let deliveryFee = 1000; // Default fee
@@ -158,7 +167,7 @@ router.post('/calculate-delivery-fee', async (req, res) => {
     // Check locality-based zoning first
     if (locality) {
       for (const [zone, data] of Object.entries(limbeZones)) {
-        if (data.localities.some(loc => locality.toLowerCase().includes(loc.toLowerCase()))) {
+        if (data.localities.some((loc) => locality.toLowerCase().includes(loc.toLowerCase()))) {
           deliveryFee = data.fee;
           detectedZone = zone;
           break;
@@ -187,7 +196,7 @@ router.post('/calculate-delivery-fee', async (req, res) => {
       deliveryFee,
       zone: detectedZone,
       locality: locality || 'Unknown',
-      method: latitude && longitude ? 'coordinates' : 'locality'
+      method: latitude && longitude ? 'coordinates' : 'locality',
     });
   } catch (error) {
     console.error('Error calculating delivery fee:', error);
@@ -201,9 +210,9 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
   const dLat = toRadians(lat2 - lat1);
   const dLon = toRadians(lon2 - lon1);
 
-  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c; // Distance in kilometers
@@ -227,18 +236,19 @@ router.post('/register-push-subscription', async (req, res) => {
     }
 
     // Store subscription in database (you might want to create a push_subscriptions table)
-    const { data, error } = await supabase
-      .from('push_subscriptions')
-      .upsert({
+    const { data, error } = await supabase.from('push_subscriptions').upsert(
+      {
         user_id: userId || 'anonymous',
         endpoint: subscription.endpoint,
         p256dh_key: subscription.keys?.p256dh,
         auth_key: subscription.keys?.auth,
         created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      }, {
-        onConflict: 'endpoint'
-      });
+        updated_at: new Date().toISOString(),
+      },
+      {
+        onConflict: 'endpoint',
+      },
+    );
 
     if (error) {
       console.error('Database error:', error);
@@ -282,7 +292,7 @@ router.post('/notify-order-status', async (req, res) => {
       preparing: 'Your order is now being prepared!',
       ready: 'Your order is ready for delivery!',
       out_for_delivery: 'Your order is out for delivery!',
-      delivered: 'Your order has been delivered successfully!'
+      delivered: 'Your order has been delivered successfully!',
     };
 
     const message = statusMessages[status] || `Your order status has been updated to: ${status}`;
@@ -294,7 +304,7 @@ router.post('/notify-order-status', async (req, res) => {
       status,
       message,
       restaurantName,
-      subscriptions: subscriptions.length
+      subscriptions: subscriptions.length,
     });
 
     // In a real implementation, you would:
@@ -305,7 +315,7 @@ router.post('/notify-order-status', async (req, res) => {
     res.json({
       success: true,
       message: 'Notification queued for delivery',
-      notificationCount: subscriptions.length
+      notificationCount: subscriptions.length,
     });
   } catch (error) {
     console.error('Error sending order status notification:', error);
@@ -325,39 +335,48 @@ router.get('/zones/:town', async (req, res) => {
           name: 'Zone A - Outer Areas',
           localities: ['Ngueme', 'Isokolo', 'Carata', 'Mile 4', 'Saker Junction', 'Down Beach'],
           deliveryFee: 1000,
-          description: 'Outer areas of Limbe with longer delivery times'
+          description: 'Outer areas of Limbe with longer delivery times',
         },
         B: {
           zone: 'B',
           name: 'Zone B - Mid Areas',
-          localities: ['Red Cross', 'Bundes', 'Middlefarms', 'Church Street', 'Busumbu', 'Behind GHS'],
+          localities: [
+            'Red Cross',
+            'Bundes',
+            'Middlefarms',
+            'Church Street',
+            'Busumbu',
+            'Behind GHS',
+          ],
           deliveryFee: 800,
-          description: 'Mid-town areas with moderate delivery times'
+          description: 'Mid-town areas with moderate delivery times',
         },
         C: {
           zone: 'C',
           name: 'Zone C - Central Area',
           localities: ['Mile 2'],
           deliveryFee: 600,
-          description: 'Central business district with fastest delivery'
-        }
+          description: 'Central business district with fastest delivery',
+        },
       };
 
       res.json({
         town: 'Limbe',
-        zones: Object.values(zones)
+        zones: Object.values(zones),
       });
     } else {
       // Default zones for other towns
       res.json({
         town,
-        zones: [{
-          zone: 'Default',
-          name: 'Default Zone',
-          localities: ['All areas'],
-          deliveryFee: 1000,
-          description: 'Standard delivery zone'
-        }]
+        zones: [
+          {
+            zone: 'Default',
+            name: 'Default Zone',
+            localities: ['All areas'],
+            deliveryFee: 1000,
+            description: 'Standard delivery zone',
+          },
+        ],
       });
     }
   } catch (error) {
@@ -377,7 +396,7 @@ router.get('/delivery-zones', async (req, res) => {
       .select('*')
       .eq('active', true)
       .order('town');
-    
+
     if (error) throw error;
     res.json(data || []);
   } catch (error) {
@@ -393,16 +412,16 @@ router.get('/delivery-zones', async (req, res) => {
 router.post('/calculate-delivery-fee', async (req, res) => {
   try {
     const { town_name, location_description } = req.body;
-    
+
     if (!town_name) {
       return res.status(400).json({ error: 'Town name is required' });
     }
 
     const { data, error } = await supabase.rpc('calculate_delivery_fee', {
       town_name: sanitizeInput(town_name),
-      location_description: sanitizeInput(location_description || '')
+      location_description: sanitizeInput(location_description || ''),
     });
-    
+
     if (error) throw error;
     res.json(data || [{ fee: 500 }]); // Default fee
   } catch (error) {
@@ -418,15 +437,15 @@ router.post('/calculate-delivery-fee', async (req, res) => {
 router.post('/generate-order-reference', async (req, res) => {
   try {
     const { town_name } = req.body;
-    
+
     if (!town_name) {
       return res.status(400).json({ error: 'Town name is required' });
     }
 
     const { data, error } = await supabase.rpc('generate_order_reference', {
-      town_name: sanitizeInput(town_name)
+      town_name: sanitizeInput(town_name),
     });
-    
+
     if (error) throw error;
     res.json(data || `CHP-${Date.now()}`);
   } catch (error) {
@@ -442,21 +461,22 @@ router.post('/generate-order-reference', async (req, res) => {
 router.post('/save-user-town', async (req, res) => {
   try {
     const { user_phone, town } = req.body;
-    
+
     if (!user_phone || !town) {
       return res.status(400).json({ error: 'User phone and town are required' });
     }
 
-    const { error } = await supabase
-      .from('user_towns')
-      .upsert([
+    const { error } = await supabase.from('user_towns').upsert(
+      [
         {
           user_phone: sanitizeInput(user_phone),
           town: sanitizeInput(town),
-          updated_at: new Date().toISOString()
-        }
-      ], { onConflict: 'user_phone' });
-    
+          updated_at: new Date().toISOString(),
+        },
+      ],
+      { onConflict: 'user_phone' },
+    );
+
     if (error) throw error;
     res.json({ success: true });
   } catch (error) {
@@ -468,7 +488,7 @@ router.post('/save-user-town', async (req, res) => {
 router.post('/get-user-town', async (req, res) => {
   try {
     const { user_phone } = req.body;
-    
+
     if (!user_phone) {
       return res.status(400).json({ error: 'User phone is required' });
     }
@@ -478,7 +498,7 @@ router.post('/get-user-town', async (req, res) => {
       .select('town')
       .eq('user_phone', sanitizeInput(user_phone))
       .single();
-    
+
     if (error && error.code !== 'PGRST116') throw error;
     res.json(data || { town: null });
   } catch (error) {
@@ -494,7 +514,7 @@ router.post('/get-user-town', async (req, res) => {
 router.post('/save-order', async (req, res) => {
   try {
     const orderData = req.body;
-    
+
     if (!orderData) {
       return res.status(400).json({ error: 'Order data is required' });
     }
@@ -507,7 +527,7 @@ router.post('/save-order', async (req, res) => {
       customer_email: sanitizeInput(orderData.customer_email),
       delivery_address: sanitizeInput(orderData.delivery_address),
       user_location: sanitizeInput(orderData.user_location),
-      special_instructions: sanitizeInput(orderData.special_instructions || '')
+      special_instructions: sanitizeInput(orderData.special_instructions || ''),
     };
 
     const { data, error } = await supabase
@@ -515,7 +535,7 @@ router.post('/save-order', async (req, res) => {
       .insert([sanitizedOrder])
       .select()
       .single();
-    
+
     if (error) throw error;
     res.json(data);
   } catch (error) {
@@ -527,7 +547,7 @@ router.post('/save-order', async (req, res) => {
 router.post('/save-custom-order', async (req, res) => {
   try {
     const orderData = req.body;
-    
+
     if (!orderData) {
       return res.status(400).json({ error: 'Order data is required' });
     }
@@ -540,7 +560,7 @@ router.post('/save-custom-order', async (req, res) => {
       customer_email: sanitizeInput(orderData.customer_email),
       delivery_address: sanitizeInput(orderData.delivery_address),
       food_description: sanitizeInput(orderData.food_description),
-      special_instructions: sanitizeInput(orderData.special_instructions || '')
+      special_instructions: sanitizeInput(orderData.special_instructions || ''),
     };
 
     const { data, error } = await supabase
@@ -548,7 +568,7 @@ router.post('/save-custom-order', async (req, res) => {
       .insert([sanitizedOrder])
       .select()
       .single();
-    
+
     if (error) throw error;
     res.json(data);
   } catch (error) {
@@ -560,7 +580,7 @@ router.post('/save-custom-order', async (req, res) => {
 router.post('/get-user-orders', async (req, res) => {
   try {
     const { user_phone } = req.body;
-    
+
     if (!user_phone) {
       return res.status(400).json({ error: 'User phone is required' });
     }
@@ -570,7 +590,7 @@ router.post('/get-user-orders', async (req, res) => {
       .select('*')
       .eq('user_phone', sanitizeInput(user_phone))
       .order('created_at', { ascending: false });
-    
+
     if (error) throw error;
     res.json(data || []);
   } catch (error) {
@@ -611,14 +631,16 @@ router.get('/daily-menus', async (req, res) => {
     const { date, restaurant_id } = req.query;
     let query = supabase
       .from('daily_menus')
-      .select(`
+      .select(
+        `
         *,
         restaurant:restaurants(name, town),
         daily_menu_items(
           *,
           dish:dishes(name, category, image_url)
         )
-      `)
+      `,
+      )
       .eq('is_active', true);
 
     if (date) {
@@ -650,11 +672,13 @@ router.post('/daily-menus', async (req, res) => {
 
     const { data, error } = await supabase
       .from('daily_menus')
-      .insert([{
-        restaurant_id: sanitizeInput(restaurant_id),
-        date: sanitizeInput(date),
-        is_active: is_active !== undefined ? is_active : true
-      }])
+      .insert([
+        {
+          restaurant_id: sanitizeInput(restaurant_id),
+          date: sanitizeInput(date),
+          is_active: is_active !== undefined ? is_active : true,
+        },
+      ])
       .select()
       .single();
 
@@ -692,10 +716,7 @@ router.delete('/daily-menus/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
-    const { error } = await supabase
-      .from('daily_menus')
-      .delete()
-      .eq('id', sanitizeInput(id));
+    const { error } = await supabase.from('daily_menus').delete().eq('id', sanitizeInput(id));
 
     if (error) throw error;
     res.json({ message: 'Daily menu deleted successfully' });
@@ -717,18 +738,22 @@ router.post('/daily-menus/:menuId/items', async (req, res) => {
 
     const { data, error } = await supabase
       .from('daily_menu_items')
-      .insert([{
-        daily_menu_id: sanitizeInput(menuId),
-        dish_id: sanitizeInput(dish_id),
-        price: parseInt(price),
-        availability: availability !== undefined ? availability : true,
-        available_quantity: available_quantity ? parseInt(available_quantity) : null,
-        special_notes: sanitizeInput(special_notes || '')
-      }])
-      .select(`
+      .insert([
+        {
+          daily_menu_id: sanitizeInput(menuId),
+          dish_id: sanitizeInput(dish_id),
+          price: parseInt(price),
+          availability: availability !== undefined ? availability : true,
+          available_quantity: available_quantity ? parseInt(available_quantity) : null,
+          special_notes: sanitizeInput(special_notes || ''),
+        },
+      ])
+      .select(
+        `
         *,
         dish:dishes(name, category)
-      `)
+      `,
+      )
       .single();
 
     if (error) throw error;
@@ -749,10 +774,12 @@ router.put('/daily-menus/items/:itemId', async (req, res) => {
       .from('daily_menu_items')
       .update(updates)
       .eq('id', sanitizeInput(itemId))
-      .select(`
+      .select(
+        `
         *,
         dish:dishes(name, category)
-      `)
+      `,
+      )
       .single();
 
     if (error) throw error;
@@ -789,10 +816,7 @@ router.delete('/daily-menus/items/:itemId', async (req, res) => {
 router.get('/drivers', async (req, res) => {
   try {
     const { available_only } = req.query;
-    let query = supabase
-      .from('drivers')
-      .select('*')
-      .order('name');
+    let query = supabase.from('drivers').select('*').order('name');
 
     if (available_only === 'true') {
       query = query.eq('is_available', true).eq('is_active', true);
@@ -819,14 +843,16 @@ router.post('/drivers', async (req, res) => {
 
     const { data, error } = await supabase
       .from('drivers')
-      .insert([{
-        name: sanitizeInput(name),
-        phone: sanitizeInput(phone),
-        email: email ? sanitizeInput(email) : null,
-        license_number: license_number ? sanitizeInput(license_number) : null,
-        vehicle_type: sanitizeInput(vehicle_type),
-        vehicle_registration: vehicle_registration ? sanitizeInput(vehicle_registration) : null
-      }])
+      .insert([
+        {
+          name: sanitizeInput(name),
+          phone: sanitizeInput(phone),
+          email: email ? sanitizeInput(email) : null,
+          license_number: license_number ? sanitizeInput(license_number) : null,
+          vehicle_type: sanitizeInput(vehicle_type),
+          vehicle_registration: vehicle_registration ? sanitizeInput(vehicle_registration) : null,
+        },
+      ])
       .select()
       .single();
 
@@ -849,8 +875,10 @@ router.put('/drivers/:id', async (req, res) => {
     if (updates.name) sanitizedUpdates.name = sanitizeInput(updates.name);
     if (updates.phone) sanitizedUpdates.phone = sanitizeInput(updates.phone);
     if (updates.email) sanitizedUpdates.email = sanitizeInput(updates.email);
-    if (updates.license_number) sanitizedUpdates.license_number = sanitizeInput(updates.license_number);
-    if (updates.vehicle_registration) sanitizedUpdates.vehicle_registration = sanitizeInput(updates.vehicle_registration);
+    if (updates.license_number)
+      sanitizedUpdates.license_number = sanitizeInput(updates.license_number);
+    if (updates.vehicle_registration)
+      sanitizedUpdates.vehicle_registration = sanitizeInput(updates.vehicle_registration);
 
     const { data, error } = await supabase
       .from('drivers')
@@ -882,7 +910,7 @@ router.put('/drivers/:id/location', async (req, res) => {
       .update({
         current_gps_latitude: parseFloat(latitude),
         current_gps_longitude: parseFloat(longitude),
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', sanitizeInput(id))
       .select()
@@ -901,10 +929,7 @@ router.delete('/drivers/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
-    const { error } = await supabase
-      .from('drivers')
-      .delete()
-      .eq('id', sanitizeInput(id));
+    const { error } = await supabase.from('drivers').delete().eq('id', sanitizeInput(id));
 
     if (error) throw error;
     res.json({ message: 'Driver deleted successfully' });
@@ -927,9 +952,11 @@ router.put('/restaurants/:id', async (req, res) => {
     // Sanitize input fields
     const sanitizedUpdates = { ...updates };
     if (updates.name) sanitizedUpdates.name = sanitizeInput(updates.name);
-    if (updates.contact_number) sanitizedUpdates.contact_number = sanitizeInput(updates.contact_number);
+    if (updates.contact_number)
+      sanitizedUpdates.contact_number = sanitizeInput(updates.contact_number);
     if (updates.mtn_number) sanitizedUpdates.mtn_number = sanitizeInput(updates.mtn_number);
-    if (updates.orange_number) sanitizedUpdates.orange_number = sanitizeInput(updates.orange_number);
+    if (updates.orange_number)
+      sanitizedUpdates.orange_number = sanitizeInput(updates.orange_number);
     if (updates.address) sanitizedUpdates.address = sanitizeInput(updates.address);
     if (updates.description) sanitizedUpdates.description = sanitizeInput(updates.description);
     if (updates.cuisine_type) sanitizedUpdates.cuisine_type = sanitizeInput(updates.cuisine_type);
@@ -965,16 +992,16 @@ router.put('/orders/:id/status', async (req, res) => {
 
     const updates = {
       status: sanitizeInput(status),
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     };
 
     // Add timestamp for status change
     const statusTimestampMap = {
-      'confirmed': 'confirmed_at',
-      'preparing': 'preparing_at',
-      'ready': 'ready_at',
-      'out_for_delivery': 'out_for_delivery_at',
-      'delivered': 'delivered_at'
+      confirmed: 'confirmed_at',
+      preparing: 'preparing_at',
+      ready: 'ready_at',
+      out_for_delivery: 'out_for_delivery_at',
+      delivered: 'delivered_at',
     };
 
     if (statusTimestampMap[status]) {
@@ -990,10 +1017,12 @@ router.put('/orders/:id/status', async (req, res) => {
       .from('orders')
       .update(updates)
       .eq('id', sanitizeInput(id))
-      .select(`
+      .select(
+        `
         *,
         restaurant:restaurants(name)
-      `)
+      `,
+      )
       .single();
 
     if (error) throw error;
@@ -1032,13 +1061,15 @@ router.put('/orders/:id/assign-driver', async (req, res) => {
         driver_phone: driver.phone,
         status: 'out_for_delivery',
         out_for_delivery_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', sanitizeInput(id))
-      .select(`
+      .select(
+        `
         *,
         restaurant:restaurants(name)
-      `)
+      `,
+      )
       .single();
 
     if (error) throw error;
@@ -1058,10 +1089,7 @@ router.get('/analytics/orders', async (req, res) => {
   try {
     const { start_date, end_date } = req.query;
 
-    let query = supabase
-      .from('order_analytics')
-      .select('*')
-      .order('date', { ascending: false });
+    let query = supabase.from('order_analytics').select('*').order('date', { ascending: false });
 
     if (start_date) {
       query = query.gte('date', sanitizeInput(start_date));
@@ -1088,10 +1116,12 @@ router.get('/analytics/restaurants', async (req, res) => {
 
     let query = supabase
       .from('restaurant_analytics')
-      .select(`
+      .select(
+        `
         *,
         restaurant:restaurants(name, town)
-      `)
+      `,
+      )
       .order('date', { ascending: false });
 
     if (restaurant_id) {
@@ -1123,10 +1153,7 @@ router.get('/analytics/restaurants', async (req, res) => {
 // Get all system settings
 router.get('/system-settings', async (req, res) => {
   try {
-    const { data, error } = await supabase
-      .from('system_settings')
-      .select('*')
-      .order('setting_key');
+    const { data, error } = await supabase.from('system_settings').select('*').order('setting_key');
 
     if (error) throw error;
     res.json(data || []);
@@ -1151,7 +1178,7 @@ router.put('/system-settings/:key', async (req, res) => {
       .update({
         setting_value: sanitizeInput(setting_value),
         setting_type: sanitizeInput(setting_type),
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('setting_key', sanitizeInput(key))
       .select()
@@ -1176,12 +1203,14 @@ router.post('/system-settings', async (req, res) => {
 
     const { data, error } = await supabase
       .from('system_settings')
-      .insert([{
-        setting_key: sanitizeInput(setting_key),
-        setting_value: sanitizeInput(setting_value),
-        setting_type: sanitizeInput(setting_type),
-        description: description ? sanitizeInput(description) : null
-      }])
+      .insert([
+        {
+          setting_key: sanitizeInput(setting_key),
+          setting_value: sanitizeInput(setting_value),
+          setting_type: sanitizeInput(setting_type),
+          description: description ? sanitizeInput(description) : null,
+        },
+      ])
       .select()
       .single();
 
@@ -1205,17 +1234,17 @@ router.get('/food-images', async (req, res) => {
 
     // Sample food images mapping by category
     const categoryImages = {
-      'Traditional': ['/placeholder.svg', '/choptime-logo.jpeg'],
-      'Soup': ['/placeholder.svg', '/choptime-logo.jpeg'],
-      'Rice': ['/placeholder.svg', '/choptime-logo.jpeg'],
-      'Grilled': ['/placeholder.svg', '/choptime-logo.jpeg'],
-      'Snacks': ['/placeholder.svg', '/choptime-logo.jpeg'],
-      'Drinks': ['/placeholder.svg', '/choptime-logo.jpeg']
+      Traditional: ['/placeholder.svg', '/choptime-logo.jpeg'],
+      Soup: ['/placeholder.svg', '/choptime-logo.jpeg'],
+      Rice: ['/placeholder.svg', '/choptime-logo.jpeg'],
+      Grilled: ['/placeholder.svg', '/choptime-logo.jpeg'],
+      Snacks: ['/placeholder.svg', '/choptime-logo.jpeg'],
+      Drinks: ['/placeholder.svg', '/choptime-logo.jpeg'],
     };
 
     res.json({
       categories: categoryImages,
-      available: ['/placeholder.svg', '/choptime-logo.jpeg', '/logo.svg']
+      available: ['/placeholder.svg', '/choptime-logo.jpeg', '/logo.svg'],
     });
   } catch (error) {
     console.error('Error getting food images:', error);
@@ -1266,7 +1295,7 @@ router.put('/dishes/update-images-by-category', async (req, res) => {
     if (error) throw error;
     res.json({
       message: `Updated ${data.length} dishes in category ${category}`,
-      updated: data
+      updated: data,
     });
   } catch (error) {
     console.error('Error bulk updating dish images:', error);
@@ -1286,13 +1315,15 @@ const upload = multer({
     fileSize: parseInt(process.env.MAX_FILE_SIZE) || 5242880, // 5MB default
   },
   fileFilter: (req, file, cb) => {
-    const allowedTypes = (process.env.ALLOWED_IMAGE_TYPES || 'image/jpeg,image/png,image/webp,image/gif').split(',');
+    const allowedTypes = (
+      process.env.ALLOWED_IMAGE_TYPES || 'image/jpeg,image/png,image/webp,image/gif'
+    ).split(',');
     if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
       cb(new Error(`Invalid file type. Allowed types: ${allowedTypes.join(', ')}`));
     }
-  }
+  },
 });
 
 // Reuse the existing Supabase client for storage operations
@@ -1313,9 +1344,10 @@ router.post('/upload-image', upload.single('image'), async (req, res) => {
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
 
     // Create folder structure: category/entity_type/entity_id/
-    const folderPath = category && entity_type && entity_id
-      ? `${category}/${entity_type}/${entity_id}/`
-      : 'general/';
+    const folderPath =
+      category && entity_type && entity_id
+        ? `${category}/${entity_type}/${entity_id}/`
+        : 'general/';
 
     const filePath = folderPath + fileName;
 
@@ -1324,7 +1356,7 @@ router.post('/upload-image', upload.single('image'), async (req, res) => {
       .from(bucket)
       .upload(filePath, req.file.buffer, {
         contentType: req.file.mimetype,
-        cacheControl: '3600'
+        cacheControl: '3600',
       });
 
     if (error) {
@@ -1333,9 +1365,7 @@ router.post('/upload-image', upload.single('image'), async (req, res) => {
     }
 
     // Get public URL
-    const { data: urlData } = supabaseStorage.storage
-      .from(bucket)
-      .getPublicUrl(filePath);
+    const { data: urlData } = supabaseStorage.storage.from(bucket).getPublicUrl(filePath);
 
     res.json({
       success: true,
@@ -1343,9 +1373,8 @@ router.post('/upload-image', upload.single('image'), async (req, res) => {
       file_path: filePath,
       file_name: fileName,
       file_size: req.file.size,
-      mime_type: req.file.mimetype
+      mime_type: req.file.mimetype,
     });
-
   } catch (error) {
     console.error('Error uploading image:', error);
     res.status(500).json({ error: 'Failed to upload image', details: error.message });
@@ -1358,9 +1387,7 @@ router.get('/image-url/:filePath(*)', async (req, res) => {
     const filePath = req.params.filePath;
     const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'choptym-images';
 
-    const { data } = supabaseStorage.storage
-      .from(bucket)
-      .getPublicUrl(filePath);
+    const { data } = supabaseStorage.storage.from(bucket).getPublicUrl(filePath);
 
     if (data?.publicUrl) {
       res.json({ image_url: data.publicUrl });
@@ -1379,9 +1406,7 @@ router.delete('/delete-image/:filePath(*)', async (req, res) => {
     const filePath = req.params.filePath;
     const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'choptym-images';
 
-    const { error } = await supabaseStorage.storage
-      .from(bucket)
-      .remove([filePath]);
+    const { error } = await supabaseStorage.storage.from(bucket).remove([filePath]);
 
     if (error) {
       console.error('Storage delete error:', error);
@@ -1407,13 +1432,11 @@ router.get('/list-images/:category?/:entityType?/:entityId?', async (req, res) =
     if (entityType) prefix += entityType + '/';
     if (entityId) prefix += entityId + '/';
 
-    const { data, error } = await supabaseStorage.storage
-      .from(bucket)
-      .list(prefix, {
-        limit: 100,
-        offset: 0,
-        sortBy: { column: 'created_at', order: 'desc' }
-      });
+    const { data, error } = await supabaseStorage.storage.from(bucket).list(prefix, {
+      limit: 100,
+      offset: 0,
+      sortBy: { column: 'created_at', order: 'desc' },
+    });
 
     if (error) {
       console.error('Storage list error:', error);
@@ -1421,20 +1444,21 @@ router.get('/list-images/:category?/:entityType?/:entityId?', async (req, res) =
     }
 
     // Get public URLs for all files
-    const filesWithUrls = data?.map(file => {
-      const { data: urlData } = supabaseStorage.storage
-        .from(bucket)
-        .getPublicUrl(prefix + file.name);
+    const filesWithUrls =
+      data?.map((file) => {
+        const { data: urlData } = supabaseStorage.storage
+          .from(bucket)
+          .getPublicUrl(prefix + file.name);
 
-      return {
-        ...file,
-        public_url: urlData?.publicUrl
-      };
-    }) || [];
+        return {
+          ...file,
+          public_url: urlData?.publicUrl,
+        };
+      }) || [];
 
     res.json({
       files: filesWithUrls,
-      count: filesWithUrls.length
+      count: filesWithUrls.length,
     });
   } catch (error) {
     console.error('Error listing images:', error);
@@ -1449,8 +1473,10 @@ router.post('/create-storage-bucket', async (req, res) => {
 
     const { data, error } = await supabaseStorage.storage.createBucket(bucket, {
       public: true,
-      allowedMimeTypes: (process.env.ALLOWED_IMAGE_TYPES || 'image/jpeg,image/png,image/webp,image/gif').split(','),
-      fileSizeLimit: parseInt(process.env.MAX_FILE_SIZE) || 5242880
+      allowedMimeTypes: (
+        process.env.ALLOWED_IMAGE_TYPES || 'image/jpeg,image/png,image/webp,image/gif'
+      ).split(','),
+      fileSizeLimit: parseInt(process.env.MAX_FILE_SIZE) || 5242880,
     });
 
     if (error && !error.message.includes('already exists')) {
@@ -1463,7 +1489,7 @@ router.post('/create-storage-bucket', async (req, res) => {
       message: error?.message?.includes('already exists')
         ? 'Storage bucket already exists'
         : 'Storage bucket created successfully',
-      bucket: bucket
+      bucket: bucket,
     });
   } catch (error) {
     console.error('Error creating storage bucket:', error);
@@ -1483,13 +1509,13 @@ router.get('/config', async (req, res) => {
       paymentMethod: {
         enabled: true,
         name: 'Payin Payment Gateway',
-        description: 'Secure payment processing with comprehensive transaction management'
+        description: 'Secure payment processing with comprehensive transaction management',
       },
 
       // Push notification configuration (public key only, private key stays server-side)
       notifications: {
         vapidPublicKey: process.env.VAPID_PUBLIC_KEY,
-        enabled: process.env.ENABLE_PUSH_NOTIFICATIONS === 'true' && !!process.env.VAPID_PUBLIC_KEY
+        enabled: process.env.ENABLE_PUSH_NOTIFICATIONS === 'true' && !!process.env.VAPID_PUBLIC_KEY,
       },
 
       // Feature flags
@@ -1497,22 +1523,22 @@ router.get('/config', async (req, res) => {
         enableEmailNotifications: process.env.ENABLE_EMAIL_NOTIFICATIONS === 'true',
         enableSmsNotifications: process.env.ENABLE_SMS_NOTIFICATIONS === 'true',
         enablePushNotifications: process.env.ENABLE_PUSH_NOTIFICATIONS === 'true',
-        enableAnalytics: process.env.ENABLE_ANALYTICS === 'true'
+        enableAnalytics: process.env.ENABLE_ANALYTICS === 'true',
       },
 
       // Delivery configuration
       delivery: {
         defaultFee: parseInt(process.env.DEFAULT_DELIVERY_FEE) || 500,
         freeDeliveryThreshold: parseInt(process.env.FREE_DELIVERY_THRESHOLD) || 5000,
-        maxDistance: parseInt(process.env.MAX_DELIVERY_DISTANCE) || 10
+        maxDistance: parseInt(process.env.MAX_DELIVERY_DISTANCE) || 10,
       },
 
       // Application info
       app: {
         name: 'ChopTym',
         version: '1.0.0',
-        environment: process.env.NODE_ENV || 'development'
-      }
+        environment: process.env.NODE_ENV || 'development',
+      },
     };
 
     res.json(config);
@@ -1538,7 +1564,7 @@ router.post('/payin/admin/auth', async (req, res) => {
       console.error('Payin credentials not configured in backend environment');
       return res.status(500).json({
         success: false,
-        error: 'Payin API configuration missing'
+        error: 'Payin API configuration missing',
       });
     }
 
@@ -1558,7 +1584,7 @@ router.post('/payin/admin/auth', async (req, res) => {
     if (!response.ok) {
       return res.status(response.status).json({
         success: false,
-        error: data.message || 'Authentication failed'
+        error: data.message || 'Authentication failed',
       });
     }
 
@@ -1566,13 +1592,13 @@ router.post('/payin/admin/auth', async (req, res) => {
     res.status(200).json({
       success: true,
       token: data.token,
-      message: data.message || 'Successfully logged in'
+      message: data.message || 'Successfully logged in',
     });
   } catch (error) {
     console.error('Payin admin auth error:', error);
     res.status(500).json({
       success: false,
-      error: 'Authentication service unavailable'
+      error: 'Authentication service unavailable',
     });
   }
 });
@@ -1588,14 +1614,21 @@ router.post('/payin/create_payment_links', async (req, res) => {
       amount,
       transaction_id,
       description,
-      pass_digital_charge
+      pass_digital_charge,
     } = req.body;
 
     // Validate required fields
-    if (!country_code || !name || !email || !transaction_id || amount === undefined || pass_digital_charge === undefined) {
+    if (
+      !country_code ||
+      !name ||
+      !email ||
+      !transaction_id ||
+      amount === undefined ||
+      pass_digital_charge === undefined
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -1603,7 +1636,7 @@ router.post('/payin/create_payment_links', async (req, res) => {
     if (!Number.isInteger(amount) || amount <= 0) {
       return res.status(400).json({
         success: false,
-        error: 'Amount must be a positive integer'
+        error: 'Amount must be a positive integer',
       });
     }
 
@@ -1613,7 +1646,7 @@ router.post('/payin/create_payment_links', async (req, res) => {
     if (!authToken) {
       return res.status(401).json({
         success: false,
-        error: 'Authorization token required'
+        error: 'Authorization token required',
       });
     }
 
@@ -1622,7 +1655,7 @@ router.post('/payin/create_payment_links', async (req, res) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
+        Authorization: `Bearer ${authToken}`,
       },
       body: JSON.stringify({
         country_code,
@@ -1632,7 +1665,7 @@ router.post('/payin/create_payment_links', async (req, res) => {
         amount,
         transaction_id,
         description,
-        pass_digital_charge
+        pass_digital_charge,
       }),
     });
 
@@ -1642,12 +1675,12 @@ router.post('/payin/create_payment_links', async (req, res) => {
       if (response.status === 404) {
         return res.status(404).json({
           success: false,
-          error: 'Country not found'
+          error: 'Country not found',
         });
       }
       return res.status(response.status).json({
         success: false,
-        error: data.message || 'Failed to create payment link'
+        error: data.message || 'Failed to create payment link',
       });
     }
 
@@ -1657,13 +1690,13 @@ router.post('/payin/create_payment_links', async (req, res) => {
       data: data.data,
       status: data.status || 200,
       message: data.message || 'Payment Link Successfully Created',
-      transaction_id: transaction_id // Include transaction_id as per spec
+      transaction_id: transaction_id, // Include transaction_id as per spec
     });
   } catch (error) {
     console.error('Payin create payment links error:', error);
     res.status(500).json({
       success: false,
-      error: 'Payment link creation service unavailable'
+      error: 'Payment link creation service unavailable',
     });
   }
 });
@@ -1677,7 +1710,7 @@ router.post('/payin/payment_link_status', async (req, res) => {
     if (!transaction_id) {
       return res.status(400).json({
         success: false,
-        error: 'Transaction ID is required'
+        error: 'Transaction ID is required',
       });
     }
 
@@ -1687,7 +1720,7 @@ router.post('/payin/payment_link_status', async (req, res) => {
     if (!authToken) {
       return res.status(401).json({
         success: false,
-        error: 'Authorization token required'
+        error: 'Authorization token required',
       });
     }
 
@@ -1696,7 +1729,7 @@ router.post('/payin/payment_link_status', async (req, res) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
+        Authorization: `Bearer ${authToken}`,
       },
       body: JSON.stringify({ transaction_id }),
     });
@@ -1707,12 +1740,12 @@ router.post('/payin/payment_link_status', async (req, res) => {
       if (response.status === 404) {
         return res.status(404).json({
           success: false,
-          error: 'Transaction ID does not exist'
+          error: 'Transaction ID does not exist',
         });
       }
       return res.status(response.status).json({
         success: false,
-        error: data.message || 'Failed to retrieve payment status'
+        error: data.message || 'Failed to retrieve payment status',
       });
     }
 
@@ -1721,13 +1754,13 @@ router.post('/payin/payment_link_status', async (req, res) => {
       success: true,
       data: data.data,
       status: data.status || 200,
-      message: data.message || 'Payment Link Status Retrieved Successfully'
+      message: data.message || 'Payment Link Status Retrieved Successfully',
     });
   } catch (error) {
     console.error('Payin payment link status error:', error);
     res.status(500).json({
       success: false,
-      error: 'Payment status service unavailable'
+      error: 'Payment status service unavailable',
     });
   }
 });

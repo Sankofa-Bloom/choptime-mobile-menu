@@ -5,9 +5,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Plus, Edit, Trash2, Store } from 'lucide-react';
 import { useAdminData } from '@/hooks/useAdminData';
 import { useToast } from '@/hooks/use-toast';
@@ -16,7 +35,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Restaurant } from '@/types/restaurant';
 
 const RestaurantManagement = () => {
-  const { restaurants, createRestaurant, updateRestaurant, deleteRestaurant, loading } = useAdminData();
+  const { restaurants, createRestaurant, updateRestaurant, deleteRestaurant, loading } =
+    useAdminData();
   const { toast } = useToast();
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -28,7 +48,7 @@ const RestaurantManagement = () => {
     logo_url: '',
     active: true,
     delivery_time_min: 15,
-    delivery_time_max: 45
+    delivery_time_max: 45,
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -43,7 +63,7 @@ const RestaurantManagement = () => {
       logo_url: '',
       active: true,
       delivery_time_min: 15,
-      delivery_time_max: 45
+      delivery_time_max: 45,
     });
     setImageFile(null);
     setLogoFile(null);
@@ -56,9 +76,9 @@ const RestaurantManagement = () => {
         .from(bucket)
         .upload(path, file, { upsert: true });
       if (error) throw error;
-      const { data: { publicUrl } } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(data.path);
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from(bucket).getPublicUrl(data.path);
       return publicUrl;
     } catch (error) {
       console.error('Upload error:', error);
@@ -87,28 +107,28 @@ const RestaurantManagement = () => {
           updatedFormData.logo_url = logoUrl;
         }
       }
-      const result = editingRestaurant 
+      const result = editingRestaurant
         ? await updateRestaurant(editingRestaurant.id, updatedFormData)
         : await createRestaurant(updatedFormData);
       if (result.success) {
         toast({
-          title: "Success",
+          title: 'Success',
           description: `Restaurant ${editingRestaurant ? 'updated' : 'created'} successfully`,
         });
         setIsDialogOpen(false);
         resetForm();
       } else {
         toast({
-          title: "Error",
+          title: 'Error',
           description: result.error,
-          variant: "destructive"
+          variant: 'destructive',
         });
       }
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to process request",
-        variant: "destructive"
+        title: 'Error',
+        description: 'Failed to process request',
+        variant: 'destructive',
       });
     } finally {
       setUploading(false);
@@ -125,7 +145,7 @@ const RestaurantManagement = () => {
       logo_url: restaurant.logo_url || '',
       active: restaurant.active,
       delivery_time_min: restaurant.delivery_time_min,
-      delivery_time_max: restaurant.delivery_time_max
+      delivery_time_max: restaurant.delivery_time_max,
     });
     setImageFile(null);
     setLogoFile(null);
@@ -137,14 +157,14 @@ const RestaurantManagement = () => {
       const result = await deleteRestaurant(id);
       if (result.success) {
         toast({
-          title: "Success",
-          description: "Restaurant deleted successfully",
+          title: 'Success',
+          description: 'Restaurant deleted successfully',
         });
       } else {
         toast({
-          title: "Error",
+          title: 'Error',
           description: result.error,
-          variant: "destructive"
+          variant: 'destructive',
         });
       }
     }
@@ -156,10 +176,7 @@ const RestaurantManagement = () => {
         <h2 className="text-2xl font-bold text-choptym-brown">Restaurant Management</h2>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button 
-              onClick={resetForm}
-              className="choptym-gradient hover:opacity-90 text-white"
-            >
+            <Button onClick={resetForm} className="choptym-gradient hover:opacity-90 text-white">
               <Plus className="w-4 h-4 mr-2" />
               Add Restaurant
             </Button>
@@ -177,15 +194,15 @@ const RestaurantManagement = () => {
                   <Input
                     id="name"
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
                   />
                 </div>
                 <div>
                   <Label htmlFor="town">Town *</Label>
-                  <Select onValueChange={(value) => setFormData({...formData, town: value})}>
+                  <Select onValueChange={(value) => setFormData({ ...formData, town: value })}>
                     <SelectTrigger>
-                      <SelectValue placeholder={formData.town || "Select town"} />
+                      <SelectValue placeholder={formData.town || 'Select town'} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Buea">Buea</SelectItem>
@@ -201,7 +218,7 @@ const RestaurantManagement = () => {
                   <Input
                     id="contact"
                     value={formData.contact_number}
-                    onChange={(e) => setFormData({...formData, contact_number: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, contact_number: e.target.value })}
                     placeholder="+237 6XX XXX XXX"
                     required
                   />
@@ -210,7 +227,7 @@ const RestaurantManagement = () => {
                   <Switch
                     id="active"
                     checked={formData.active}
-                    onCheckedChange={(checked) => setFormData({...formData, active: checked})}
+                    onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
                   />
                   <Label htmlFor="active">Active</Label>
                 </div>
@@ -227,7 +244,11 @@ const RestaurantManagement = () => {
                   />
                   {formData.image_url && (
                     <div className="mt-2">
-                      <img src={formData.image_url} alt="Current" className="w-20 h-20 object-cover rounded" />
+                      <img
+                        src={formData.image_url}
+                        alt="Current"
+                        className="w-20 h-20 object-cover rounded"
+                      />
                     </div>
                   )}
                   {imageFile && (
@@ -246,7 +267,11 @@ const RestaurantManagement = () => {
                   />
                   {formData.logo_url && (
                     <div className="mt-2">
-                      <img src={formData.logo_url} alt="Current logo" className="w-20 h-20 object-cover rounded" />
+                      <img
+                        src={formData.logo_url}
+                        alt="Current logo"
+                        className="w-20 h-20 object-cover rounded"
+                      />
                     </div>
                   )}
                   {logoFile && (
@@ -264,7 +289,9 @@ const RestaurantManagement = () => {
                     id="delivery_min"
                     type="number"
                     value={formData.delivery_time_min}
-                    onChange={(e) => setFormData({...formData, delivery_time_min: parseInt(e.target.value)})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, delivery_time_min: parseInt(e.target.value) })
+                    }
                     min="5"
                     max="120"
                   />
@@ -275,7 +302,9 @@ const RestaurantManagement = () => {
                     id="delivery_max"
                     type="number"
                     value={formData.delivery_time_max}
-                    onChange={(e) => setFormData({...formData, delivery_time_max: parseInt(e.target.value)})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, delivery_time_max: parseInt(e.target.value) })
+                    }
                     min="10"
                     max="180"
                   />
@@ -283,14 +312,10 @@ const RestaurantManagement = () => {
               </div>
 
               <div className="flex justify-end gap-2">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => setIsDialogOpen(false)}
-                >
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Cancel
                 </Button>
-                <Button 
+                <Button
                   type="submit"
                   disabled={uploading}
                   className="choptym-gradient hover:opacity-90 text-white"
@@ -328,8 +353,8 @@ const RestaurantManagement = () => {
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-2">
                       {restaurant.logo_url && (
-                        <img 
-                          src={restaurant.logo_url} 
+                        <img
+                          src={restaurant.logo_url}
                           alt={restaurant.name}
                           className="w-8 h-8 rounded object-cover"
                         />
@@ -343,17 +368,13 @@ const RestaurantManagement = () => {
                     {restaurant.delivery_time_min}-{restaurant.delivery_time_max} min
                   </TableCell>
                   <TableCell>
-                    <Badge variant={restaurant.active ? "default" : "secondary"}>
+                    <Badge variant={restaurant.active ? 'default' : 'secondary'}>
                       {restaurant.active ? 'Active' : 'Inactive'}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleEdit(restaurant)}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => handleEdit(restaurant)}>
                         <Edit className="w-4 h-4" />
                       </Button>
                       <Button

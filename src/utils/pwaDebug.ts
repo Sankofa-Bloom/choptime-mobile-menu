@@ -14,8 +14,8 @@ export const checkPWAInstallability = () => {
     installedState: {
       standalone: window.matchMedia('(display-mode: standalone)').matches,
       webView: (navigator as { standalone?: boolean }).standalone === true,
-      localStorage: localStorage.getItem('pwa-prompt-dismissed')
-    }
+      localStorage: localStorage.getItem('pwa-prompt-dismissed'),
+    },
   };
 
   console.log('PWA Installability Check:', results);
@@ -47,7 +47,7 @@ export const testManifestFetch = async () => {
 
 export const debugPWAInstallPrompt = () => {
   let hasPromptFired = false;
-  
+
   const beforeInstallPromptHandler = (e: Event) => {
     hasPromptFired = true;
     console.log('✅ beforeinstallprompt event fired!', e);
@@ -80,6 +80,6 @@ if (typeof window !== 'undefined') {
   (window as Window & { pwaDebug?: typeof debugPWAInstallPrompt }).pwaDebug = {
     checkPWAInstallability,
     testManifestFetch,
-    debugPWAInstallPrompt
+    debugPWAInstallPrompt,
   };
 }

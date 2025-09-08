@@ -1,22 +1,19 @@
-import { useLocation, Link } from "react-router-dom";
-import { useEffect } from "react";
+import { useLocation, Link } from 'react-router-dom';
+import { useEffect } from 'react';
 
 const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
+    console.error('404 Error: User attempted to access non-existent route:', location.pathname);
   }, [location.pathname]);
 
   // Provide helpful guidance for common route mistakes
   const getHelpfulMessage = (pathname: string) => {
     if (pathname === '/login') {
       return {
-        title: "Looking for Admin Login?",
-        message: "The admin login page has moved. Click the button below to access it.",
+        title: 'Looking for Admin Login?',
+        message: 'The admin login page has moved. Click the button below to access it.',
         action: (
           <Link
             to="/dash/login"
@@ -24,7 +21,7 @@ const NotFound = () => {
           >
             Go to Admin Login
           </Link>
-        )
+        ),
       };
     }
     return null;
@@ -42,9 +39,7 @@ const NotFound = () => {
             <h2 className="text-2xl font-semibold text-choptym-brown mb-4">
               {helpfulContent.title}
             </h2>
-            <p className="text-lg text-choptym-brown/70 mb-6">
-              {helpfulContent.message}
-            </p>
+            <p className="text-lg text-choptym-brown/70 mb-6">{helpfulContent.message}</p>
             {helpfulContent.action}
           </>
         ) : (

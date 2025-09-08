@@ -17,13 +17,15 @@ const LOG_LEVELS = {
   ERROR: 0,
   WARN: 1,
   INFO: 2,
-  DEBUG: 3
+  DEBUG: 3,
 };
 
 // Current log level based on environment
 const CURRENT_LEVEL = process.env.LOG_LEVEL
   ? LOG_LEVELS[process.env.LOG_LEVEL.toUpperCase()]
-  : (process.env.NODE_ENV === 'production' ? LOG_LEVELS.INFO : LOG_LEVELS.DEBUG);
+  : process.env.NODE_ENV === 'production'
+    ? LOG_LEVELS.INFO
+    : LOG_LEVELS.DEBUG;
 
 /**
  * Format log message
@@ -34,7 +36,7 @@ function formatMessage(level, message, meta = {}) {
     timestamp,
     level,
     message,
-    ...meta
+    ...meta,
   };
 
   if (process.env.LOG_FORMAT === 'simple') {
@@ -124,7 +126,7 @@ class Logger {
         status: res.statusCode,
         responseTime: `${responseTime}ms`,
         ip: req.ip,
-        userAgent: req.get('User-Agent')
+        userAgent: req.get('User-Agent'),
       };
 
       this.info('HTTP Request', meta);
@@ -139,5 +141,5 @@ const logger = new Logger();
 module.exports = {
   logger,
   Logger,
-  LOG_LEVELS
+  LOG_LEVELS,
 };

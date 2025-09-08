@@ -133,13 +133,17 @@ export default defineConfig({
         manualChunks: {
           // Vendor chunks
           'react-vendor': ['react', 'react-dom'],
-          'ui-vendor': ['@radix-ui/react-dialog', '@radix-ui/react-select', '@radix-ui/react-toast'],
+          'ui-vendor': [
+            '@radix-ui/react-dialog',
+            '@radix-ui/react-select',
+            '@radix-ui/react-toast',
+          ],
           'supabase-vendor': ['@supabase/supabase-js'],
 
           // Feature chunks
-          'payment': ['@stripe/stripe-js'],
-          'maps': ['mapbox-gl'],
-          'charts': ['recharts'],
+          payment: ['@stripe/stripe-js'],
+          maps: ['mapbox-gl'],
+          charts: ['recharts'],
         },
         // Naming pattern
         chunkFileNames: 'assets/[name]-[hash].js',
@@ -205,12 +209,7 @@ export default defineConfig({
 
   // Optimization
   optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      '@supabase/supabase-js',
-      'lucide-react',
-    ],
+    include: ['react', 'react-dom', '@supabase/supabase-js', 'lucide-react'],
     exclude: ['@vite/client', '@vite/env'],
   },
 

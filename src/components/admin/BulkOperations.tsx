@@ -3,15 +3,15 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
-import { 
-  AlertTriangle, 
-  CheckCircle, 
-  Trash2, 
-  Power, 
+import {
+  AlertTriangle,
+  CheckCircle,
+  Trash2,
+  Power,
   PowerOff,
   Download,
   Copy,
-  MoreHorizontal
+  MoreHorizontal,
 } from 'lucide-react';
 import { BulkOperationResult } from '@/hooks/useAdminData';
 
@@ -58,12 +58,12 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
   showDelete = true,
   showExport = false,
   showCopy = false,
-  loading = false
+  loading = false,
 }) => {
   // =============================================================================
   // STATE MANAGEMENT
   // =============================================================================
-  
+
   const [operationLoading, setOperationLoading] = useState(false);
   const [lastOperationResult, setLastOperationResult] = useState<BulkOperationResult | null>(null);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -84,14 +84,14 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
    */
   const handleBulkActivate = async () => {
     if (!onBulkActivate) return;
-    
+
     try {
       setOperationLoading(true);
       setLastOperationResult(null);
-      
+
       const result = await onBulkActivate();
       setLastOperationResult(result);
-      
+
       if (result.success) {
         // Clear selection on success
         onClearSelection?.();
@@ -101,7 +101,7 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
       setLastOperationResult({
         success: false,
         message: 'Operation failed unexpectedly',
-        affectedCount: 0
+        affectedCount: 0,
       });
     } finally {
       setOperationLoading(false);
@@ -113,14 +113,14 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
    */
   const handleBulkDeactivate = async () => {
     if (!onBulkDeactivate) return;
-    
+
     try {
       setOperationLoading(true);
       setLastOperationResult(null);
-      
+
       const result = await onBulkDeactivate();
       setLastOperationResult(result);
-      
+
       if (result.success) {
         // Clear selection on success
         onClearSelection?.();
@@ -130,7 +130,7 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
       setLastOperationResult({
         success: false,
         message: 'Operation failed unexpectedly',
-        affectedCount: 0
+        affectedCount: 0,
       });
     } finally {
       setOperationLoading(false);
@@ -142,15 +142,15 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
    */
   const handleBulkDelete = async () => {
     if (!onBulkDelete) return;
-    
+
     try {
       setOperationLoading(true);
       setLastOperationResult(null);
       setShowConfirmDelete(false);
-      
+
       const result = await onBulkDelete();
       setLastOperationResult(result);
-      
+
       if (result.success) {
         // Clear selection on success
         onClearSelection?.();
@@ -160,7 +160,7 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
       setLastOperationResult({
         success: false,
         message: 'Operation failed unexpectedly',
-        affectedCount: 0
+        affectedCount: 0,
       });
     } finally {
       setOperationLoading(false);
@@ -325,8 +325,8 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
 
       {/* Operation Results */}
       {lastOperationResult && (
-        <Alert 
-          variant={lastOperationResult.success ? "default" : "destructive"}
+        <Alert
+          variant={lastOperationResult.success ? 'default' : 'destructive'}
           className="border-l-4 border-l-current"
         >
           {lastOperationResult.success ? (
@@ -356,12 +356,12 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
               <AlertTriangle className="h-6 w-6 text-red-600" />
               <h3 className="text-lg font-semibold text-gray-900">Confirm Bulk Delete</h3>
             </div>
-            
+
             <p className="text-gray-600 mb-6">
-              Are you sure you want to delete {selectedItems.length} selected {itemType}? 
-              This action cannot be undone.
+              Are you sure you want to delete {selectedItems.length} selected {itemType}? This
+              action cannot be undone.
             </p>
-            
+
             <div className="flex gap-3 justify-end">
               <Button
                 variant="outline"
@@ -396,4 +396,4 @@ const BulkOperations: React.FC<BulkOperationsProps> = ({
   );
 };
 
-export default BulkOperations; 
+export default BulkOperations;

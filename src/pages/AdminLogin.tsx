@@ -15,7 +15,7 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { loginWithEmail, isAdmin, loading: authLoading } = useAdminAuth();
 
   // Clear errors when inputs change
@@ -25,7 +25,7 @@ const AdminLogin = () => {
 
   if (authLoading) {
     return (
-      <ChopTymLoader 
+      <ChopTymLoader
         size="md"
         message="Checking authentication..."
         subMessage="Verifying admin status"
@@ -40,7 +40,7 @@ const AdminLogin = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email.trim()) {
       setError('Email is required');
       return;
@@ -56,7 +56,7 @@ const AdminLogin = () => {
 
     try {
       const result = await loginWithEmail(email.trim(), password);
-      
+
       if (!result?.success) {
         setError(result?.error || 'Login failed');
       }
@@ -80,9 +80,7 @@ const AdminLogin = () => {
           <div className="w-16 h-16 bg-gradient-to-br from-choptym-orange to-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
             <Mail className="w-8 h-8 text-white" />
           </div>
-          <CardTitle className="text-2xl font-bold text-choptym-brown">
-            ChopTym Admin
-          </CardTitle>
+          <CardTitle className="text-2xl font-bold text-choptym-brown">ChopTym Admin</CardTitle>
           <p className="text-sm text-choptym-brown/70 mt-2">
             Sign in to access the admin dashboard
           </p>
@@ -95,7 +93,7 @@ const AdminLogin = () => {
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
-            
+
             <div className="space-y-2">
               <Label htmlFor="email" className="text-choptym-brown font-medium">
                 Email Address
@@ -114,7 +112,7 @@ const AdminLogin = () => {
                 />
               </div>
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="password" className="text-choptym-brown font-medium">
                 Password
@@ -123,7 +121,7 @@ const AdminLogin = () => {
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   id="password"
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
@@ -147,9 +145,9 @@ const AdminLogin = () => {
                 </Button>
               </div>
             </div>
-            
-            <Button 
-              type="submit" 
+
+            <Button
+              type="submit"
               disabled={loading || !email.trim() || !password.trim() || !validateEmail(email)}
               className="w-full bg-gradient-to-r from-choptym-orange to-orange-600 hover:from-choptym-orange/90 hover:to-orange-600/90 text-white font-medium py-3 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -164,9 +162,7 @@ const AdminLogin = () => {
             </Button>
 
             <div className="text-center pt-2">
-              <p className="text-xs text-gray-500">
-                Need help? Contact your system administrator
-              </p>
+              <p className="text-xs text-gray-500">Need help? Contact your system administrator</p>
             </div>
           </form>
         </CardContent>

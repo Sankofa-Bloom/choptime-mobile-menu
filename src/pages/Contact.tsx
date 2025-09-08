@@ -19,53 +19,53 @@ const Contact: React.FC = () => {
     email: '',
     phone: '',
     subject: '',
-    message: ''
+    message: '',
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validation
     if (!formData.name.trim()) {
       toast({
-        title: "Name Required",
-        description: "Please enter your name",
-        variant: "destructive"
+        title: 'Name Required',
+        description: 'Please enter your name',
+        variant: 'destructive',
       });
       return;
     }
 
     if (!formData.email.trim() || !isValidEmail(formData.email)) {
       toast({
-        title: "Valid Email Required",
-        description: "Please enter a valid email address",
-        variant: "destructive"
+        title: 'Valid Email Required',
+        description: 'Please enter a valid email address',
+        variant: 'destructive',
       });
       return;
     }
 
     if (!formData.subject.trim()) {
       toast({
-        title: "Subject Required",
-        description: "Please enter a subject for your message",
-        variant: "destructive"
+        title: 'Subject Required',
+        description: 'Please enter a subject for your message',
+        variant: 'destructive',
       });
       return;
     }
 
     if (!formData.message.trim()) {
       toast({
-        title: "Message Required",
-        description: "Please enter your message",
-        variant: "destructive"
+        title: 'Message Required',
+        description: 'Please enter your message',
+        variant: 'destructive',
       });
       return;
     }
@@ -79,12 +79,12 @@ const Contact: React.FC = () => {
         from_email: formData.email,
         from_phone: formData.phone,
         subject: formData.subject,
-        message: formData.message
+        message: formData.message,
       });
 
       if (success) {
         toast({
-          title: "Message Sent Successfully!",
+          title: 'Message Sent Successfully!',
           description: "We'll get back to you as soon as possible.",
         });
 
@@ -94,7 +94,7 @@ const Contact: React.FC = () => {
           email: '',
           phone: '',
           subject: '',
-          message: ''
+          message: '',
         });
       } else {
         throw new Error('Failed to send email');
@@ -102,9 +102,9 @@ const Contact: React.FC = () => {
     } catch (error) {
       console.error('Error sending contact form:', error);
       toast({
-        title: "Failed to Send Message",
-        description: "Please try again or contact us directly.",
-        variant: "destructive"
+        title: 'Failed to Send Message',
+        description: 'Please try again or contact us directly.',
+        variant: 'destructive',
       });
     } finally {
       setIsSubmitting(false);
@@ -141,12 +141,10 @@ const Contact: React.FC = () => {
           {/* Contact Information */}
           <div className="space-y-8">
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Get in Touch
-              </h2>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">Get in Touch</h2>
               <p className="text-lg text-gray-600 mb-8">
-                Have questions about our services? Need help with an order? 
-                We're here to help! Send us a message and we'll respond as soon as possible.
+                Have questions about our services? Need help with an order? We're here to help! Send
+                us a message and we'll respond as soon as possible.
               </p>
             </div>
 
@@ -158,9 +156,7 @@ const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                  <p className="text-gray-600">
-                    support@choptym.com
-                  </p>
+                  <p className="text-gray-600">support@choptym.com</p>
                 </div>
               </div>
 
@@ -170,9 +166,7 @@ const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Phone / WhatsApp</h3>
-                  <p className="text-gray-600">
-                    +237 670 416 449
-                  </p>
+                  <p className="text-gray-600">+237 670 416 449</p>
                 </div>
               </div>
 
@@ -182,9 +176,7 @@ const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Address</h3>
-                  <p className="text-gray-600">
-                    Busumbu Junction, Limbe - Cameroon
-                  </p>
+                  <p className="text-gray-600">Busumbu Junction, Limbe - Cameroon</p>
                 </div>
               </div>
 
@@ -195,7 +187,8 @@ const Contact: React.FC = () => {
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Business Hours</h3>
                   <p className="text-gray-600">
-                    Monday - Saturday: 8:00 AM - 10:00 PM<br />
+                    Monday - Saturday: 8:00 AM - 10:00 PM
+                    <br />
                     Sunday: 10:00 AM - 8:00 PM
                   </p>
                 </div>
@@ -204,9 +197,7 @@ const Contact: React.FC = () => {
 
             {/* Additional Info */}
             <div className="bg-orange-50 p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Why Choose ChopTym?
-              </h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Why Choose ChopTym?</h3>
               <ul className="text-gray-600 space-y-2">
                 <li>• Authentic Cameroonian cuisine</li>
                 <li>• Fast and reliable delivery</li>
@@ -322,4 +313,4 @@ const Contact: React.FC = () => {
   );
 };
 
-export default Contact; 
+export default Contact;

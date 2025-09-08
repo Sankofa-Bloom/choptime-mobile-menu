@@ -18,22 +18,22 @@ app.get('/health', (req, res) => {
 app.post('/api/payment-webhook', async (req, res) => {
   try {
     console.log('Received webhook:', req.body);
-    
+
     const result = await handlePaymentWebhook({
       body: req.body,
       headers: req.headers,
       ip: req.ip,
-      get: (header) => req.get(header)
+      get: (header) => req.get(header),
     });
 
     // Return the webhook processing result
     res.status(result.status).json(result);
   } catch (error) {
     console.error('Webhook error:', error);
-    res.status(500).json({ 
-      status: 500, 
+    res.status(500).json({
+      status: 500,
       error: 'Internal server error',
-      message: error.message 
+      message: error.message,
     });
   }
 });
@@ -43,12 +43,12 @@ app.get('/payment-redirect/:reference', async (req, res) => {
   try {
     const { reference } = req.params;
     const { status } = req.query;
-    
+
     console.log(`Payment redirect for reference: ${reference}, status: ${status}`);
-    
+
     // Determine redirect URL based on payment status
     let redirectUrl;
-    
+
     switch (status) {
       case 'success':
         redirectUrl = `${process.env.FAPSHI_RETURN_URL || 'https://choptym.com/payment-success'}?reference=${reference}&status=success`;
@@ -62,10 +62,9 @@ app.get('/payment-redirect/:reference', async (req, res) => {
       default:
         redirectUrl = `${process.env.FAPSHI_RETURN_URL || 'https://choptym.com/payment-success'}?reference=${reference}&status=unknown`;
     }
-    
+
     console.log(`Redirecting to: ${redirectUrl}`);
     res.redirect(redirectUrl);
-    
   } catch (error) {
     console.error('Payment redirect error:', error);
     // Fallback redirect to success page with error
@@ -77,7 +76,7 @@ app.get('/payment-redirect/:reference', async (req, res) => {
 // Payment success page endpoint (legacy)
 app.get('/payment-success', (req, res) => {
   const { reference, status } = req.query;
-  
+
   // Redirect to the React app's payment success page
   const redirectUrl = `${process.env.FAPSHI_RETURN_URL || 'https://choptym.com/payment-success'}?reference=${reference || ''}&status=${status || 'success'}`;
   res.redirect(redirectUrl);
@@ -91,4 +90,4 @@ app.listen(PORT, () => {
   console.log(`Payment success redirect: http://localhost:${PORT}/payment-success`);
 });
 
-module.exports = app; 
+module.exports = app;

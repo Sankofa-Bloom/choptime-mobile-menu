@@ -23,7 +23,7 @@ export const useDashboardStats = () => {
   const [stats, setStats] = useState<DashboardStats>({
     restaurants: { total: 0, active: 0 },
     dishes: { total: 0 },
-    orders: { total: 0, pending: 0, today: 0 }
+    orders: { total: 0, pending: 0, today: 0 },
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,16 +66,16 @@ export const useDashboardStats = () => {
 
       // Restaurants stats
       const totalRestaurants = restaurantsData.length;
-      const activeRestaurants = restaurantsData.filter(r => r.active).length;
+      const activeRestaurants = restaurantsData.filter((r) => r.active).length;
 
       // Orders stats
       const totalOrders = ordersData.length;
-      const pendingOrders = ordersData.filter(o => o.status === 'pending').length;
+      const pendingOrders = ordersData.filter((o) => o.status === 'pending').length;
 
       // Today's orders (last 24 hours)
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const todayOrders = ordersData.filter(o => {
+      const todayOrders = ordersData.filter((o) => {
         const orderDate = new Date(o.created_at);
         return orderDate >= today;
       }).length;
@@ -83,18 +83,17 @@ export const useDashboardStats = () => {
       setStats({
         restaurants: {
           total: totalRestaurants,
-          active: activeRestaurants
+          active: activeRestaurants,
         },
         dishes: {
-          total: dishesCount || 0
+          total: dishesCount || 0,
         },
         orders: {
           total: totalOrders,
           pending: pendingOrders,
-          today: todayOrders
-        }
+          today: todayOrders,
+        },
       });
-
     } catch (err) {
       console.error('Error fetching dashboard stats:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch stats');
@@ -115,6 +114,6 @@ export const useDashboardStats = () => {
     stats,
     loading,
     error,
-    refreshStats
+    refreshStats,
   };
 };

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,7 +17,7 @@ import {
   DollarSign,
   FileText,
   Bell,
-  BarChart3
+  BarChart3,
 } from 'lucide-react';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAdminData } from '@/hooks/useAdminData';
@@ -42,12 +41,7 @@ const AdminDashboardContent: React.FC = () => {
   // =============================================================================
 
   const { admin, logoutAdmin } = useAdminAuth();
-  const {
-    stats,
-    loading,
-    error,
-    refetch
-  } = useAdminData();
+  const { stats, loading, error, refetch } = useAdminData();
 
   const { addNotification } = useNotifications();
 
@@ -69,10 +63,10 @@ const AdminDashboardContent: React.FC = () => {
           type: 'info',
           title: 'Create Restaurant',
           message: 'Opening restaurant creation form...',
-          duration: 3000
+          duration: 3000,
         });
         // TODO: Implement restaurant creation modal
-      }
+      },
     },
     {
       key: 's',
@@ -83,9 +77,9 @@ const AdminDashboardContent: React.FC = () => {
           type: 'success',
           title: 'Save Changes',
           message: 'All changes have been saved successfully!',
-          duration: 3000
+          duration: 3000,
         });
-      }
+      },
     },
     {
       key: 'Delete',
@@ -95,9 +89,9 @@ const AdminDashboardContent: React.FC = () => {
           type: 'info',
           title: 'Delete Items',
           message: 'Use the delete buttons in each management section',
-          duration: 3000
+          duration: 3000,
         });
-      }
+      },
     },
     {
       key: 'r',
@@ -108,10 +102,10 @@ const AdminDashboardContent: React.FC = () => {
           type: 'info',
           title: 'Refresh Data',
           message: 'Refreshing all data...',
-          duration: 2000
+          duration: 2000,
         });
-      }
-    }
+      },
+    },
   ];
 
   useKeyboardShortcuts({ shortcuts });
@@ -129,7 +123,7 @@ const AdminDashboardContent: React.FC = () => {
       type: 'info',
       title: 'Data Refresh',
       message: 'Refreshing all data...',
-      duration: 2000
+      duration: 2000,
     });
   };
 
@@ -174,7 +168,9 @@ const AdminDashboardContent: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-gray-900">System Settings</h2>
-                  <p className="text-sm text-gray-600">Configure system-wide settings and preferences</p>
+                  <p className="text-sm text-gray-600">
+                    Configure system-wide settings and preferences
+                  </p>
                 </div>
               </div>
             </CardHeader>
@@ -260,7 +256,9 @@ const AdminDashboardContent: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-gray-900">Analytics & Reports</h2>
-                  <p className="text-sm text-gray-600">View detailed analytics and generate reports</p>
+                  <p className="text-sm text-gray-600">
+                    View detailed analytics and generate reports
+                  </p>
                 </div>
               </div>
             </CardHeader>
@@ -268,7 +266,9 @@ const AdminDashboardContent: React.FC = () => {
               <div className="text-center py-12">
                 <BarChart3 className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Analytics Coming Soon</h3>
-                <p className="text-gray-600">Detailed analytics and reporting features are under development.</p>
+                <p className="text-gray-600">
+                  Detailed analytics and reporting features are under development.
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -291,8 +291,12 @@ const AdminDashboardContent: React.FC = () => {
             <CardContent className="p-6">
               <div className="text-center py-12">
                 <FileText className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Data Management Coming Soon</h3>
-                <p className="text-gray-600">Bulk data operations and management features are under development.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Data Management Coming Soon
+                </h3>
+                <p className="text-gray-600">
+                  Bulk data operations and management features are under development.
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -315,8 +319,12 @@ const AdminDashboardContent: React.FC = () => {
             <CardContent className="p-6">
               <div className="text-center py-12">
                 <Bell className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Notification Settings Coming Soon</h3>
-                <p className="text-gray-600">Advanced notification configuration features are under development.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Notification Settings Coming Soon
+                </h3>
+                <p className="text-gray-600">
+                  Advanced notification configuration features are under development.
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -346,7 +354,7 @@ const AdminDashboardContent: React.FC = () => {
             <h2 className="text-2xl font-bold text-choptym-brown mb-2">Access Denied</h2>
             <p className="text-gray-600 mb-6">You don't have permission to access this page.</p>
             <Button
-              onClick={() => window.location.href = '/dash/login'}
+              onClick={() => (window.location.href = '/dash/login')}
               className="bg-gradient-to-r from-choptym-orange to-orange-600 hover:from-choptym-orange/90 hover:to-orange-600/90 text-white"
             >
               Go to Login
@@ -460,9 +468,7 @@ const AdminDashboardContent: React.FC = () => {
 
         {/* Main Content Area */}
         <div className="flex-1 overflow-auto">
-          <div className="p-4 sm:p-6 lg:p-8">
-            {renderContent()}
-          </div>
+          <div className="p-4 sm:p-6 lg:p-8">{renderContent()}</div>
         </div>
       </div>
     </div>

@@ -39,13 +39,13 @@ function cacheMiddleware(options = {}) {
 
     // Cache miss - intercept response
     const originalJson = res.json;
-    res.json = function(data) {
+    res.json = function (data) {
       // Only cache successful responses
       if (res.statusCode >= 200 && res.statusCode < 300) {
         cache.set(cacheKey, {
           data,
-          expires: Date.now() + (ttl * 1000),
-          statusCode: res.statusCode
+          expires: Date.now() + ttl * 1000,
+          statusCode: res.statusCode,
         });
 
         // Clean up expired entries periodically
@@ -78,7 +78,7 @@ async function invalidateCache(pattern) {
     }
   }
 
-  keysToDelete.forEach(key => {
+  keysToDelete.forEach((key) => {
     cache.delete(key);
     console.log(`Cache invalidated: ${key}`);
   });
@@ -117,7 +117,7 @@ function getCacheStats() {
     active: activeEntries,
     expired: expiredEntries,
     hitRate: 0, // Would need to track hits/misses for accurate rate
-    memoryUsage: JSON.stringify([...cache]).length
+    memoryUsage: JSON.stringify([...cache]).length,
   };
 }
 
@@ -151,5 +151,5 @@ module.exports = {
   invalidateCache,
   clearCache,
   getCacheStats,
-  cleanupExpired
+  cleanupExpired,
 };

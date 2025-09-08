@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -26,7 +25,7 @@ const Header: React.FC<HeaderProps> = ({
   onCartClick,
   showPWAPrompt,
   onInstallPWA,
-  onDismissPWA
+  onDismissPWA,
 }) => {
   const navigate = useNavigate();
   return (
@@ -36,21 +35,21 @@ const Header: React.FC<HeaderProps> = ({
         <div className="bg-choptym-orange text-white p-4 text-center relative animate-slide-up">
           <div className="flex items-center justify-center gap-2 mb-2">
             <Download className="w-5 h-5" />
-                    <span className="font-semibold">Install ChopTym App</span>
-      </div>
-      <p className="text-sm mb-3">Add ChopTym to your home screen for quick access!</p>
+            <span className="font-semibold">Install ChopTym App</span>
+          </div>
+          <p className="text-sm mb-3">Add ChopTym to your home screen for quick access!</p>
           <div className="flex gap-2 justify-center">
-            <Button 
-              size="sm" 
-              variant="secondary" 
+            <Button
+              size="sm"
+              variant="secondary"
               onClick={onInstallPWA}
               className="bg-white text-choptym-orange hover:bg-gray-100"
             >
               📲 Install Now
             </Button>
-            <Button 
-              size="sm" 
-              variant="ghost" 
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={onDismissPWA}
               className="text-white hover:bg-white/20"
             >

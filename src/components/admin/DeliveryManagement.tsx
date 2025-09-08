@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,9 +5,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Plus, Edit, Truck } from 'lucide-react';
 import { useAdminData } from '@/hooks/useAdminData';
 import { useToast } from '@/hooks/use-toast';
@@ -25,7 +43,7 @@ const DeliveryManagement = () => {
     distance_min: 0,
     distance_max: 5,
     fee: 500,
-    active: true
+    active: true,
   });
 
   const resetForm = () => {
@@ -35,30 +53,30 @@ const DeliveryManagement = () => {
       distance_min: 0,
       distance_max: 5,
       fee: 500,
-      active: true
+      active: true,
     });
     setEditingZone(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const result = editingZone 
+
+    const result = editingZone
       ? await updateDeliveryZone(editingZone.id, formData)
       : await createDeliveryZone(formData);
 
     if (result.success) {
       toast({
-        title: "Success",
+        title: 'Success',
         description: `Delivery zone ${editingZone ? 'updated' : 'created'} successfully`,
       });
       setIsDialogOpen(false);
       resetForm();
     } else {
       toast({
-        title: "Error",
+        title: 'Error',
         description: result.error,
-        variant: "destructive"
+        variant: 'destructive',
       });
     }
   };
@@ -71,7 +89,7 @@ const DeliveryManagement = () => {
       distance_min: zone.distance_min,
       distance_max: zone.distance_max,
       fee: zone.fee,
-      active: zone.active
+      active: zone.active,
     });
     setIsDialogOpen(true);
   };
@@ -81,13 +99,16 @@ const DeliveryManagement = () => {
   };
 
   // Group zones by town
-  const zonesByTown = deliveryZones.reduce((acc, zone) => {
-    if (!acc[zone.town]) {
-      acc[zone.town] = [];
-    }
-    acc[zone.town].push(zone);
-    return acc;
-  }, {} as Record<string, DeliveryZone[]>);
+  const zonesByTown = deliveryZones.reduce(
+    (acc, zone) => {
+      if (!acc[zone.town]) {
+        acc[zone.town] = [];
+      }
+      acc[zone.town].push(zone);
+      return acc;
+    },
+    {} as Record<string, DeliveryZone[]>,
+  );
 
   return (
     <div className="space-y-6">
@@ -95,10 +116,7 @@ const DeliveryManagement = () => {
         <h2 className="text-2xl font-bold text-choptym-brown">Delivery Zone Management</h2>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button 
-              onClick={resetForm}
-              className="choptym-gradient hover:opacity-90 text-white"
-            >
+            <Button onClick={resetForm} className="choptym-gradient hover:opacity-90 text-white">
               <Plus className="w-4 h-4 mr-2" />
               Add Delivery Zone
             </Button>
@@ -112,9 +130,9 @@ const DeliveryManagement = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <Label htmlFor="town">Town *</Label>
-                <Select onValueChange={(value) => setFormData({...formData, town: value})}>
+                <Select onValueChange={(value) => setFormData({ ...formData, town: value })}>
                   <SelectTrigger>
-                    <SelectValue placeholder={formData.town || "Select town"} />
+                    <SelectValue placeholder={formData.town || 'Select town'} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Buea">Buea</SelectItem>
@@ -128,7 +146,7 @@ const DeliveryManagement = () => {
                 <Input
                   id="zone_name"
                   value={formData.zone_name}
-                  onChange={(e) => setFormData({...formData, zone_name: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, zone_name: e.target.value })}
                   placeholder="e.g., Town Center, Suburbs"
                   required
                 />
@@ -141,7 +159,9 @@ const DeliveryManagement = () => {
                     id="distance_min"
                     type="number"
                     value={formData.distance_min}
-                    onChange={(e) => setFormData({...formData, distance_min: parseInt(e.target.value)})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, distance_min: parseInt(e.target.value) })
+                    }
                     min="0"
                   />
                 </div>
@@ -151,7 +171,9 @@ const DeliveryManagement = () => {
                     id="distance_max"
                     type="number"
                     value={formData.distance_max}
-                    onChange={(e) => setFormData({...formData, distance_max: parseInt(e.target.value)})}
+                    onChange={(e) =>
+                      setFormData({ ...formData, distance_max: parseInt(e.target.value) })
+                    }
                     min="1"
                   />
                 </div>
@@ -163,7 +185,7 @@ const DeliveryManagement = () => {
                   id="fee"
                   type="number"
                   value={formData.fee}
-                  onChange={(e) => setFormData({...formData, fee: parseInt(e.target.value)})}
+                  onChange={(e) => setFormData({ ...formData, fee: parseInt(e.target.value) })}
                   min="0"
                   step="100"
                   required
@@ -174,23 +196,16 @@ const DeliveryManagement = () => {
                 <Switch
                   id="active"
                   checked={formData.active}
-                  onCheckedChange={(checked) => setFormData({...formData, active: checked})}
+                  onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
                 />
                 <Label htmlFor="active">Active</Label>
               </div>
 
               <div className="flex justify-end gap-2">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => setIsDialogOpen(false)}
-                >
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Cancel
                 </Button>
-                <Button 
-                  type="submit"
-                  className="choptym-gradient hover:opacity-90 text-white"
-                >
+                <Button type="submit" className="choptym-gradient hover:opacity-90 text-white">
                   {editingZone ? 'Update' : 'Create'} Zone
                 </Button>
               </div>
@@ -222,9 +237,7 @@ const DeliveryManagement = () => {
                 <TableBody>
                   {zones.map((zone) => (
                     <TableRow key={zone.id}>
-                      <TableCell className="font-medium">
-                        {zone.zone_name}
-                      </TableCell>
+                      <TableCell className="font-medium">{zone.zone_name}</TableCell>
                       <TableCell>
                         {zone.distance_min}-{zone.distance_max}km
                       </TableCell>
@@ -232,16 +245,12 @@ const DeliveryManagement = () => {
                         {formatPrice(zone.fee)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={zone.active ? "default" : "secondary"}>
+                        <Badge variant={zone.active ? 'default' : 'secondary'}>
                           {zone.active ? 'Active' : 'Inactive'}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleEdit(zone)}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => handleEdit(zone)}>
                           <Edit className="w-4 h-4" />
                         </Button>
                       </TableCell>

@@ -37,7 +37,7 @@ exports.handler = async (event, context) => {
           headers,
           body: JSON.stringify({
             error: 'Failed to fetch delivery zones',
-            details: error.message
+            details: error.message,
           }),
         };
       }
@@ -54,7 +54,7 @@ exports.handler = async (event, context) => {
         headers,
         body: JSON.stringify({
           error: 'Internal server error',
-          details: error.message
+          details: error.message,
         }),
       };
     }

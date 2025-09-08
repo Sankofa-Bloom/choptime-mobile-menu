@@ -57,7 +57,7 @@ const mockDeliveryZones: MockDeliveryZone[] = [
     fee: 500,
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '2',
@@ -68,7 +68,7 @@ const mockDeliveryZones: MockDeliveryZone[] = [
     fee: 800,
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '3',
@@ -79,7 +79,7 @@ const mockDeliveryZones: MockDeliveryZone[] = [
     fee: 1200,
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   // Limbe zones (updated with locality-based pricing)
   {
@@ -91,7 +91,7 @@ const mockDeliveryZones: MockDeliveryZone[] = [
     fee: 1000,
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '5',
@@ -102,7 +102,7 @@ const mockDeliveryZones: MockDeliveryZone[] = [
     fee: 800,
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '6',
@@ -113,8 +113,8 @@ const mockDeliveryZones: MockDeliveryZone[] = [
     fee: 600,
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
+    updated_at: new Date().toISOString(),
+  },
 ];
 
 const mockDishes: MockDish[] = [
@@ -126,7 +126,7 @@ const mockDishes: MockDish[] = [
     restaurant_id: '1',
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '2',
@@ -136,7 +136,7 @@ const mockDishes: MockDish[] = [
     restaurant_id: '1',
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '3',
@@ -146,21 +146,21 @@ const mockDishes: MockDish[] = [
     restaurant_id: '2',
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
+    updated_at: new Date().toISOString(),
+  },
 ];
 
 const mockRestaurants: MockRestaurant[] = [
   {
     id: '1',
-    name: 'Mama\'s Kitchen',
+    name: "Mama's Kitchen",
     description: 'Authentic Cameroonian home cooking',
     town: 'Buea',
     active: true,
     delivery_time_min: 20,
     delivery_time_max: 40,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '2',
@@ -171,8 +171,8 @@ const mockRestaurants: MockRestaurant[] = [
     delivery_time_min: 25,
     delivery_time_max: 45,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
+    updated_at: new Date().toISOString(),
+  },
 ];
 
 const mockRestaurantMenus: MockRestaurantMenu[] = [
@@ -182,7 +182,7 @@ const mockRestaurantMenus: MockRestaurantMenu[] = [
     dish_id: '1',
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '2',
@@ -190,7 +190,7 @@ const mockRestaurantMenus: MockRestaurantMenu[] = [
     dish_id: '2',
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   },
   {
     id: '3',
@@ -198,8 +198,8 @@ const mockRestaurantMenus: MockRestaurantMenu[] = [
     dish_id: '3',
     active: true,
     created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
+    updated_at: new Date().toISOString(),
+  },
 ];
 
 // Development API handlers
@@ -209,19 +209,21 @@ export const devApiHandlers = {
   'api/restaurants': (params?: URLSearchParams) => {
     const town = params?.get('town');
     if (town) {
-      return mockRestaurants.filter(r => r.town.toLowerCase() === town.toLowerCase());
+      return mockRestaurants.filter((r) => r.town.toLowerCase() === town.toLowerCase());
     }
     return mockRestaurants;
   },
   'api/restaurant-menus': (params?: URLSearchParams) => {
     const town = params?.get('town');
     if (town) {
-      const townRestaurants = mockRestaurants.filter(r => r.town.toLowerCase() === town.toLowerCase());
-      const restaurantIds = townRestaurants.map(r => r.id);
-      return mockRestaurantMenus.filter(rm => restaurantIds.includes(rm.restaurant_id));
+      const townRestaurants = mockRestaurants.filter(
+        (r) => r.town.toLowerCase() === town.toLowerCase(),
+      );
+      const restaurantIds = townRestaurants.map((r) => r.id);
+      return mockRestaurantMenus.filter((rm) => restaurantIds.includes(rm.restaurant_id));
     }
     return mockRestaurantMenus;
-  }
+  },
 };
 
 // Check if we should use mock data
@@ -230,7 +232,7 @@ export const shouldUseMockData = (): boolean => {
   if (import.meta.env.VITE_USE_MOCK_DATA !== undefined) {
     return import.meta.env.VITE_USE_MOCK_DATA === 'true';
   }
-  
+
   // Default fallback: use mock data only if in development and no Supabase URL
   return import.meta.env.DEV === true && !import.meta.env.VITE_SUPABASE_URL;
 };
@@ -238,22 +240,22 @@ export const shouldUseMockData = (): boolean => {
 // Development API interceptor
 export const handleDevApiCall = async (endpoint: string): Promise<any> => {
   console.log('🧪 DEV API: Handling', endpoint);
-  
+
   // Parse endpoint and query params
   const [path, queryString] = endpoint.split('?');
   const params = queryString ? new URLSearchParams(queryString) : undefined;
-  
+
   // Find handler
   const handler = devApiHandlers[path as keyof typeof devApiHandlers];
-  
+
   if (handler) {
     // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 300 + Math.random() * 500));
-    
+    await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 500));
+
     const result = handler(params);
     console.log('✅ DEV API: Response for', endpoint, result);
     return result;
   }
-  
+
   throw new Error(`No dev handler for endpoint: ${endpoint}`);
 };

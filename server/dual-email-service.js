@@ -7,8 +7,8 @@ const gmailConfig = {
   secure: false,
   auth: {
     user: process.env.GMAIL_USER || 'choptym237@gmail.com',
-    pass: process.env.GMAIL_PASS || 'nvun brvc nkpy gzlk'
-  }
+    pass: process.env.GMAIL_PASS || 'nvun brvc nkpy gzlk',
+  },
 };
 
 const zohoConfig = {
@@ -17,8 +17,8 @@ const zohoConfig = {
   secure: false,
   auth: {
     user: process.env.ZOHO_USER || 'support@choptym.com',
-    pass: process.env.ZOHO_PASS || 'BZCyjSkvdZ4g'
-  }
+    pass: process.env.ZOHO_PASS || 'BZCyjSkvdZ4g',
+  },
 };
 
 // Create transporters
@@ -45,51 +45,55 @@ const createZohoTransporter = () => {
 // Send email with fallback
 const sendEmailWithFallback = async (to, subject, html, options = {}) => {
   const { text, priority = 'gmail' } = options;
-  
+
   console.log('📧 Sending email with fallback system...');
   console.log('To:', to);
   console.log('Subject:', subject);
   console.log('Priority provider:', priority);
-  
+
   // Determine primary and fallback providers
   const primaryProvider = priority === 'zoho' ? 'zoho' : 'gmail';
   const fallbackProvider = primaryProvider === 'gmail' ? 'zoho' : 'gmail';
-  
+
   // Try primary provider first
   console.log(`🔄 Attempting to send via ${primaryProvider.toUpperCase()}...`);
   const primaryResult = await sendEmailWithProvider(to, subject, html, text, primaryProvider);
-  
+
   if (primaryResult.success) {
-    console.log(`✅ Email sent successfully via ${primaryProvider.toUpperCase()}: ${primaryResult.messageId}`);
+    console.log(
+      `✅ Email sent successfully via ${primaryProvider.toUpperCase()}: ${primaryResult.messageId}`,
+    );
     return {
       success: true,
       messageId: primaryResult.messageId,
       provider: primaryProvider,
-      fallback: false
+      fallback: false,
     };
   }
-  
+
   // Try fallback provider
   console.log(`🔄 Primary provider failed, trying ${fallbackProvider.toUpperCase()}...`);
   const fallbackResult = await sendEmailWithProvider(to, subject, html, text, fallbackProvider);
-  
+
   if (fallbackResult.success) {
-    console.log(`✅ Email sent successfully via ${fallbackProvider.toUpperCase()} (fallback): ${fallbackResult.messageId}`);
+    console.log(
+      `✅ Email sent successfully via ${fallbackProvider.toUpperCase()} (fallback): ${fallbackResult.messageId}`,
+    );
     return {
       success: true,
       messageId: fallbackResult.messageId,
       provider: fallbackProvider,
-      fallback: true
+      fallback: true,
     };
   }
-  
+
   // Both providers failed
   console.error('❌ Both email providers failed');
   return {
     success: false,
     error: `Primary (${primaryProvider}) failed: ${primaryResult.error}. Fallback (${fallbackProvider}) failed: ${fallbackResult.error}`,
     provider: null,
-    fallback: false
+    fallback: false,
   };
 };
 
@@ -97,35 +101,36 @@ const sendEmailWithFallback = async (to, subject, html, options = {}) => {
 const sendEmailWithProvider = async (to, subject, html, text, provider) => {
   try {
     const transporter = provider === 'gmail' ? createGmailTransporter() : createZohoTransporter();
-    
+
     if (!transporter) {
       return {
         success: false,
-        error: `${provider.toUpperCase()} transporter not available`
+        error: `${provider.toUpperCase()} transporter not available`,
       };
     }
-    
+
     const mailOptions = {
-      from: provider === 'gmail' 
-        ? `"${process.env.EMAIL_FROM_NAME || 'ChopTym'}" <${process.env.GMAIL_USER}>`
-        : `"${process.env.EMAIL_FROM_NAME || 'ChopTym'}" <${process.env.ZOHO_USER}>`,
+      from:
+        provider === 'gmail'
+          ? `"${process.env.EMAIL_FROM_NAME || 'ChopTym'}" <${process.env.GMAIL_USER}>`
+          : `"${process.env.EMAIL_FROM_NAME || 'ChopTym'}" <${process.env.ZOHO_USER}>`,
       to: to,
       subject: subject,
       html: html,
-      text: text || html.replace(/<[^>]*>/g, '')
+      text: text || html.replace(/<[^>]*>/g, ''),
     };
-    
+
     const info = await transporter.sendMail(mailOptions);
-    
+
     return {
       success: true,
-      messageId: info.messageId
+      messageId: info.messageId,
     };
   } catch (error) {
     console.error(`❌ Error sending email via ${provider.toUpperCase()}:`, error);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 };
@@ -245,5 +250,5 @@ module.exports = {
   sendEmailWithFallback,
   createOrderConfirmationEmail,
   createGmailTransporter,
-  createZohoTransporter
+  createZohoTransporter,
 };

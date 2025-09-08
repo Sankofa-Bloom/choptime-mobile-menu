@@ -12,7 +12,7 @@ interface ProtectedRouteProps {
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   requireAuth = true,
-  redirectTo = '/dash/login'
+  redirectTo = '/dash/login',
 }) => {
   const { admin, loading, isInitializing, isAuthenticated } = useAdminAuth();
   const location = useLocation();
@@ -62,4 +62,4 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   return <Navigate to={redirectTo} replace />;
 };
 
-export default ProtectedRoute; 
+export default ProtectedRoute;

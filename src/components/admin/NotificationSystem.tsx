@@ -3,15 +3,15 @@ import { createPortal } from 'react-dom';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  CheckCircle, 
-  AlertTriangle, 
-  Info, 
-  X, 
+import {
+  CheckCircle,
+  AlertTriangle,
+  Info,
+  X,
   Bell,
   Settings,
   Volume2,
-  VolumeX
+  VolumeX,
 } from 'lucide-react';
 
 // =============================================================================
@@ -80,22 +80,25 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   // NOTIFICATION MANAGEMENT
   // =============================================================================
 
-  const addNotification = useCallback((notification: Omit<Notification, 'id' | 'timestamp'>) => {
-    const id = `notification-${nextId}`;
-    const newNotification: Notification = {
-      ...notification,
-      id,
-      timestamp: new Date()
-    };
+  const addNotification = useCallback(
+    (notification: Omit<Notification, 'id' | 'timestamp'>) => {
+      const id = `notification-${nextId}`;
+      const newNotification: Notification = {
+        ...notification,
+        id,
+        timestamp: new Date(),
+      };
 
-    setNotifications(prev => [...prev, newNotification]);
-    setNextId(prev => prev + 1);
+      setNotifications((prev) => [...prev, newNotification]);
+      setNextId((prev) => prev + 1);
 
-    return id;
-  }, [nextId]);
+      return id;
+    },
+    [nextId],
+  );
 
   const removeNotification = useCallback((id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
   const clearAll = useCallback(() => {
@@ -103,9 +106,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, []);
 
   const updateNotification = useCallback((id: string, updates: Partial<Notification>) => {
-    setNotifications(prev => 
-      prev.map(n => n.id === id ? { ...n, ...updates } : n)
-    );
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, ...updates } : n)));
   }, []);
 
   // =============================================================================
@@ -117,13 +118,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     addNotification,
     removeNotification,
     clearAll,
-    updateNotification
+    updateNotification,
   };
 
   return (
-    <NotificationContext.Provider value={contextValue}>
-      {children}
-    </NotificationContext.Provider>
+    <NotificationContext.Provider value={contextValue}>{children}</NotificationContext.Provider>
   );
 };
 
@@ -140,7 +139,7 @@ interface NotificationItemProps {
 const NotificationItem: React.FC<NotificationItemProps> = ({
   notification,
   onRemove,
-  onUpdate
+  onUpdate,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -192,7 +191,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
 
   const getNotificationStyles = () => {
     const baseStyles = 'border-l-4 transition-all duration-300 ease-in-out';
-    
+
     switch (notification.type) {
       case 'success':
         return `${baseStyles} border-l-green-500 bg-green-50`;
@@ -248,21 +247,17 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
       <Alert className={`${getNotificationStyles()} border-0 rounded-lg`}>
         <div className="flex items-start gap-3">
           {/* Icon */}
-          <div className="flex-shrink-0 mt-0.5">
-            {getNotificationIcon()}
-          </div>
+          <div className="flex-shrink-0 mt-0.5">{getNotificationIcon()}</div>
 
           {/* Content */}
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1">
-                <h4 className="font-medium text-gray-900 mb-1">
-                  {notification.title}
-                </h4>
+                <h4 className="font-medium text-gray-900 mb-1">{notification.title}</h4>
                 <p className={`text-sm text-gray-600 ${isExpanded ? 'block' : 'line-clamp-2'}`}>
                   {notification.message}
                 </p>
-                
+
                 {/* Actions */}
                 {notification.actions && notification.actions.length > 0 && (
                   <div className="flex gap-2 mt-3">
@@ -318,7 +313,7 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
   autoDismiss = true,
   defaultDuration = 5000,
   showNotificationCount = true,
-  enableSound = true
+  enableSound = true,
 }) => {
   const { notifications, clearAll } = useNotifications();
   const [isMuted, setIsMuted] = useState(false);
@@ -345,21 +340,22 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
 
   const playNotificationSound = () => {
     if (!enableSound || isMuted) return;
-    
+
     // Create a simple notification sound
-    const audioContext = new (window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)();
+    const audioContext = new (window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
-    
+
     oscillator.connect(gainNode);
     gainNode.connect(audioContext.destination);
-    
+
     oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
     oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
-    
+
     gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
-    
+
     oscillator.start(audioContext.currentTime);
     oscillator.stop(audioContext.currentTime + 0.2);
   };
@@ -401,7 +397,7 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
             </Badge>
           )}
         </div>
-        
+
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -412,7 +408,7 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
           >
             {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </Button>
-          
+
           <Button
             variant="ghost"
             size="sm"
@@ -422,7 +418,7 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
           >
             <Settings className="h-4 w-4" />
           </Button>
-          
+
           <Button
             variant="ghost"
             size="sm"
@@ -469,8 +465,8 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">Auto-dismiss</span>
-              <Badge variant={autoDismiss ? "default" : "secondary"}>
-                {autoDismiss ? "On" : "Off"}
+              <Badge variant={autoDismiss ? 'default' : 'secondary'}>
+                {autoDismiss ? 'On' : 'Off'}
               </Badge>
             </div>
             <div className="flex items-center justify-between">
@@ -481,8 +477,8 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
         </div>
       )}
     </div>,
-    document.body
+    document.body,
   );
 };
 
-export default NotificationSystem; 
+export default NotificationSystem;

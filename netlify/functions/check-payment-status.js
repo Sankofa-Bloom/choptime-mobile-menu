@@ -26,7 +26,7 @@ async function getSwychrAuthToken() {
 
   try {
     console.log('Getting new Swychr auth token for status check...');
-    
+
     const response = await fetch(`${SWYCHR_API_BASE}/admin/auth`, {
       method: 'POST',
       headers: {
@@ -34,8 +34,8 @@ async function getSwychrAuthToken() {
       },
       body: JSON.stringify({
         email: SWYCHR_EMAIL,
-        password: SWYCHR_PASSWORD
-      })
+        password: SWYCHR_PASSWORD,
+      }),
     });
 
     if (!response.ok) {
@@ -44,11 +44,11 @@ async function getSwychrAuthToken() {
     }
 
     const data = await response.json();
-    
+
     if (data.token) {
       authToken = data.token;
       // Set token expiry to 23 hours from now (assume 24h validity)
-      tokenExpiry = Date.now() + (23 * 60 * 60 * 1000);
+      tokenExpiry = Date.now() + 23 * 60 * 60 * 1000;
       console.log('Swychr auth token obtained successfully');
       return authToken;
     } else {
@@ -66,16 +66,16 @@ async function getSwychrAuthToken() {
 async function checkPaymentStatus(transaction_id) {
   try {
     const token = await getSwychrAuthToken();
-    
+
     console.log('Checking Swychr payment status for:', transaction_id);
 
     const response = await fetch(`${SWYCHR_API_BASE}/payment_link_status`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ transaction_id })
+      body: JSON.stringify({ transaction_id }),
     });
 
     if (!response.ok) {
@@ -84,19 +84,19 @@ async function checkPaymentStatus(transaction_id) {
     }
 
     const result = await response.json();
-    
+
     if (result.status === 200 && result.data) {
       console.log('Payment status checked successfully:', result.data.status);
-      
+
       return {
         success: true,
         data: {
           status: result.data.status || result.data.payment_status,
           transaction_id: transaction_id,
           amount: result.data.amount,
-          payment_date: result.data.payment_date || result.data.completed_at
+          payment_date: result.data.payment_date || result.data.completed_at,
         },
-        message: result.message || 'Status retrieved successfully'
+        message: result.message || 'Status retrieved successfully',
       };
     } else {
       // If status is 404, transaction not found
@@ -105,12 +105,12 @@ async function checkPaymentStatus(transaction_id) {
           success: true,
           data: {
             status: 'pending',
-            transaction_id: transaction_id
+            transaction_id: transaction_id,
           },
-          message: 'Transaction still pending'
+          message: 'Transaction still pending',
         };
       }
-      
+
       throw new Error(result.message || 'Failed to get payment status');
     }
   } catch (error) {
@@ -126,7 +126,7 @@ async function updatePaymentRecord(transaction_id, status, payment_data = {}) {
   try {
     const updateData = {
       status: status,
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     };
 
     // Add additional payment data if available
@@ -158,14 +158,18 @@ async function updateOrderStatus(transaction_id, payment_status) {
   try {
     // Find the order reference from the transaction ID
     const orderReference = transaction_id.split('_')[1]; // Extract from CHOP_REF_timestamp_random format
-    
+
     if (!orderReference) {
       console.log('Could not extract order reference from transaction ID');
       return;
     }
 
     let orderStatus = 'pending';
-    if (payment_status === 'completed' || payment_status === 'successful' || payment_status === 'success') {
+    if (
+      payment_status === 'completed' ||
+      payment_status === 'successful' ||
+      payment_status === 'success'
+    ) {
       orderStatus = 'confirmed';
     } else if (payment_status === 'failed' || payment_status === 'cancelled') {
       orderStatus = 'cancelled';
@@ -174,9 +178,9 @@ async function updateOrderStatus(transaction_id, payment_status) {
     // Update orders table
     const { error: orderError } = await supabase
       .from('orders')
-      .update({ 
+      .update({
         status: orderStatus,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('order_reference', orderReference);
 
@@ -187,9 +191,9 @@ async function updateOrderStatus(transaction_id, payment_status) {
     // Update custom_orders table as well
     const { error: customOrderError } = await supabase
       .from('custom_orders')
-      .update({ 
+      .update({
         status: orderStatus,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('order_reference', orderReference);
 
@@ -212,7 +216,7 @@ exports.handler = async (event, context) => {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
   };
 
   // Handle preflight requests
@@ -220,7 +224,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers,
-      body: ''
+      body: '',
     };
   }
 
@@ -229,7 +233,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 405,
       headers,
-      body: JSON.stringify({ error: 'Method not allowed' })
+      body: JSON.stringify({ error: 'Method not allowed' }),
     };
   }
 
@@ -263,20 +267,19 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(result)
+      body: JSON.stringify(result),
     };
-
   } catch (error) {
     console.error('Function error:', error);
-    
+
     return {
       statusCode: 500,
       headers,
       body: JSON.stringify({
         success: false,
         error: error.message || 'Internal server error',
-        message: 'Failed to check payment status'
-      })
+        message: 'Failed to check payment status',
+      }),
     };
   }
 };

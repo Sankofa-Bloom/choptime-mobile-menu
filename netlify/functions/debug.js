@@ -34,15 +34,15 @@ exports.handler = async (event, context) => {
         environment: {
           NETLIFY: !!process.env.NETLIFY,
           AWS_REGION: process.env.AWS_REGION,
-          NETLIFY_DEV: process.env.NETLIFY_DEV
-        }
+          NETLIFY_DEV: process.env.NETLIFY_DEV,
+        },
       };
 
       // Test Supabase connection if credentials exist
       if (supabaseUrl && supabaseKey) {
         try {
           const supabase = createClient(supabaseUrl, supabaseKey);
-          
+
           // Test basic query
           const { data: testData, error: testError } = await supabase
             .from('dishes')
@@ -52,12 +52,12 @@ exports.handler = async (event, context) => {
           debugInfo.supabaseTest = {
             success: !testError,
             error: testError?.message,
-            hasData: !!testData?.length
+            hasData: !!testData?.length,
           };
         } catch (supabaseErr) {
           debugInfo.supabaseTest = {
             success: false,
-            error: supabaseErr.message
+            error: supabaseErr.message,
           };
         }
       }
@@ -68,7 +68,7 @@ exports.handler = async (event, context) => {
         body: JSON.stringify({
           status: 'API_WORKING',
           message: 'ChopTym API Debug Endpoint',
-          debug: debugInfo
+          debug: debugInfo,
         }),
       };
     } catch (error) {
@@ -79,7 +79,7 @@ exports.handler = async (event, context) => {
           status: 'ERROR',
           message: 'Debug endpoint error',
           error: error.message,
-          stack: error.stack
+          stack: error.stack,
         }),
       };
     }

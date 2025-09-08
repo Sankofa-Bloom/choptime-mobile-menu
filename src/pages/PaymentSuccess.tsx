@@ -40,7 +40,7 @@ const PaymentSuccess: React.FC = () => {
           dishName: parsedOrderData.dishName || 'Dish',
           quantity: parsedOrderData.quantity || 1,
           totalAmount: parsedOrderData.totalAmount || '0 FCFA',
-          deliveryAddress: parsedOrderData.deliveryAddress || 'Delivery Address'
+          deliveryAddress: parsedOrderData.deliveryAddress || 'Delivery Address',
         });
 
         // Send admin notification email
@@ -53,34 +53,34 @@ const PaymentSuccess: React.FC = () => {
           dishName: parsedOrderData.dishName || 'Dish',
           quantity: parsedOrderData.quantity || 1,
           totalAmount: parsedOrderData.totalAmount || '0 FCFA',
-          deliveryAddress: parsedOrderData.deliveryAddress || 'Delivery Address'
+          deliveryAddress: parsedOrderData.deliveryAddress || 'Delivery Address',
         });
 
         setEmailsSent(true);
 
         console.log('Email sending results:', {
           customerEmail: customerEmailSent,
-          adminEmail: adminEmailSent
+          adminEmail: adminEmailSent,
         });
 
         // Show email status in toast
         if (customerEmailSent && adminEmailSent) {
           toast({
-            title: "Emails Sent! 📧",
-            description: "Order confirmation and admin notification emails have been sent.",
-            variant: "default",
+            title: 'Emails Sent! 📧',
+            description: 'Order confirmation and admin notification emails have been sent.',
+            variant: 'default',
           });
         } else if (customerEmailSent) {
           toast({
-            title: "Partial Email Success",
-            description: "Customer email sent, but admin notification failed.",
-            variant: "default",
+            title: 'Partial Email Success',
+            description: 'Customer email sent, but admin notification failed.',
+            variant: 'default',
           });
         } else {
           toast({
-            title: "Email Issue",
-            description: "Email notifications failed to send. Please contact support.",
-            variant: "destructive",
+            title: 'Email Issue',
+            description: 'Email notifications failed to send. Please contact support.',
+            variant: 'destructive',
           });
         }
       } else {
@@ -95,24 +95,24 @@ const PaymentSuccess: React.FC = () => {
           dishName: 'Order',
           quantity: 1,
           totalAmount: '0 FCFA',
-          deliveryAddress: 'Delivery Address'
+          deliveryAddress: 'Delivery Address',
         });
 
         if (fallbackEmailSent) {
           setEmailsSent(true);
           toast({
-            title: "Order Confirmed! 📧",
-            description: "Order confirmation email sent.",
-            variant: "default",
+            title: 'Order Confirmed! 📧',
+            description: 'Order confirmation email sent.',
+            variant: 'default',
           });
         }
       }
     } catch (error) {
       console.error('Error sending confirmation emails:', error);
       toast({
-        title: "Email Error",
-        description: "There was an issue sending confirmation emails.",
-        variant: "destructive",
+        title: 'Email Error',
+        description: 'There was an issue sending confirmation emails.',
+        variant: 'destructive',
       });
     }
   };
@@ -121,19 +121,19 @@ const PaymentSuccess: React.FC = () => {
     // Get order reference from URL parameters or localStorage
     const urlParams = new URLSearchParams(location.search);
     const reference = urlParams.get('reference') || localStorage.getItem('lastOrderReference');
-    
+
     if (reference) {
       setOrderReference(reference);
       localStorage.removeItem('lastOrderReference'); // Clean up
-      
+
       // Send confirmation emails
       sendConfirmationEmails(reference);
-      
+
       // Show success toast
       toast({
-        title: "Payment Successful! 🎉",
+        title: 'Payment Successful! 🎉',
         description: `Your order (${reference}) has been confirmed. We'll notify you when it's ready for delivery.`,
-        variant: "default",
+        variant: 'default',
       });
     }
   }, [location, toast, sendConfirmationEmails]);
@@ -166,25 +166,18 @@ const PaymentSuccess: React.FC = () => {
               </p>
             )}
             <p className="text-sm text-gray-600">
-              We'll send you an email confirmation and notify you when your order is ready for delivery.
+              We'll send you an email confirmation and notify you when your order is ready for
+              delivery.
             </p>
           </div>
 
           <div className="space-y-3">
-            <Button 
-              onClick={handleNewOrder}
-              className="w-full"
-              size="lg"
-            >
+            <Button onClick={handleNewOrder} className="w-full" size="lg">
               <ShoppingCart className="mr-2 h-4 w-4" />
               Place Another Order
             </Button>
-            
-            <Button 
-              onClick={handleGoHome}
-              variant="outline"
-              className="w-full"
-            >
+
+            <Button onClick={handleGoHome} variant="outline" className="w-full">
               <Home className="mr-2 h-4 w-4" />
               Back to Home
             </Button>
@@ -193,8 +186,8 @@ const PaymentSuccess: React.FC = () => {
           <div className="text-center">
             <p className="text-xs text-gray-500">
               Need help? Contact us at{' '}
-                      <a href="mailto:support@choptym.com" className="text-choptym-orange hover:underline">
-          support@choptym.com
+              <a href="mailto:support@choptym.com" className="text-choptym-orange hover:underline">
+                support@choptym.com
               </a>
             </p>
           </div>
@@ -204,4 +197,4 @@ const PaymentSuccess: React.FC = () => {
   );
 };
 
-export default PaymentSuccess; 
+export default PaymentSuccess;

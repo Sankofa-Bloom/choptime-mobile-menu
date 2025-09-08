@@ -11,24 +11,22 @@ const supabase = createClient(supabaseUrl, supabaseKey);
  */
 async function storePaymentRecord(data) {
   try {
-    const { data: result, error } = await supabase
-      .from('payment_records')
-      .insert([
-        {
-          transaction_id: data.transaction_id,
-          order_reference: data.order_data?.orderReference,
-          customer_name: data.order_data?.customerName,
-          customer_email: data.order_data?.customerEmail,
-          customer_phone: data.order_data?.customerPhone,
-          amount: data.order_data?.total || 0,
-          currency: 'XAF',
-          payment_method: data.payment_method || 'swychr',
-          status: data.status || 'pending',
-          description: `ChopTym Order - ${data.order_data?.orderReference}`,
-          order_data: data.order_data,
-          created_at: new Date().toISOString()
-        }
-      ]);
+    const { data: result, error } = await supabase.from('payment_records').insert([
+      {
+        transaction_id: data.transaction_id,
+        order_reference: data.order_data?.orderReference,
+        customer_name: data.order_data?.customerName,
+        customer_email: data.order_data?.customerEmail,
+        customer_phone: data.order_data?.customerPhone,
+        amount: data.order_data?.total || 0,
+        currency: 'XAF',
+        payment_method: data.payment_method || 'swychr',
+        status: data.status || 'pending',
+        description: `ChopTym Order - ${data.order_data?.orderReference}`,
+        order_data: data.order_data,
+        created_at: new Date().toISOString(),
+      },
+    ]);
 
     if (error) {
       console.error('Database insert error:', error);
@@ -38,7 +36,7 @@ async function storePaymentRecord(data) {
     console.log('Payment record stored successfully');
     return {
       success: true,
-      message: 'Payment record stored successfully'
+      message: 'Payment record stored successfully',
     };
   } catch (error) {
     console.error('Store payment record error:', error);
@@ -55,7 +53,7 @@ exports.handler = async (event, context) => {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
   };
 
   // Handle preflight requests
@@ -63,7 +61,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers,
-      body: ''
+      body: '',
     };
   }
 
@@ -72,7 +70,7 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 405,
       headers,
-      body: JSON.stringify({ error: 'Method not allowed' })
+      body: JSON.stringify({ error: 'Method not allowed' }),
     };
   }
 
@@ -96,20 +94,19 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(result)
+      body: JSON.stringify(result),
     };
-
   } catch (error) {
     console.error('Function error:', error);
-    
+
     return {
       statusCode: 500,
       headers,
       body: JSON.stringify({
         success: false,
         error: error.message || 'Internal server error',
-        message: 'Failed to store payment record'
-      })
+        message: 'Failed to store payment record',
+      }),
     };
   }
 };

@@ -10,13 +10,8 @@ import { Truck, Settings } from 'lucide-react';
 import { useDeliveryFeeSettings } from '../hooks/useDeliveryFeeSettings';
 
 const DeliveryFeeSettings: React.FC = () => {
-  const {
-    isDeliveryFeeEnabled,
-    loading,
-    saving,
-    toggleDeliveryFee,
-    updateDeliveryFeeStatus
-  } = useDeliveryFeeSettings();
+  const { isDeliveryFeeEnabled, loading, saving, toggleDeliveryFee, updateDeliveryFeeStatus } =
+    useDeliveryFeeSettings();
 
   const handleToggle = async () => {
     await toggleDeliveryFee();
@@ -61,15 +56,14 @@ const DeliveryFeeSettings: React.FC = () => {
             <p className="text-sm text-gray-600">
               {isDeliveryFeeEnabled
                 ? 'Delivery fees are currently enabled'
-                : 'Delivery fees are currently disabled'
-              }
+                : 'Delivery fees are currently disabled'}
             </p>
           </div>
-          <div className={`px-3 py-1 rounded-full text-sm font-medium ${
-            isDeliveryFeeEnabled
-              ? 'bg-green-100 text-green-800'
-              : 'bg-red-100 text-red-800'
-          }`}>
+          <div
+            className={`px-3 py-1 rounded-full text-sm font-medium ${
+              isDeliveryFeeEnabled ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+            }`}
+          >
             {isDeliveryFeeEnabled ? 'ENABLED' : 'DISABLED'}
           </div>
         </div>
@@ -97,7 +91,7 @@ const DeliveryFeeSettings: React.FC = () => {
           <Button
             onClick={handleToggle}
             disabled={saving}
-            variant={isDeliveryFeeEnabled ? "destructive" : "default"}
+            variant={isDeliveryFeeEnabled ? 'destructive' : 'default'}
             className="flex-1"
           >
             {saving ? (
@@ -119,14 +113,21 @@ const DeliveryFeeSettings: React.FC = () => {
           <div className="flex items-start gap-3">
             <Settings className="w-5 h-5 text-blue-600 mt-0.5" />
             <div className="space-y-2">
-              <h4 className="text-sm font-medium text-blue-900">
-                How Delivery Fee Toggle Works
-              </h4>
+              <h4 className="text-sm font-medium text-blue-900">How Delivery Fee Toggle Works</h4>
               <ul className="text-sm text-blue-800 space-y-1">
-                <li>• <strong>Enabled:</strong> Customers see and pay delivery fees based on their location</li>
-                <li>• <strong>Disabled:</strong> Delivery fees are hidden and not charged</li>
-                <li>• <strong>Real-time:</strong> Changes take effect immediately on the frontend</li>
-                <li>• <strong>Persistent:</strong> Setting is saved and maintained across sessions</li>
+                <li>
+                  • <strong>Enabled:</strong> Customers see and pay delivery fees based on their
+                  location
+                </li>
+                <li>
+                  • <strong>Disabled:</strong> Delivery fees are hidden and not charged
+                </li>
+                <li>
+                  • <strong>Real-time:</strong> Changes take effect immediately on the frontend
+                </li>
+                <li>
+                  • <strong>Persistent:</strong> Setting is saved and maintained across sessions
+                </li>
               </ul>
             </div>
           </div>

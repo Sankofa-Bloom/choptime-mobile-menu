@@ -3,19 +3,31 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { 
-  ShoppingBag, 
-  Clock, 
-  CheckCircle, 
-  AlertTriangle, 
-  MapPin, 
-  Phone, 
-  User, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  ShoppingBag,
+  Clock,
+  CheckCircle,
+  AlertTriangle,
+  MapPin,
+  Phone,
+  User,
   DollarSign,
   Truck,
   Star,
@@ -28,7 +40,7 @@ import {
   TrendingUp,
   AlertCircle,
   CreditCard,
-  Navigation
+  Navigation,
 } from 'lucide-react';
 import { Order } from '@/types/restaurant';
 import { supabase } from '@/integrations/supabase/client';
@@ -69,7 +81,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
   // =============================================================================
   // STATE MANAGEMENT
   // =============================================================================
-  
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
@@ -79,11 +91,11 @@ const ComprehensiveOrderManagement: React.FC = () => {
   const [updateData, setUpdateData] = useState<OrderUpdateData>({});
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
-  
+
   const [filters, setFilters] = useState<OrderFilters>({
     search: '',
     sortBy: 'created_at',
-    sortOrder: 'desc'
+    sortOrder: 'desc',
   });
 
   const { addNotification } = useNotifications();
@@ -95,60 +107,64 @@ const ComprehensiveOrderManagement: React.FC = () => {
   /**
    * Apply filters to orders
    */
-  const applyFilters = useCallback((ordersToFilter: Order[]) => {
-    let filtered = [...ordersToFilter];
+  const applyFilters = useCallback(
+    (ordersToFilter: Order[]) => {
+      let filtered = [...ordersToFilter];
 
-    // Search filter
-    if (filters.search) {
-      filtered = filtered.filter(order =>
-        order.user_name?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        order.user_phone?.includes(filters.search) ||
-        order.dish_name?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        order.restaurant_name?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        order.order_reference?.toLowerCase().includes(filters.search.toLowerCase())
-      );
-    }
-
-    // Status filter
-    if (filters.status && filters.status !== 'all') {
-      filtered = filtered.filter(order => order.status === filters.status);
-    }
-
-    // Payment status filter
-    if (filters.payment_status && filters.payment_status !== 'all') {
-      filtered = filtered.filter(order => order.payment_status === filters.payment_status);
-    }
-
-    // Restaurant filter
-    if (filters.restaurant_id && filters.restaurant_id !== 'all') {
-      filtered = filtered.filter(order => order.restaurant_id === filters.restaurant_id);
-    }
-
-    // Date range filter
-    if (filters.date_from) {
-      filtered = filtered.filter(order =>
-        order.created_at && order.created_at >= filters.date_from!
-      );
-    }
-    if (filters.date_to) {
-      filtered = filtered.filter(order =>
-        order.created_at && order.created_at <= filters.date_to! + 'T23:59:59'
-      );
-    }
-
-    // Sorting
-    filtered.sort((a, b) => {
-      const aValue = a[filters.sortBy as keyof Order] || '';
-      const bValue = b[filters.sortBy as keyof Order] || '';
-
-      if (filters.sortOrder === 'desc') {
-        return String(bValue).localeCompare(String(aValue));
+      // Search filter
+      if (filters.search) {
+        filtered = filtered.filter(
+          (order) =>
+            order.user_name?.toLowerCase().includes(filters.search.toLowerCase()) ||
+            order.user_phone?.includes(filters.search) ||
+            order.dish_name?.toLowerCase().includes(filters.search.toLowerCase()) ||
+            order.restaurant_name?.toLowerCase().includes(filters.search.toLowerCase()) ||
+            order.order_reference?.toLowerCase().includes(filters.search.toLowerCase()),
+        );
       }
-      return String(aValue).localeCompare(String(bValue));
-    });
 
-    setFilteredOrders(filtered);
-  }, [filters]);
+      // Status filter
+      if (filters.status && filters.status !== 'all') {
+        filtered = filtered.filter((order) => order.status === filters.status);
+      }
+
+      // Payment status filter
+      if (filters.payment_status && filters.payment_status !== 'all') {
+        filtered = filtered.filter((order) => order.payment_status === filters.payment_status);
+      }
+
+      // Restaurant filter
+      if (filters.restaurant_id && filters.restaurant_id !== 'all') {
+        filtered = filtered.filter((order) => order.restaurant_id === filters.restaurant_id);
+      }
+
+      // Date range filter
+      if (filters.date_from) {
+        filtered = filtered.filter(
+          (order) => order.created_at && order.created_at >= filters.date_from!,
+        );
+      }
+      if (filters.date_to) {
+        filtered = filtered.filter(
+          (order) => order.created_at && order.created_at <= filters.date_to! + 'T23:59:59',
+        );
+      }
+
+      // Sorting
+      filtered.sort((a, b) => {
+        const aValue = a[filters.sortBy as keyof Order] || '';
+        const bValue = b[filters.sortBy as keyof Order] || '';
+
+        if (filters.sortOrder === 'desc') {
+          return String(bValue).localeCompare(String(aValue));
+        }
+        return String(aValue).localeCompare(String(bValue));
+      });
+
+      setFilteredOrders(filtered);
+    },
+    [filters],
+  );
 
   /**
    * Fetch all orders with real-time updates
@@ -160,11 +176,13 @@ const ComprehensiveOrderManagement: React.FC = () => {
 
       const { data, error } = await supabase
         .from('orders')
-        .select(`
+        .select(
+          `
           *,
           restaurants(name, town, contact_number),
           dishes(name, category)
-        `)
+        `,
+        )
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -178,14 +196,12 @@ const ComprehensiveOrderManagement: React.FC = () => {
         type: 'error',
         title: 'Error',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
     }
   }, [addNotification, applyFilters]);
-
-
 
   // =============================================================================
   // ORDER MANAGEMENT FUNCTIONS
@@ -206,7 +222,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
         out_for_delivery_at?: string;
         delivered_at?: string;
       } = { status: newStatus };
-      
+
       // Add timestamp for status changes
       switch (newStatus) {
         case 'confirmed':
@@ -226,10 +242,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
           break;
       }
 
-      const { error } = await supabase
-        .from('orders')
-        .update(updateFields)
-        .eq('id', orderId);
+      const { error } = await supabase.from('orders').update(updateFields).eq('id', orderId);
 
       if (error) throw error;
 
@@ -237,7 +250,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
         type: 'success',
         title: 'Order Updated',
         message: `Order status changed to ${newStatus}`,
-        duration: 4000
+        duration: 4000,
       });
 
       await fetchOrders();
@@ -247,7 +260,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
         type: 'error',
         title: 'Update Failed',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -272,7 +285,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
         type: 'success',
         title: 'Payment Updated',
         message: `Payment status changed to ${newPaymentStatus}`,
-        duration: 4000
+        duration: 4000,
       });
 
       await fetchOrders();
@@ -282,7 +295,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
         type: 'error',
         title: 'Update Failed',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -298,10 +311,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
     try {
       setLoading(true);
 
-      const { error } = await supabase
-        .from('orders')
-        .update(updateData)
-        .eq('id', editingOrder.id);
+      const { error } = await supabase.from('orders').update(updateData).eq('id', editingOrder.id);
 
       if (error) throw error;
 
@@ -309,7 +319,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
         type: 'success',
         title: 'Order Updated',
         message: 'Order details updated successfully',
-        duration: 4000
+        duration: 4000,
       });
 
       setShowEditModal(false);
@@ -322,7 +332,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
         type: 'error',
         title: 'Update Failed',
         message: errorMessage,
-        duration: 5000
+        duration: 5000,
       });
     } finally {
       setLoading(false);
@@ -338,14 +348,22 @@ const ComprehensiveOrderManagement: React.FC = () => {
    */
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case 'pending': return 'secondary';
-      case 'confirmed': return 'default';
-      case 'preparing': return 'default';
-      case 'ready': return 'default';
-      case 'out_for_delivery': return 'default';
-      case 'delivered': return 'default';
-      case 'cancelled': return 'destructive';
-      default: return 'secondary';
+      case 'pending':
+        return 'secondary';
+      case 'confirmed':
+        return 'default';
+      case 'preparing':
+        return 'default';
+      case 'ready':
+        return 'default';
+      case 'out_for_delivery':
+        return 'default';
+      case 'delivered':
+        return 'default';
+      case 'cancelled':
+        return 'destructive';
+      default:
+        return 'secondary';
     }
   };
 
@@ -354,12 +372,18 @@ const ComprehensiveOrderManagement: React.FC = () => {
    */
   const getPaymentStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case 'pending': return 'secondary';
-      case 'processing': return 'default';
-      case 'completed': return 'default';
-      case 'failed': return 'destructive';
-      case 'refunded': return 'outline';
-      default: return 'secondary';
+      case 'pending':
+        return 'secondary';
+      case 'processing':
+        return 'default';
+      case 'completed':
+        return 'default';
+      case 'failed':
+        return 'destructive';
+      case 'refunded':
+        return 'outline';
+      default:
+        return 'secondary';
     }
   };
 
@@ -379,7 +403,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
@@ -439,9 +463,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <span className="font-medium">{order.dish_name}</span>
                 <span className="text-gray-500">x{order.quantity}</span>
               </div>
-              <div className="text-sm text-gray-600">
-                {order.restaurant_name}
-              </div>
+              <div className="text-sm text-gray-600">{order.restaurant_name}</div>
             </div>
 
             {/* Location and delivery */}
@@ -496,7 +518,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
                     driver_name: order.driver_name,
                     driver_phone: order.driver_phone,
                     special_instructions: order.special_instructions,
-                    preparation_time: order.preparation_time
+                    preparation_time: order.preparation_time,
                   });
                   setShowEditModal(true);
                 }}
@@ -585,7 +607,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <Label htmlFor="status">Order Status</Label>
                 <Select
                   value={updateData.status || editingOrder.status}
-                  onValueChange={(value) => setUpdateData(prev => ({ ...prev, status: value }))}
+                  onValueChange={(value) => setUpdateData((prev) => ({ ...prev, status: value }))}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -606,7 +628,9 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <Label htmlFor="payment_status">Payment Status</Label>
                 <Select
                   value={updateData.payment_status || editingOrder.payment_status}
-                  onValueChange={(value) => setUpdateData(prev => ({ ...prev, payment_status: value }))}
+                  onValueChange={(value) =>
+                    setUpdateData((prev) => ({ ...prev, payment_status: value }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -628,8 +652,12 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <Label htmlFor="estimated_delivery_time">Estimated Delivery Time</Label>
                 <Input
                   type="datetime-local"
-                  value={updateData.estimated_delivery_time || editingOrder.estimated_delivery_time || ''}
-                  onChange={(e) => setUpdateData(prev => ({ ...prev, estimated_delivery_time: e.target.value }))}
+                  value={
+                    updateData.estimated_delivery_time || editingOrder.estimated_delivery_time || ''
+                  }
+                  onChange={(e) =>
+                    setUpdateData((prev) => ({ ...prev, estimated_delivery_time: e.target.value }))
+                  }
                 />
               </div>
 
@@ -638,7 +666,12 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <Input
                   type="number"
                   value={updateData.preparation_time || editingOrder.preparation_time || ''}
-                  onChange={(e) => setUpdateData(prev => ({ ...prev, preparation_time: parseInt(e.target.value) }))}
+                  onChange={(e) =>
+                    setUpdateData((prev) => ({
+                      ...prev,
+                      preparation_time: parseInt(e.target.value),
+                    }))
+                  }
                   placeholder="e.g., 30"
                 />
               </div>
@@ -650,7 +683,9 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <Label htmlFor="driver_name">Driver Name</Label>
                 <Input
                   value={updateData.driver_name || editingOrder.driver_name || ''}
-                  onChange={(e) => setUpdateData(prev => ({ ...prev, driver_name: e.target.value }))}
+                  onChange={(e) =>
+                    setUpdateData((prev) => ({ ...prev, driver_name: e.target.value }))
+                  }
                   placeholder="Driver name"
                 />
               </div>
@@ -659,7 +694,9 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <Label htmlFor="driver_phone">Driver Phone</Label>
                 <Input
                   value={updateData.driver_phone || editingOrder.driver_phone || ''}
-                  onChange={(e) => setUpdateData(prev => ({ ...prev, driver_phone: e.target.value }))}
+                  onChange={(e) =>
+                    setUpdateData((prev) => ({ ...prev, driver_phone: e.target.value }))
+                  }
                   placeholder="Driver phone number"
                 />
               </div>
@@ -670,7 +707,9 @@ const ComprehensiveOrderManagement: React.FC = () => {
               <Label htmlFor="special_instructions">Special Instructions</Label>
               <Textarea
                 value={updateData.special_instructions || editingOrder.special_instructions || ''}
-                onChange={(e) => setUpdateData(prev => ({ ...prev, special_instructions: e.target.value }))}
+                onChange={(e) =>
+                  setUpdateData((prev) => ({ ...prev, special_instructions: e.target.value }))
+                }
                 placeholder="Any special delivery instructions..."
                 rows={3}
               />
@@ -678,16 +717,10 @@ const ComprehensiveOrderManagement: React.FC = () => {
 
             {/* Action buttons */}
             <div className="flex gap-2 justify-end">
-              <Button
-                variant="outline"
-                onClick={() => setShowEditModal(false)}
-              >
+              <Button variant="outline" onClick={() => setShowEditModal(false)}>
                 Cancel
               </Button>
-              <Button
-                onClick={updateOrderDetails}
-                disabled={loading}
-              >
+              <Button onClick={updateOrderDetails} disabled={loading}>
                 {loading ? 'Updating...' : 'Update Order'}
               </Button>
             </div>
@@ -717,27 +750,47 @@ const ComprehensiveOrderManagement: React.FC = () => {
               <div>
                 <h3 className="font-semibold mb-2">Order Information</h3>
                 <div className="space-y-1 text-sm">
-                  <div><strong>Reference:</strong> {selectedOrder.order_reference || 'N/A'}</div>
-                  <div><strong>Status:</strong> 
-                    <Badge variant={getStatusBadgeVariant(selectedOrder.status || 'pending')} className="ml-2">
+                  <div>
+                    <strong>Reference:</strong> {selectedOrder.order_reference || 'N/A'}
+                  </div>
+                  <div>
+                    <strong>Status:</strong>
+                    <Badge
+                      variant={getStatusBadgeVariant(selectedOrder.status || 'pending')}
+                      className="ml-2"
+                    >
                       {selectedOrder.status || 'pending'}
                     </Badge>
                   </div>
-                  <div><strong>Payment:</strong> 
-                    <Badge variant={getPaymentStatusBadgeVariant(selectedOrder.payment_status || 'pending')} className="ml-2">
+                  <div>
+                    <strong>Payment:</strong>
+                    <Badge
+                      variant={getPaymentStatusBadgeVariant(
+                        selectedOrder.payment_status || 'pending',
+                      )}
+                      className="ml-2"
+                    >
                       {selectedOrder.payment_status || 'pending'}
                     </Badge>
                   </div>
-                  <div><strong>Method:</strong> {selectedOrder.payment_method || 'N/A'}</div>
+                  <div>
+                    <strong>Method:</strong> {selectedOrder.payment_method || 'N/A'}
+                  </div>
                 </div>
               </div>
 
               <div>
                 <h3 className="font-semibold mb-2">Customer Details</h3>
                 <div className="space-y-1 text-sm">
-                  <div><strong>Name:</strong> {selectedOrder.user_name}</div>
-                  <div><strong>Phone:</strong> {selectedOrder.user_phone}</div>
-                  <div><strong>Location:</strong> {selectedOrder.user_location}</div>
+                  <div>
+                    <strong>Name:</strong> {selectedOrder.user_name}
+                  </div>
+                  <div>
+                    <strong>Phone:</strong> {selectedOrder.user_phone}
+                  </div>
+                  <div>
+                    <strong>Location:</strong> {selectedOrder.user_location}
+                  </div>
                 </div>
               </div>
             </div>
@@ -753,7 +806,9 @@ const ComprehensiveOrderManagement: React.FC = () => {
                   </div>
                   <div className="text-right">
                     <div>Qty: {selectedOrder.quantity}</div>
-                    <div className="font-semibold">{formatCurrency(selectedOrder.price * selectedOrder.quantity)}</div>
+                    <div className="font-semibold">
+                      {formatCurrency(selectedOrder.price * selectedOrder.quantity)}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -786,16 +841,24 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 <h3 className="font-semibold mb-2">Delivery Information</h3>
                 <div className="space-y-1 text-sm">
                   {selectedOrder.driver_name && (
-                    <div><strong>Driver:</strong> {selectedOrder.driver_name}</div>
+                    <div>
+                      <strong>Driver:</strong> {selectedOrder.driver_name}
+                    </div>
                   )}
                   {selectedOrder.driver_phone && (
-                    <div><strong>Driver Phone:</strong> {selectedOrder.driver_phone}</div>
+                    <div>
+                      <strong>Driver Phone:</strong> {selectedOrder.driver_phone}
+                    </div>
                   )}
                   {selectedOrder.estimated_delivery_time && (
-                    <div><strong>Estimated Delivery:</strong> {selectedOrder.estimated_delivery_time}</div>
+                    <div>
+                      <strong>Estimated Delivery:</strong> {selectedOrder.estimated_delivery_time}
+                    </div>
                   )}
                   {selectedOrder.preparation_time && (
-                    <div><strong>Preparation Time:</strong> {selectedOrder.preparation_time} minutes</div>
+                    <div>
+                      <strong>Preparation Time:</strong> {selectedOrder.preparation_time} minutes
+                    </div>
                   )}
                 </div>
               </div>
@@ -904,7 +967,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
                   id="search"
                   placeholder="Search by name, phone, dish..."
                   value={filters.search}
-                  onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
+                  onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
                   className="pl-10"
                 />
               </div>
@@ -914,7 +977,9 @@ const ComprehensiveOrderManagement: React.FC = () => {
               <Label htmlFor="status">Order Status</Label>
               <Select
                 value={filters.status || 'all'}
-                onValueChange={(value) => setFilters(prev => ({ ...prev, status: value === 'all' ? undefined : value }))}
+                onValueChange={(value) =>
+                  setFilters((prev) => ({ ...prev, status: value === 'all' ? undefined : value }))
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -936,7 +1001,12 @@ const ComprehensiveOrderManagement: React.FC = () => {
               <Label htmlFor="payment_status">Payment Status</Label>
               <Select
                 value={filters.payment_status || 'all'}
-                onValueChange={(value) => setFilters(prev => ({ ...prev, payment_status: value === 'all' ? undefined : value }))}
+                onValueChange={(value) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    payment_status: value === 'all' ? undefined : value,
+                  }))
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -958,7 +1028,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
                 id="date_from"
                 type="date"
                 value={filters.date_from || ''}
-                onChange={(e) => setFilters(prev => ({ ...prev, date_from: e.target.value }))}
+                onChange={(e) => setFilters((prev) => ({ ...prev, date_from: e.target.value }))}
               />
             </div>
           </div>
@@ -985,7 +1055,11 @@ const ComprehensiveOrderManagement: React.FC = () => {
               <Clock className="h-4 w-4 text-yellow-600" />
               <div>
                 <div className="text-2xl font-bold">
-                  {filteredOrders.filter(o => ['pending', 'confirmed', 'preparing'].includes(o.status || '')).length}
+                  {
+                    filteredOrders.filter((o) =>
+                      ['pending', 'confirmed', 'preparing'].includes(o.status || ''),
+                    ).length
+                  }
                 </div>
                 <div className="text-sm text-gray-600">Active Orders</div>
               </div>
@@ -999,7 +1073,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
               <CheckCircle className="h-4 w-4 text-green-600" />
               <div>
                 <div className="text-2xl font-bold">
-                  {filteredOrders.filter(o => o.status === 'delivered').length}
+                  {filteredOrders.filter((o) => o.status === 'delivered').length}
                 </div>
                 <div className="text-sm text-gray-600">Completed</div>
               </div>
@@ -1013,7 +1087,7 @@ const ComprehensiveOrderManagement: React.FC = () => {
               <CreditCard className="h-4 w-4 text-purple-600" />
               <div>
                 <div className="text-2xl font-bold">
-                  {filteredOrders.filter(o => o.payment_status === 'completed').length}
+                  {filteredOrders.filter((o) => o.payment_status === 'completed').length}
                 </div>
                 <div className="text-sm text-gray-600">Paid Orders</div>
               </div>

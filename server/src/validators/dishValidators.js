@@ -74,7 +74,7 @@ function validateDishData(data) {
   return {
     valid: errors.length === 0,
     errors,
-    data: validated
+    data: validated,
   };
 }
 
@@ -132,11 +132,11 @@ function validateDishSearch(params) {
   return {
     valid: errors.length === 0,
     errors,
-    data: validated
+    data: validated,
   };
 }
 
 module.exports = {
   validateDishData,
-  validateDishSearch
+  validateDishSearch,
 };

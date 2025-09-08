@@ -15,7 +15,8 @@ interface RestaurantManagementProps {
 }
 
 const RestaurantManagement: React.FC<RestaurantManagementProps> = ({ onDataChange }) => {
-  const { restaurants, loading, createRestaurant, updateRestaurant, deleteRestaurant } = useAdminData({ onDataChange });
+  const { restaurants, loading, createRestaurant, updateRestaurant, deleteRestaurant } =
+    useAdminData({ onDataChange });
   const [showForm, setShowForm] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
 
@@ -101,16 +102,15 @@ const RestaurantManagement: React.FC<RestaurantManagementProps> = ({ onDataChang
                         <p>📍 {restaurant.address}</p>
                         <p>📞 {restaurant.contact_number}</p>
                         <p>🍽️ {restaurant.cuisine_type}</p>
-                        <p>⏱️ Delivery: {restaurant.delivery_time_min}-{restaurant.delivery_time_max} min</p>
+                        <p>
+                          ⏱️ Delivery: {restaurant.delivery_time_min}-{restaurant.delivery_time_max}{' '}
+                          min
+                        </p>
                         <p>⭐ Rating: {restaurant.rating}/5</p>
                       </div>
                     </div>
                     <div className="flex space-x-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleEdit(restaurant)}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => handleEdit(restaurant)}>
                         <Edit className="w-4 h-4" />
                       </Button>
                       <Button

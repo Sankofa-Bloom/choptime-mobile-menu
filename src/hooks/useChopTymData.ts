@@ -1,6 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Restaurant, Dish, RestaurantMenu, Order, CustomOrder, DeliveryFee, UserTown } from '@/types/restaurant';
+import {
+  Restaurant,
+  Dish,
+  RestaurantMenu,
+  Order,
+  CustomOrder,
+  DeliveryFee,
+  UserTown,
+} from '@/types/restaurant';
 import { apiConfig, getApiEndpoint } from '@/config/apiConfig';
 
 // Query keys for React Query
@@ -11,14 +19,14 @@ export const QUERY_KEYS = {
   deliveryZones: ['delivery-zones'] as const,
 } as const;
 
-  // Debug logging to see what API configuration is being used
+// Debug logging to see what API configuration is being used
 console.log('🔧 API Configuration Debug:', {
   VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
   window_origin: typeof window !== 'undefined' ? window.location.origin : 'N/A',
   final_API_BASE_URL: apiConfig.baseUrl,
   isLocal: apiConfig.isLocal,
   isProduction: apiConfig.isProduction,
-  timestamp: new Date().toISOString()
+  timestamp: new Date().toISOString(),
 });
 
 console.log('🧪 Expected working endpoints:');
@@ -32,7 +40,10 @@ const apiCall = async (endpoint: string, options: RequestInit = {}) => {
   try {
     const url = getApiEndpoint(endpoint as keyof typeof apiConfig.endpoints);
     console.log('🔧 Making API call to:', url);
-    console.log('🔧 Request options:', { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
+    console.log('🔧 Request options:', {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...options.headers },
+    });
 
     const response = await fetch(url, {
       headers: {
@@ -53,7 +64,12 @@ const apiCall = async (endpoint: string, options: RequestInit = {}) => {
 
     const data = await response.json();
     console.log('🔧 API Response data type:', typeof data);
-    console.log('🔧 API Response sample:', Array.isArray(data) ? `Array(${data.length}) items` : JSON.stringify(data).substring(0, 200) + '...');
+    console.log(
+      '🔧 API Response sample:',
+      Array.isArray(data)
+        ? `Array(${data.length}) items`
+        : JSON.stringify(data).substring(0, 200) + '...',
+    );
 
     return data;
   } catch (error) {
@@ -61,7 +77,7 @@ const apiCall = async (endpoint: string, options: RequestInit = {}) => {
     console.error('🚨 Error details:', {
       message: error?.message,
       name: error?.name,
-      stack: error?.stack
+      stack: error?.stack,
     });
     throw error;
   }
@@ -70,9 +86,9 @@ const apiCall = async (endpoint: string, options: RequestInit = {}) => {
 // Test connectivity on mount
 if (typeof window !== 'undefined') {
   fetch(getApiEndpoint('ping'))
-    .then(response => response.json())
-    .then(data => console.log('🔧 Connectivity test successful:', data))
-    .catch(error => console.error('🔧 Connectivity test failed:', error));
+    .then((response) => response.json())
+    .then((data) => console.log('🔧 Connectivity test successful:', data))
+    .catch((error) => console.error('🔧 Connectivity test failed:', error));
 }
 
 // API fetch functions for React Query
@@ -98,19 +114,27 @@ const fetchDeliveryZonesApi = async (): Promise<DeliveryFee[]> => {
   const data = response?.data || response || [];
 
   // Convert zones to delivery fees format for backward compatibility
-  return data?.reduce((acc: DeliveryFee[], zone: { id: string; town: string; fee: number; created_at?: string; updated_at?: string }) => {
-    const existingFee = acc.find(f => f.town === zone.town);
-    if (!existingFee) {
-      acc.push({
-        id: zone.id,
-        town: zone.town,
-        fee: zone.fee,
-        created_at: zone.created_at,
-        updated_at: zone.updated_at
-      });
-    }
-    return acc;
-  }, []) || [];
+  return (
+    data?.reduce(
+      (
+        acc: DeliveryFee[],
+        zone: { id: string; town: string; fee: number; created_at?: string; updated_at?: string },
+      ) => {
+        const existingFee = acc.find((f) => f.town === zone.town);
+        if (!existingFee) {
+          acc.push({
+            id: zone.id,
+            town: zone.town,
+            fee: zone.fee,
+            created_at: zone.created_at,
+            updated_at: zone.updated_at,
+          });
+        }
+        return acc;
+      },
+      [],
+    ) || []
+  );
 };
 
 export const useChopTymData = (selectedTown?: string) => {
@@ -150,7 +174,7 @@ export const useChopTymData = (selectedTown?: string) => {
     staleTime: 10 * 60 * 1000, // 10 minutes (zones don't change often)
     gcTime: 30 * 60 * 1000, // 30 minutes
   });
-  
+
   // Enhanced error logging
   const logError = (source: string, err: unknown) => {
     console.error(`🚨 ERROR in ${source}:`, err);
@@ -159,21 +183,20 @@ export const useChopTymData = (selectedTown?: string) => {
         message: (err as any).message,
         status: (err as any).status,
         response: (err as any).response,
-        stack: (err as any).stack
+        stack: (err as any).stack,
       });
     }
   };
-  
+
   // Simple delivery fee lookup function (no API calls needed)
-  const getDeliveryFeeForTown = useCallback((town: string): number => {
-    const deliveryFees = deliveryZonesQuery.data || [];
-    const deliveryInfo = deliveryFees.find(
-      df => df.town.toLowerCase() === town.toLowerCase()
-    );
-    return deliveryInfo?.fee || 1000; // Default fee if town not found
-  }, [deliveryZonesQuery.data]);
-
-
+  const getDeliveryFeeForTown = useCallback(
+    (town: string): number => {
+      const deliveryFees = deliveryZonesQuery.data || [];
+      const deliveryInfo = deliveryFees.find((df) => df.town.toLowerCase() === town.toLowerCase());
+      return deliveryInfo?.fee || 1000; // Default fee if town not found
+    },
+    [deliveryZonesQuery.data],
+  );
 
   // Fetch dishes
 
@@ -181,14 +204,12 @@ export const useChopTymData = (selectedTown?: string) => {
 
   // Fetch delivery zones instead of fees
 
-
-
   // Generate order reference
   const generateOrderReference = async (town: string): Promise<string> => {
     try {
       const data = await apiCall('generate-order-reference', {
         method: 'POST',
-        body: JSON.stringify({ town_name: town })
+        body: JSON.stringify({ town_name: town }),
       });
       return data || `CHP-${Date.now()}`;
     } catch (err) {
@@ -202,7 +223,7 @@ export const useChopTymData = (selectedTown?: string) => {
     try {
       await apiCall('save-user-town', {
         method: 'POST',
-        body: JSON.stringify({ user_phone: phone, town: town })
+        body: JSON.stringify({ user_phone: phone, town: town }),
       });
     } catch (err) {
       console.error('Error saving user town:', err);
@@ -214,7 +235,7 @@ export const useChopTymData = (selectedTown?: string) => {
     try {
       const data = await apiCall('get-user-town', {
         method: 'POST',
-        body: JSON.stringify({ user_phone: phone })
+        body: JSON.stringify({ user_phone: phone }),
       });
       return data?.town || null;
     } catch (err) {
@@ -229,20 +250,19 @@ export const useChopTymData = (selectedTown?: string) => {
       // Get delivery zone info from local delivery fees data
       const town = orderData.user_location.split(',')[0];
       const deliveryFees = deliveryZonesQuery.data || [];
-      const deliveryInfo = deliveryFees.find(
-        df => df.town.toLowerCase() === town.toLowerCase()
-      );
+      const deliveryInfo = deliveryFees.find((df) => df.town.toLowerCase() === town.toLowerCase());
 
       const enhancedOrderData = {
         ...orderData,
         delivery_zone_id: deliveryInfo?.id || null,
-        delivery_fee_breakdown: deliveryInfo ? 
-          `${deliveryInfo.town}: ${deliveryInfo.fee} FCFA` : null
+        delivery_fee_breakdown: deliveryInfo
+          ? `${deliveryInfo.town}: ${deliveryInfo.fee} FCFA`
+          : null,
       };
 
       const data = await apiCall('save-order', {
         method: 'POST',
-        body: JSON.stringify(enhancedOrderData)
+        body: JSON.stringify(enhancedOrderData),
       });
       return data;
     } catch (err) {
@@ -252,11 +272,13 @@ export const useChopTymData = (selectedTown?: string) => {
   };
 
   // Save custom order
-  const saveCustomOrder = async (orderData: Omit<CustomOrder, 'id' | 'created_at' | 'updated_at'>) => {
+  const saveCustomOrder = async (
+    orderData: Omit<CustomOrder, 'id' | 'created_at' | 'updated_at'>,
+  ) => {
     try {
       const data = await apiCall('save-custom-order', {
         method: 'POST',
-        body: JSON.stringify(orderData)
+        body: JSON.stringify(orderData),
       });
       return data;
     } catch (err) {
@@ -270,7 +292,7 @@ export const useChopTymData = (selectedTown?: string) => {
     try {
       const data = await apiCall('get-user-orders', {
         method: 'POST',
-        body: JSON.stringify({ user_phone: phone })
+        body: JSON.stringify({ user_phone: phone }),
       });
       return data || [];
     } catch (err) {
@@ -284,7 +306,7 @@ export const useChopTymData = (selectedTown?: string) => {
     try {
       const data = await apiCall('get-user-custom-orders', {
         method: 'POST',
-        body: JSON.stringify({ user_phone: phone })
+        body: JSON.stringify({ user_phone: phone }),
       });
       return data || [];
     } catch (err) {
@@ -294,30 +316,40 @@ export const useChopTymData = (selectedTown?: string) => {
   };
 
   // Real-time refresh function
-  const refreshAllData = useCallback(async (forceRefresh = false) => {
-    console.log('🔄 Refreshing all data...', { forceRefresh, selectedTown });
-    try {
-      if (forceRefresh) {
-        // Force refresh by invalidating all queries
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dishes });
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurants(selectedTown) });
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurantMenus(selectedTown) });
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.deliveryZones });
+  const refreshAllData = useCallback(
+    async (forceRefresh = false) => {
+      console.log('🔄 Refreshing all data...', { forceRefresh, selectedTown });
+      try {
+        if (forceRefresh) {
+          // Force refresh by invalidating all queries
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dishes });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurants(selectedTown) });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurantMenus(selectedTown) });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.deliveryZones });
+        }
+
+        // Refetch all queries
+        await Promise.all([
+          dishesQuery.refetch(),
+          restaurantsQuery.refetch(),
+          restaurantMenusQuery.refetch(),
+          deliveryZonesQuery.refetch(),
+        ]);
+
+        console.log('✅ Data refresh completed');
+      } catch (err) {
+        console.error('❌ Error during data refresh:', err);
       }
-      
-      // Refetch all queries
-      await Promise.all([
-        dishesQuery.refetch(),
-        restaurantsQuery.refetch(),
-        restaurantMenusQuery.refetch(),
-        deliveryZonesQuery.refetch()
-      ]);
-      
-      console.log('✅ Data refresh completed');
-    } catch (err) {
-      console.error('❌ Error during data refresh:', err);
-    }
-  }, [selectedTown, queryClient, dishesQuery, restaurantsQuery, restaurantMenusQuery, deliveryZonesQuery]);
+    },
+    [
+      selectedTown,
+      queryClient,
+      dishesQuery,
+      restaurantsQuery,
+      restaurantMenusQuery,
+      deliveryZonesQuery,
+    ],
+  );
 
   return {
     // React Query data
@@ -327,7 +359,11 @@ export const useChopTymData = (selectedTown?: string) => {
     deliveryFees: deliveryZonesQuery.data || [],
 
     // Loading states
-    loading: dishesQuery.isLoading || restaurantsQuery.isLoading || restaurantMenusQuery.isLoading || deliveryZonesQuery.isLoading,
+    loading:
+      dishesQuery.isLoading ||
+      restaurantsQuery.isLoading ||
+      restaurantMenusQuery.isLoading ||
+      deliveryZonesQuery.isLoading,
     loadingDishes: dishesQuery.isLoading,
     loadingRestaurants: restaurantsQuery.isLoading,
     loadingMenus: restaurantMenusQuery.isLoading,
@@ -339,12 +375,12 @@ export const useChopTymData = (selectedTown?: string) => {
         dishesQuery.error,
         restaurantsQuery.error,
         restaurantMenusQuery.error,
-        deliveryZonesQuery.error
+        deliveryZonesQuery.error,
       ].filter(Boolean);
 
       if (errors.length > 0) {
         console.error('🚨 API Query Errors:', errors);
-        return errors.map(err => err?.message || 'Unknown error').join('; ');
+        return errors.map((err) => err?.message || 'Unknown error').join('; ');
       }
       return null;
     })(),
@@ -367,14 +403,21 @@ export const useChopTymData = (selectedTown?: string) => {
       deliveryZonesQuery.refetch();
     }, [dishesQuery, restaurantsQuery, restaurantMenusQuery, deliveryZonesQuery]),
 
-    refetchForTown: useCallback((town?: string) => {
-      // Invalidate and refetch town-specific queries
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurants(town) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurantMenus(town) });
-    }, [queryClient]),
+    refetchForTown: useCallback(
+      (town?: string) => {
+        // Invalidate and refetch town-specific queries
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurants(town) });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.restaurantMenus(town) });
+      },
+      [queryClient],
+    ),
 
     // Real-time refresh capabilities
     refreshAllData,
-    isRefreshing: dishesQuery.isFetching || restaurantsQuery.isFetching || restaurantMenusQuery.isFetching || deliveryZonesQuery.isFetching,
+    isRefreshing:
+      dishesQuery.isFetching ||
+      restaurantsQuery.isFetching ||
+      restaurantMenusQuery.isFetching ||
+      deliveryZonesQuery.isFetching,
   };
 };

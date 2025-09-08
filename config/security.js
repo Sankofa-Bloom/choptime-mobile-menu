@@ -12,74 +12,64 @@ const securityConfig = {
         "'self'",
         "'unsafe-inline'",
         "'unsafe-eval'",
-        "https://www.emailjs.com",
-        "https://api.emailjs.com",
-        "https://js.stripe.com",
-        "https://m.stripe.network"
+        'https://www.emailjs.com',
+        'https://api.emailjs.com',
+        'https://js.stripe.com',
+        'https://m.stripe.network',
       ],
       'style-src': [
         "'self'",
         "'unsafe-inline'",
-        "https://fonts.googleapis.com",
-        "https://fonts.gstatic.com"
+        'https://fonts.googleapis.com',
+        'https://fonts.gstatic.com',
       ],
       'style-src-elem': [
         "'self'",
         "'unsafe-inline'",
-        "https://fonts.googleapis.com",
-        "https://fonts.gstatic.com"
+        'https://fonts.googleapis.com',
+        'https://fonts.gstatic.com',
       ],
-      'font-src': [
-        "'self'",
-        "https://fonts.gstatic.com",
-        "data:"
-      ],
-      'img-src': [
-        "'self'",
-        "data:",
-        "https:",
-        "http:",
-        "blob:"
-      ],
+      'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      'img-src': ["'self'", 'data:', 'https:', 'http:', 'blob:'],
       'connect-src': [
         "'self'",
-        "http://localhost:*",
-        "http://127.0.0.1:*",
-        "ws://127.0.0.1:*",
-        "wss://127.0.0.1:*",
-        "https://localhost:*",
-        "https://*.supabase.co",
-        "ws://*.supabase.co",
-        "wss://*.supabase.co",
-        "https://www.emailjs.com",
-        "https://api.emailjs.com",
-        "https://api.fapshi.com",
-        "https://sandbox.fapshi.com",
-        "https://*.fapshi.com",
-        "https://api.campay.net",
-        "https://sandbox.campay.net",
-        "https://api.mapbox.com",
-        "wss://*.pusher.com",
-        "https://api.stripe.com",
-        "https://m.stripe.network"
+        'http://localhost:*',
+        'http://127.0.0.1:*',
+        'ws://127.0.0.1:*',
+        'wss://127.0.0.1:*',
+        'https://localhost:*',
+        'https://*.supabase.co',
+        'ws://*.supabase.co',
+        'wss://*.supabase.co',
+        'https://www.emailjs.com',
+        'https://api.emailjs.com',
+        'https://api.fapshi.com',
+        'https://sandbox.fapshi.com',
+        'https://*.fapshi.com',
+        'https://api.campay.net',
+        'https://sandbox.campay.net',
+        'https://api.mapbox.com',
+        'wss://*.pusher.com',
+        'https://api.stripe.com',
+        'https://m.stripe.network',
       ],
       'frame-src': [
         "'self'",
-        "https://sandbox.fapshi.com",
-        "https://api.fapshi.com",
-        "https://api.campay.net",
-        "https://sandbox.campay.net",
-        "https://js.stripe.com",
-        "https://hooks.stripe.com"
+        'https://sandbox.fapshi.com',
+        'https://api.fapshi.com',
+        'https://api.campay.net',
+        'https://sandbox.campay.net',
+        'https://js.stripe.com',
+        'https://hooks.stripe.com',
       ],
       'object-src': ["'none'"],
       'base-uri': ["'self'"],
       'form-action': ["'self'"],
       'frame-ancestors': ["'none'"],
-      'upgrade-insecure-requests': []
+      'upgrade-insecure-requests': [],
     },
     reportOnly: false,
-    reportUri: '/api/security/csp-report'
+    reportUri: '/api/security/csp-report',
   },
 
   // Security Headers
@@ -99,24 +89,19 @@ const securityConfig = {
     // Feature Policy
     'Cross-Origin-Embedder-Policy': 'require-corp',
     'Cross-Origin-Opener-Policy': 'same-origin',
-    'Cross-Origin-Resource-Policy': 'cross-origin'
+    'Cross-Origin-Resource-Policy': 'cross-origin',
   },
 
   // CORS Configuration
   cors: {
-    origin: process.env.NODE_ENV === 'production'
-      ? ['https://choptym.com', 'https://www.choptym.com']
-      : ['http://localhost:3000', 'http://localhost:8080', 'http://127.0.0.1:8080'],
+    origin:
+      process.env.NODE_ENV === 'production'
+        ? ['https://choptym.com', 'https://www.choptym.com']
+        : ['http://localhost:3000', 'http://localhost:8080', 'http://127.0.0.1:8080'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-Requested-With',
-      'Accept',
-      'Origin'
-    ],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
     credentials: true,
-    maxAge: 86400 // 24 hours
+    maxAge: 86400, // 24 hours
   },
 
   // Rate Limiting
@@ -124,10 +109,10 @@ const securityConfig = {
     windowMs: 15 * 60 * 1000, // 15 minutes
     max: 100, // limit each IP to 100 requests per windowMs
     message: {
-      error: 'Too many requests from this IP, please try again later.'
+      error: 'Too many requests from this IP, please try again later.',
     },
     standardHeaders: true,
-    legacyHeaders: false
+    legacyHeaders: false,
   },
 
   // Input Validation
@@ -151,8 +136,8 @@ const securityConfig = {
     sanitize: {
       maxLength: 1000,
       allowedTags: [],
-      allowedAttributes: {}
-    }
+      allowedAttributes: {},
+    },
   },
 
   // Authentication & Authorization
@@ -167,8 +152,8 @@ const securityConfig = {
         secure: process.env.NODE_ENV === 'production',
         httpOnly: true,
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
-        sameSite: 'strict'
-      }
+        sameSite: 'strict',
+      },
     },
 
     // Password requirements
@@ -178,32 +163,27 @@ const securityConfig = {
       requireLowercase: true,
       requireNumbers: true,
       requireSymbols: true,
-      preventCommon: true
+      preventCommon: true,
     },
 
     // Admin access control
     admin: {
       maxLoginAttempts: 5,
       lockoutTime: 30 * 60 * 1000, // 30 minutes
-      requireMFA: process.env.NODE_ENV === 'production'
-    }
+      requireMFA: process.env.NODE_ENV === 'production',
+    },
   },
 
   // File Upload Security
   fileUpload: {
     maxFileSize: 5 * 1024 * 1024, // 5MB
-    allowedTypes: [
-      'image/jpeg',
-      'image/jpg',
-      'image/png',
-      'image/webp'
-    ],
+    allowedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
     allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp'],
     destination: 'uploads/',
     filename: (req, file, cb) => {
-      const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9);
       cb(null, uniqueName + path.extname(file.originalname));
-    }
+    },
   },
 
   // Database Security
@@ -216,7 +196,7 @@ const securityConfig = {
       min: 2,
       max: 20,
       idleTimeoutMillis: 30000,
-      acquireTimeoutMillis: 60000
+      acquireTimeoutMillis: 60000,
     },
 
     // SQL injection prevention
@@ -226,8 +206,8 @@ const securityConfig = {
     auditLog: {
       enabled: process.env.NODE_ENV === 'production',
       table: 'audit_logs',
-      events: ['INSERT', 'UPDATE', 'DELETE']
-    }
+      events: ['INSERT', 'UPDATE', 'DELETE'],
+    },
   },
 
   // Logging Configuration
@@ -240,16 +220,16 @@ const securityConfig = {
         filename: 'logs/security.log',
         level: 'warn',
         maxsize: '20m',
-        maxFiles: 5
+        maxFiles: 5,
       },
       {
         type: 'file',
         filename: 'logs/error.log',
         level: 'error',
         maxsize: '20m',
-        maxFiles: 5
-      }
-    ]
+        maxFiles: 5,
+      },
+    ],
   },
 
   // Environment-specific settings
@@ -259,16 +239,16 @@ const securityConfig = {
       enableHSTS: true,
       enableRateLimit: true,
       enableAuditLog: true,
-      disableDebugRoutes: true
+      disableDebugRoutes: true,
     },
     development: {
       enableCSP: false,
       enableHSTS: false,
       enableRateLimit: false,
       enableAuditLog: false,
-      disableDebugRoutes: false
-    }
-  }
+      disableDebugRoutes: false,
+    },
+  },
 };
 
 // Helper functions
@@ -308,7 +288,7 @@ securityConfig.helpers = {
       .replace(/on\w+=/gi, '')
       .trim()
       .substring(0, securityConfig.validation.sanitize.maxLength);
-  }
+  },
 };
 
 module.exports = securityConfig;

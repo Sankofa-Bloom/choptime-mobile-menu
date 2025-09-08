@@ -71,7 +71,7 @@ class PayinService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-        }
+        },
         // Note: No body needed - backend uses its own secure credentials
       });
 
@@ -87,20 +87,20 @@ class PayinService {
         // Store token in localStorage for persistence
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem('payin_auth_token', result.token);
-          localStorage.setItem('payin_token_expires', Date.now() + (24 * 60 * 60 * 1000)); // 24 hours
+          localStorage.setItem('payin_token_expires', Date.now() + 24 * 60 * 60 * 1000); // 24 hours
         }
       }
 
       return {
         success: true,
         token: result.token,
-        message: result.message || 'Authentication successful'
+        message: result.message || 'Authentication successful',
       };
     } catch (error) {
       console.error('Payin: Authentication failed', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Authentication failed'
+        error: error instanceof Error ? error.message : 'Authentication failed',
       };
     }
   }
@@ -142,7 +142,7 @@ class PayinService {
     try {
       console.log('Payin: Creating payment link', {
         transaction_id: paymentData.transaction_id,
-        amount: paymentData.amount
+        amount: paymentData.amount,
       });
 
       // Ensure we have a valid token
@@ -152,7 +152,7 @@ class PayinService {
         if (!authResult.success) {
           return {
             success: false,
-            error: 'Authentication failed. Please try again.'
+            error: 'Authentication failed. Please try again.',
           };
         }
       }
@@ -161,7 +161,7 @@ class PayinService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.authToken}`
+          Authorization: `Bearer ${this.authToken}`,
         },
         body: JSON.stringify(paymentData),
       });
@@ -174,7 +174,7 @@ class PayinService {
           this.clearStoredToken();
           return {
             success: false,
-            error: 'Authentication expired. Please try again.'
+            error: 'Authentication expired. Please try again.',
           };
         }
 
@@ -185,13 +185,13 @@ class PayinService {
         success: true,
         data: result.data,
         status: result.status,
-        message: result.message
+        message: result.message,
       };
     } catch (error) {
       console.error('Payin: Payment link creation failed', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Payment link creation failed'
+        error: error instanceof Error ? error.message : 'Payment link creation failed',
       };
     }
   }
@@ -210,7 +210,7 @@ class PayinService {
         if (!authResult.success) {
           return {
             success: false,
-            error: 'Authentication failed. Please try again.'
+            error: 'Authentication failed. Please try again.',
           };
         }
       }
@@ -219,7 +219,7 @@ class PayinService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.authToken}`
+          Authorization: `Bearer ${this.authToken}`,
         },
         body: JSON.stringify({ transaction_id }),
       });
@@ -232,7 +232,7 @@ class PayinService {
           this.clearStoredToken();
           return {
             success: false,
-            error: 'Authentication expired. Please try again.'
+            error: 'Authentication expired. Please try again.',
           };
         }
 
@@ -240,7 +240,7 @@ class PayinService {
           return {
             success: false,
             error: 'Transaction not found',
-            status: 404
+            status: 404,
           };
         }
 
@@ -251,13 +251,13 @@ class PayinService {
         success: true,
         data: result.data,
         status: result.status,
-        message: result.message
+        message: result.message,
       };
     } catch (error) {
       console.error('Payin: Status check failed', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Status check failed'
+        error: error instanceof Error ? error.message : 'Status check failed',
       };
     }
   }
@@ -278,11 +278,11 @@ class PayinService {
     // Cameroon numbers: +237XXXXXXXX or 237XXXXXXXX or 6XXXXXXXX
     const patterns = [
       /^\+237[6-9]\d{8}$/, // +237XXXXXXXX
-      /^237[6-9]\d{8}$/,   // 237XXXXXXXX
-      /^[6-9]\d{8}$/       // 6XXXXXXXX
+      /^237[6-9]\d{8}$/, // 237XXXXXXXX
+      /^[6-9]\d{8}$/, // 6XXXXXXXX
     ];
 
-    return patterns.some(pattern => pattern.test(phone.replace(/\s/g, '')));
+    return patterns.some((pattern) => pattern.test(phone.replace(/\s/g, '')));
   }
 
   /**
@@ -318,7 +318,7 @@ class PayinService {
           transaction_id: transactionId,
           order_data: orderData,
           payment_method: 'payin',
-          status: 'pending'
+          status: 'pending',
         }),
       });
 
